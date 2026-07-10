@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<title>SmartTime</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="notification-ui.css"/>
+<<<<<<< HEAD
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+<script src="notificationService.js"></script>
+<script src="eventManager.js"></script>
+<script src="realtimeService.js"></script>
+<script src="notification-ui.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#2563EB;--blue-dk:#1D4ED8;--blue-lt:#EFF6FF;--blue-md:#DBEAFE;
+  --slate:#0F172A;--s700:#334155;--s500:#64748B;--s400:#94A3B8;--s300:#CBD5E1;--s200:#E2E8F0;--s100:#F1F5F9;--s50:#F8FAFC;
+  --green:#10B981;--green-lt:#ECFDF5;--green-md:#D1FAE5;
+  --red:#EF4444;--red-lt:#FEF2F2;
+  --amber:#F59E0B;--amber-lt:#FFFBEB;
+  --white:#fff;--nb:72px;
+  --r:14px;--rsm:10px;--rlg:20px;--rxl:28px;
+  --sh:0 1px 4px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  --shlg:0 8px 32px rgba(0,0,0,.10);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+html,body{height:100%;overflow:hidden;background:var(--s50)}
+body{font-family:'Inter',sans-serif;color:var(--slate);max-width:430px;margin:0 auto;position:fixed;inset:0;left:50%;transform:translateX(-50%);width:100%}
+/* NFC SCAN OVERLAY */
+.nfc-ov{position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.95);display:none;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.nfc-ov.open{display:flex}
+.nfc-anim{width:180px;height:180px;position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:28px}
+.nfc-circle{position:absolute;border-radius:50%;border:2px solid rgba(37,99,235,.5);animation:nfcRing 2s ease-out infinite}
+.nfc-circle:nth-child(1){inset:0;animation-delay:0s}
+.nfc-circle:nth-child(2){inset:-20px;animation-delay:.4s;opacity:.6}
+.nfc-circle:nth-child(3){inset:-40px;animation-delay:.8s;opacity:.3}
+@keyframes nfcRing{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.15);opacity:0}}
+.nfc-phone{font-size:4rem;z-index:1;animation:nfcBob 1.5s ease-in-out infinite}
+@keyframes nfcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.nfc-title{font-size:1.25rem;font-weight:700;color:#fff;text-align:center;margin-bottom:8px}
+.nfc-sub{font-size:.875rem;color:rgba(255,255,255,.6);text-align:center;max-width:260px;line-height:1.6;margin-bottom:28px}
+.nfc-cancel-btn{padding:12px 32px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:var(--r);color:#fff;font-size:.9rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+/* SUCCESS FLASH */
+.success-ov{position:fixed;inset:0;z-index:950;background:var(--green);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.success-ov.open{display:flex;animation:successFade .3s ease-out}
+@keyframes successFade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.success-icon{font-size:5rem;animation:popCheck .4s var(--ease) both}
+@keyframes popCheck{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.success-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center}
+.success-time{font-size:2.8rem;font-weight:700;color:#fff;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.success-sub{font-size:.95rem;color:rgba(255,255,255,.8);text-align:center}
+/* SHELL */
+.shell{display:flex;flex-direction:column;height:100%}
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.on{display:flex}
+.scr-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nb)+8px)}
+/* TOPBAR */
+.topbar{height:60px;background:var(--white);border-bottom:1px solid var(--s200);display:flex;align-items:center;padding:0 18px;flex-shrink:0;position:relative;z-index:10}
+.topbar-title{font-size:1rem;font-weight:700;color:var(--slate);position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.tb-av{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto}
+.tb-back{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--blue);padding:0;display:flex;align-items:center;line-height:1}
+/* BOTTOM NAV */
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--nb);background:var(--white);border-top:1px solid var(--s200);display:flex;align-items:flex-start;padding-top:8px;z-index:200;box-shadow:0 -2px 16px rgba(0,0,0,.06)}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 4px;border-radius:var(--rsm);transition:all .18s}
+.bn-item:active{background:var(--s100)}
+.bn-ic{font-size:1.3rem;line-height:1;transition:transform .2s}
+.bn-lb{font-size:.6rem;font-weight:600;color:var(--s400);letter-spacing:.2px;transition:color .2s}
+.bn-item.on .bn-ic{transform:scale(1.08)}
+.bn-item.on .bn-lb{color:var(--blue)}
+.bn-badge{width:18px;height:18px;background:var(--red);border-radius:50%;color:#fff;font-size:.55rem;font-weight:700;display:flex;align-items:center;justify-content:center;position:absolute;top:-4px;right:-4px}
+.bn-ic-wrap{position:relative;display:inline-block}
+/* HOME HERO */
+.home-hero{background:linear-gradient(145deg,#1E40AF 0%,var(--blue) 50%,#3B82F6 100%);padding:24px 20px 28px;position:relative;overflow:hidden}
+.hh-before{position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hh-greeting{font-size:.8rem;color:rgba(255,255,255,.75);margin-bottom:2px;font-weight:400;position:relative}
+.hh-name{font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:18px;position:relative}
+.hh-clock{font-size:3rem;font-weight:700;color:#fff;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1;position:relative}
+.hh-date{font-size:.78rem;color:rgba(255,255,255,.65);margin-bottom:20px;position:relative}
+.punch-row{display:flex;gap:10px;position:relative}
+.punch-btn{flex:1;padding:14px 12px;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s;letter-spacing:.1px}
+.punch-btn:active{transform:scale(.96)}
+.pbtn-in{background:rgba(255,255,255,.96);color:var(--blue);box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.pbtn-out{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.pbtn-nfc{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.25);flex:0 0 auto;padding:14px 14px}
+/* STATUS BAR */
+.status-bar{background:var(--white);padding:12px 20px;border-bottom:1px solid var(--s100);display:flex;align-items:center;justify-content:space-between}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:100px;font-size:.78rem;font-weight:600}
+.sp-in{background:var(--green-lt);color:var(--green)}.sp-out{background:var(--s100);color:var(--s500)}.sp-break{background:var(--amber-lt);color:var(--amber)}
+.dp{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dotP 1.4s infinite}
+@keyframes dotP{0%,100%{opacity:1}50%{opacity:.3}}
+.elapsed-timer{font-size:.8rem;font-weight:600;color:var(--s500);font-variant-numeric:tabular-nums}
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px}
+.stat-card{background:var(--white);border-radius:var(--r);padding:14px;border:1px solid var(--s200);box-shadow:var(--sh)}
+.sc-val{font-size:1.5rem;font-weight:700;color:var(--slate);letter-spacing:-.8px;line-height:1}
+.sc-lbl{font-size:.65rem;font-weight:600;color:var(--s400);text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
+/* SECTION HEADER */
+.sec-hdr{padding:16px 16px 8px;font-size:.65rem;font-weight:700;color:var(--s400);text-transform:uppercase;letter-spacing:.8px}
+/* TODAY SHIFT */
+.today-shift-card{margin:0 16px 4px;background:var(--white);border-radius:var(--r);padding:14px;border:1px solid var(--s200);box-shadow:var(--sh);display:flex;align-items:center;gap:12px}
+.tsc-badge{background:var(--blue-lt);border-radius:var(--rsm);padding:8px 12px;text-align:center;flex-shrink:0}
+.tsc-time{font-size:.8rem;font-weight:700;color:var(--blue);white-space:nowrap}
+.tsc-title{font-size:.875rem;font-weight:600;color:var(--slate)}
+.tsc-sub{font-size:.75rem;color:var(--s500);margin-top:2px}
+.status-chip{font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px;display:inline-block;margin-top:4px}
+.break-row{display:flex;gap:10px;margin-top:10px;position:relative}
+.break-btn{flex:1;min-height:44px;padding:11px;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;transition:all .18s}
+.break-btn:active{transform:scale(.96);background:rgba(255,255,255,.18)}
+.status-chip.pill-g{background:var(--green-lt);color:var(--green)}
+.status-chip.pill-a{background:var(--amber-lt);color:var(--amber)}
+.status-chip.pill-b{background:var(--blue-lt);color:var(--blue)}
+.status-chip.pill-r{background:var(--red-lt);color:var(--red)}
+/* QUICK LEAVE */
+.ql-card{margin:8px 16px;background:var(--white);border-radius:var(--r);padding:14px;border:1px solid var(--s200);display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.ql-card:active{background:var(--s50)}
+/* SCHEDULE */
+.week-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--white);border-bottom:1px solid var(--s100)}
+.wn-btn{width:34px;height:34px;border-radius:50%;background:var(--s50);border:1px solid var(--s200);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem}
+.wn-btn:active{background:var(--s100)}
+.wn-label{font-size:.875rem;font-weight:600;color:var(--s500)}
+.day-strip{display:flex;gap:6px;padding:12px 16px;overflow-x:auto}
+.day-strip::-webkit-scrollbar{display:none}
+.day-chip{width:46px;flex-shrink:0;background:var(--white);border:1.5px solid var(--s200);border-radius:14px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .18s}
+.day-chip.sel{border-color:var(--blue);background:var(--blue-lt)}
+.day-chip.has{background:var(--blue);border-color:var(--blue)}
+.day-chip.has .dn,.day-chip.has .dd{color:#fff}
+.dn{font-size:.6rem;font-weight:700;color:var(--s400);text-transform:uppercase}
+.dd{font-size:1rem;font-weight:700;color:var(--slate)}
+.shift-list{padding:0 16px;display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
+.shift-item{background:var(--white);border-radius:var(--r);padding:14px;border:1px solid var(--s200);box-shadow:var(--sh);display:flex;align-items:center;gap:12px}
+.si-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.si-main{flex:1}
+.si-title{font-size:.875rem;font-weight:600;color:var(--slate)}
+.si-sub{font-size:.75rem;color:var(--s500);margin-top:2px}
+.si-hrs{font-size:.8rem;font-weight:700;color:var(--s500);white-space:nowrap}
+/* HISTORY */
+.hist-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:14px 16px}
+.hkpi{background:var(--white);border-radius:var(--r);padding:12px;border:1px solid var(--s200);text-align:center}
+.hkv{font-size:1.2rem;font-weight:700;color:var(--slate);letter-spacing:-.5px}
+.hkl{font-size:.6rem;font-weight:600;color:var(--s400);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.hist-item{padding:14px 16px;border-bottom:1px solid var(--s100);display:flex;align-items:center;gap:12px}
+.hi-badge{width:42px;height:42px;background:var(--s50);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--s200)}
+.hi-day{font-size:.55rem;font-weight:700;color:var(--s400);text-transform:uppercase}
+.hi-num{font-size:1rem;font-weight:700;color:var(--slate)}
+.hi-title{font-size:.875rem;font-weight:600;color:var(--slate)}
+.hi-sub{font-size:.75rem;color:var(--s400);margin-top:2px}
+.hi-hrs{font-size:.9rem;font-weight:700;color:var(--blue);margin-left:auto}
+/* LEAVE SCREEN */
+.leave-bals{background:var(--white);margin:12px 16px;border-radius:var(--r);border:1px solid var(--s200);padding:4px 0}
+.lb-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--s100)}
+.lb-item:last-child{border-bottom:none}
+.lb-ic{font-size:1.2rem}
+.lb-name{font-size:.875rem;font-weight:600;color:var(--slate);flex:1}
+.lb-count{font-size:.875rem;font-weight:700;color:var(--blue)}
+.lb-bar{margin:0 16px 12px;display:flex;gap:3px}
+.lb-seg{flex:1;height:4px;border-radius:2px;background:var(--s200)}
+.lb-seg.used{background:var(--blue)}
+.leave-form-card{background:var(--white);margin:8px 16px;border-radius:var(--r);border:1px solid var(--s200);padding:16px}
+.lfc-title{font-size:.9rem;font-weight:700;margin-bottom:14px;color:var(--slate)}
+.lf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lf-grp{margin-bottom:12px}
+.lf-lbl{font-size:.72rem;font-weight:600;color:var(--s500);display:block;margin-bottom:5px;letter-spacing:.2px}
+.lf-in,.lf-sel,.lf-ta{width:100%;padding:11px 13px;border:1.5px solid var(--s200);border-radius:var(--rsm);font-family:'Inter',sans-serif;font-size:.875rem;color:var(--slate);background:var(--white);outline:none;transition:border .2s}
+.lf-in:focus,.lf-sel:focus,.lf-ta:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.lf-ta{min-height:72px;resize:none}
+.leave-hist-item{padding:12px 16px;border-bottom:1px solid var(--s100);display:flex;align-items:center;gap:12px}
+.lhi-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.lhi-title{font-size:.875rem;font-weight:600;color:var(--slate)}
+.lhi-dates{font-size:.75rem;color:var(--s400);margin-top:2px}
+.lhi-status{margin-left:auto;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:100px;white-space:nowrap}
+/* NOTIF FILTER CHIPS */
+.notif-filter-row{display:flex;gap:8px;padding:14px 16px 8px;overflow-x:auto}
+.notif-filter-row::-webkit-scrollbar{display:none}
+.notif-chip{flex-shrink:0;padding:8px 16px;border-radius:100px;background:var(--white);border:1.5px solid var(--s200);font-family:'Inter',sans-serif;font-size:.78rem;font-weight:600;color:var(--s500);cursor:pointer;transition:all .18s;min-height:36px}
+.notif-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.notif-chip:active{transform:scale(.96)}
+/* PROFILE SCREEN */
+.profile-hero{display:flex;flex-direction:column;align-items:center;padding:32px 20px 24px;text-align:center}
+.profile-av{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#3B82F6);color:#fff;font-size:1.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 8px 24px rgba(37,99,235,.25)}
+.profile-name{font-size:1.15rem;font-weight:700;color:var(--slate)}
+.profile-role{font-size:.8rem;color:var(--s500);margin-top:2px}
+.profile-card{background:var(--white);margin:0 16px 4px;border-radius:var(--r);border:1px solid var(--s200);overflow:hidden}
+.pf-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--s100)}
+.pf-row:last-child{border-bottom:none}
+.pf-ic{font-size:1.15rem;flex-shrink:0;width:24px;text-align:center}
+.pf-lbl{font-size:.7rem;font-weight:600;color:var(--s400);text-transform:uppercase;letter-spacing:.4px}
+.pf-val{font-size:.9rem;font-weight:600;color:var(--slate);margin-top:2px}
+.pf-sub{font-size:.72rem;color:var(--s400);margin-top:2px}
+.pf-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--s100)}
+.pf-setting-row:last-child{border-bottom:none}
+.lang-toggle{display:flex;background:var(--s100);border-radius:10px;padding:3px;gap:2px}
+.lang-btn{padding:7px 14px;border-radius:8px;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:.75rem;font-weight:700;color:var(--s500);cursor:pointer;min-height:32px;transition:all .18s}
+.lang-btn.on{background:var(--white);color:var(--blue);box-shadow:var(--sh)}
+.switch{position:relative;display:inline-block;width:44px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.switch-slider{position:absolute;cursor:pointer;inset:0;background:var(--s300);border-radius:26px;transition:.2s}
+.switch-slider::before{content:'';position:absolute;height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+.switch-slider{background:var(--blue)}
+.switch input:checked+.switch-slider::before{transform:translateX(18px)}
+.btn-logout{width:calc(100% - 32px);margin:20px 16px 8px;padding:14px;background:var(--red-lt);color:var(--red);border:1.5px solid #FECACA;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .18s}
+.btn-logout:active{background:var(--red);color:#fff;transform:scale(.98)}
+.app-version{text-align:center;font-size:.72rem;color:var(--s300);padding:8px 0 20px}
+/* NOTIFS */
+.notif-item{padding:14px 16px;border-bottom:1px solid var(--s100);display:flex;gap:12px;cursor:pointer}
+.notif-item.unread{background:var(--blue-lt)}
+.notif-item:active{background:var(--s100)}
+.notif-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.notif-title{font-size:.875rem;font-weight:600;color:var(--slate);margin-bottom:3px}
+.notif-body{font-size:.78rem;color:var(--s500);line-height:1.5}
+.notif-time{font-size:.68rem;color:var(--s400);margin-top:4px}
+/* TOAST */
+.toast-wrap{position:fixed;top:70px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:390px;z-index:800;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:12px 16px;border-radius:var(--r);font-size:.875rem;font-weight:500;box-shadow:var(--shlg);animation:toastIn .3s var(--ease) both;display:flex;align-items:center;gap:8px;pointer-events:all;color:#fff}
+.toast.s{background:var(--green)}.toast.e{background:var(--red)}.toast.w{background:var(--amber)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* MISC */
+.empty{text-align:center;padding:48px 20px}
+.empty-ic{font-size:3rem;margin-bottom:12px;opacity:.4}
+.empty-txt{font-size:.875rem;color:var(--s400)}
+.pill-g{background:var(--green-lt);color:var(--green)}.pill-r{background:var(--red-lt);color:var(--red)}.pill-a{background:var(--amber-lt);color:var(--amber)}.pill-b{background:var(--blue-lt);color:var(--blue)}
+.btn-primary{width:100%;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .18s}
+.btn-primary:active{background:var(--blue-dk);transform:scale(.98)}
+::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+<!-- NFC OVERLAY -->
+<div class="nfc-ov" id="nfc-ov">
+  <div class="nfc-anim">
+    <div class="nfc-circle"></div><div class="nfc-circle"></div><div class="nfc-circle"></div>
+    <div class="nfc-phone">📲</div>
+  </div>
+  <div class="nfc-title">Hold phone near NFC tag</div>
+  <div class="nfc-sub" id="nfc-sub">Searching for SmartTime station at your location…</div>
+  <button class="nfc-cancel-btn" onclick="closeNFC()">Cancel</button>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-ov" id="success-ov">
+  <div class="success-icon" id="suc-icon">✓</div>
+  <div class="success-title" id="suc-title">Punched In!</div>
+  <div class="success-time" id="suc-time">09:14</div>
+  <div class="success-sub" id="suc-sub">GPS verified · Main Entrance</div>
+</div>
+
+<div class="shell">
+<!-- ═══ HOME SCREEN ═══ -->
+<div class="screen on" id="scr-home">
+  <div class="scr-body">
+    <div class="home-hero">
+      <div class="hh-before"></div>
+      <div style="position:relative;display:flex;justify-content:flex-end"><div id="ntf-mount"></div></div>
+      <div class="hh-greeting" id="h-greeting">Good morning</div>
+      <div class="hh-name" id="h-name">—</div>
+      <div class="hh-clock" id="h-clock">00:00</div>
+      <div class="hh-date" id="h-date">—</div>
+      <div class="punch-row">
+        <button class="punch-btn pbtn-in" id="btn-in" onclick="doPunchIn()">⬆ Punch IN</button>
+        <button class="punch-btn pbtn-out" id="btn-out" onclick="doPunchOut()">⬇ Punch OUT</button>
+        <button class="punch-btn pbtn-nfc" onclick="triggerNFC()" title="NFC">📲</button>
+      </div>
+      <div class="break-row hd" id="break-row">
+        <button class="break-btn" id="break-start-btn" onclick="doBreakStart()">☕ Start Break</button>
+        <button class="break-btn hd" id="break-end-btn" onclick="doBreakEnd()">▶ Resume Work</button>
+      </div>
+    </div>
+    <div class="status-bar" id="status-bar">
+      <span class="status-pill sp-out" id="status-pill"><span>●</span><span id="status-txt">Clocked Out</span></span>
+      <span class="elapsed-timer" id="elapsed-timer"></span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="sc-val" id="st-today">0:00</div><div class="sc-lbl">Today</div></div>
+      <div class="stat-card"><div class="sc-val" id="st-week">0:00</div><div class="sc-lbl">This Week</div></div>
+      <div class="stat-card"><div class="sc-val" id="st-sess">0</div><div class="sc-lbl">Sessions</div></div>
+      <div class="stat-card"><div class="sc-val" id="st-att">—</div><div class="sc-lbl">Attendance</div></div>
+    </div>
+    <div class="sec-hdr">Today's Shift</div>
+    <div class="today-shift-card" id="today-shift-card"></div>
+    <div class="sec-hdr" id="next-shift-hdr" style="display:none">Next Shift</div>
+    <div class="today-shift-card" id="next-shift-card" style="display:none"></div>
+    <div class="sec-hdr" id="notif-preview-hdr" style="display:none">Recent Notifications</div>
+    <div id="notif-preview-list"></div>
+    <div class="sec-hdr" style="margin-top:8px">Quick Actions</div>
+    <div class="ql-card" onclick="goScreen('scr-leave')">
+      <div>
+        <div style="font-size:.875rem;font-weight:600;color:var(--slate)">🌴 Request Time Off</div>
+        <div style="font-size:.75rem;color:var(--s500);margin-top:2px">Submit vacation or sick leave</div>
+      </div>
+      <div style="color:var(--s400);font-size:1.2rem">›</div>
+    </div>
+    <div class="ql-card" style="margin-top:4px" onclick="goScreen('scr-schedule')">
+      <div>
+        <div style="font-size:.875rem;font-weight:600;color:var(--slate)">📅 View Schedule</div>
+        <div style="font-size:.75rem;color:var(--s500);margin-top:2px">See your upcoming shifts</div>
+      </div>
+      <div style="color:var(--s400);font-size:1.2rem">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCHEDULE SCREEN ═══ -->
+<div class="screen" id="scr-schedule">
+  <div class="topbar"><div class="topbar-title">My Schedule</div><div class="tb-av" id="sch-av" onclick="goScreen('scr-profile')">—</div></div>
+  <div class="scr-body">
+    <div class="week-nav">
+      <button class="wn-btn" onclick="schedWk(-1)">←</button>
+      <span class="wn-label" id="sched-wk-lbl">—</span>
+      <button class="wn-btn" onclick="schedWk(1)">→</button>
+    </div>
+    <div class="day-strip" id="day-strip"></div>
+    <div class="shift-list" id="shift-list-content" ontouchstart="swipeStart(event)" ontouchend="swipeEnd(event)"></div>
+  </div>
+</div>
+
+<!-- ═══ HISTORY SCREEN ═══ -->
+<div class="screen" id="scr-history">
+  <div class="topbar"><div class="topbar-title">Work History</div><div class="tb-av" id="hist-av" onclick="goScreen('scr-profile')">—</div></div>
+  <div class="scr-body">
+    <div class="hist-summary" id="hist-summary"></div>
+    <div class="sec-hdr">Sessions</div>
+    <div id="hist-list"></div>
+  </div>
+</div>
+
+<!-- ═══ LEAVE SCREEN ═══ -->
+<div class="screen" id="scr-leave">
+  <div class="topbar"><div class="topbar-title">Leave</div><div class="tb-av" id="lv-av" onclick="goScreen('scr-profile')">—</div></div>
+  <div class="scr-body">
+    <div class="sec-hdr">Balances</div>
+    <div class="leave-bals" id="leave-bals"></div>
+    <div class="leave-form-card">
+      <div class="lfc-title">Request Leave</div>
+      <div class="lf-grp">
+        <label class="lf-lbl">Type</label>
+        <select class="lf-sel" id="lf-type">
+          <option value="vacation">🌴 Vacation</option>
+          <option value="sick">🏥 Sick Leave</option>
+          <option value="personal">👤 Personal</option>
+          <option value="unpaid">📄 Unpaid Leave</option>
+        </select>
+      </div>
+      <div class="lf-row">
+        <div class="lf-grp"><label class="lf-lbl">Start Date</label><input type="date" class="lf-in" id="lf-start"/></div>
+        <div class="lf-grp"><label class="lf-lbl">End Date</label><input type="date" class="lf-in" id="lf-end"/></div>
+      </div>
+      <div class="lf-grp"><label class="lf-lbl">Reason (optional)</label><textarea class="lf-ta" id="lf-reason" placeholder="Add a note…"></textarea></div>
+      <button class="btn-primary" onclick="submitLeave()">Submit Request</button>
+    </div>
+    <div class="sec-hdr" style="margin-top:8px">My Requests</div>
+    <div id="leave-hist-list"></div>
+  </div>
+</div>
+
+<!-- ═══ NOTIFICATIONS SCREEN ═══ -->
+<div class="screen" id="scr-notifs">
+  <div class="topbar"><div class="topbar-title">Notifications</div><div class="tb-av" id="ntf-av" onclick="goScreen('scr-profile')">—</div></div>
+  <div class="scr-body">
+    <div class="notif-filter-row" id="notif-filter-row">
+      <button class="notif-chip on" data-cat="all" onclick="filterNotifs('all',this)">All</button>
+      <button class="notif-chip" data-cat="attendance" onclick="filterNotifs('attendance',this)">Attendance</button>
+      <button class="notif-chip" data-cat="schedule" onclick="filterNotifs('schedule',this)">Schedule</button>
+      <button class="notif-chip" data-cat="manager" onclick="filterNotifs('manager',this)">Manager</button>
+      <button class="notif-chip" data-cat="system" onclick="filterNotifs('system',this)">System</button>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+</div>
+
+<!-- ═══ PROFILE SCREEN ═══ -->
+<div class="screen" id="scr-profile">
+  <div class="topbar"><div class="topbar-title">Profile</div></div>
+  <div class="scr-body">
+    <div class="profile-hero">
+      <div class="profile-av" id="pf-av">—</div>
+      <div class="profile-name" id="pf-name">—</div>
+      <div class="profile-role" id="pf-role">—</div>
+    </div>
+    <div class="sec-hdr">Employee Details</div>
+    <div class="profile-card">
+      <div class="pf-row"><span class="pf-ic">✉️</span><div><div class="pf-lbl">Email</div><div class="pf-val" id="pf-email">—</div></div></div>
+      <div class="pf-row"><span class="pf-ic">🏢</span><div><div class="pf-lbl">Department</div><div class="pf-val" id="pf-dept">—</div></div></div>
+      <div class="pf-row"><span class="pf-ic">💼</span><div><div class="pf-lbl">Position</div><div class="pf-val" id="pf-pos">—</div></div></div>
+      <div class="pf-row"><span class="pf-ic">🆔</span><div><div class="pf-lbl">Employee ID</div><div class="pf-val" id="pf-id">—</div></div></div>
+      <div class="pf-row"><span class="pf-ic">📅</span><div><div class="pf-lbl">Hire Date</div><div class="pf-val" id="pf-hire">—</div></div></div>
+    </div>
+    <div class="sec-hdr">Settings</div>
+    <div class="profile-card">
+      <div class="pf-setting-row">
+        <div><div class="pf-lbl">Language</div><div class="pf-sub">Choose your app language</div></div>
+        <div class="lang-toggle">
+          <button class="lang-btn on" id="lang-en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="lang-fr" onclick="setLang('fr')">FR</button>
+        </div>
+      </div>
+      <div class="pf-setting-row">
+        <div><div class="pf-lbl">Push Notifications</div><div class="pf-sub">Receive alerts from management</div></div>
+        <label class="switch"><input type="checkbox" id="notif-toggle" checked onchange="toggleNotifSetting(this)"/><span class="switch-slider"></span></label>
+      </div>
+      <div class="pf-setting-row">
+        <div><div class="pf-lbl">Auto Clock Reminders</div><div class="pf-sub">Remind me to punch in/out</div></div>
+        <label class="switch"><input type="checkbox" id="reminder-toggle" onchange="toggleNotifSetting(this)"/><span class="switch-slider"></span></label>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">🚪 Sign Out</button>
+    <div class="app-version">SmartTime Employee · v2.1.0</div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottomnav">
+  <div class="bn-item on" onclick="goScreen('scr-home')">
+    <div class="bn-ic-wrap"><span class="bn-ic">🏠</span></div>
+    <span class="bn-lb">Home</span>
+  </div>
+  <div class="bn-item" onclick="goScreen('scr-schedule')">
+    <div class="bn-ic-wrap"><span class="bn-ic">📅</span></div>
+    <span class="bn-lb">Schedule</span>
+  </div>
+  <div class="bn-item" onclick="goScreen('scr-history')">
+    <div class="bn-ic-wrap"><span class="bn-ic">📋</span></div>
+    <span class="bn-lb">History</span>
+  </div>
+  <div class="bn-item" onclick="goScreen('scr-leave')">
+    <div class="bn-ic-wrap"><span class="bn-ic">🌴</span></div>
+    <span class="bn-lb">Leave</span>
+  </div>
+  <div class="bn-item" onclick="goScreen('scr-notifs')">
+    <div class="bn-ic-wrap"><span class="bn-ic">🔔</span><span class="bn-badge" id="notif-badge" style="display:none">3</span></div>
+    <span class="bn-lb">Alerts</span>
+  </div>
+</nav>
+</div><!-- /shell -->
+
+<div class="toast-wrap" id="toast-wrap"></div>
+<script>
+// SmartTime Employee Mobile App
+
+// AUTH GUARD
+(function(){
+  try{
+    const s=JSON.parse(localStorage.getItem('st_session')||'null');
+    if(!s||Date.now()>s.expiresAt){location.href='login.html';return;}
+    const u=JSON.parse(localStorage.getItem('st_user')||'null');
+    if(!u){location.href='login.html';}
+  }catch{location.href='login.html';}
+})();
+
+// STORE
+const K={EMP:'st2_emp',SESS:'st2_sess',SHIFTS:'st2_shifts',LEAVE:'st2_leave',LBAL:'st2_lbal_',PUNCH:'st2_punch_',DEPTS:'st2_depts',GEO:'st2_geo',QR:'st2_qr',NFC:'st2_nfc'};
+const DB={
+  g(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch{return null;}},
+  s(k,v){localStorage.setItem(k,JSON.stringify(v));},
+  push(k,i){const a=DB.g(k)||[];a.push(i);DB.s(k,a);},
+  upd(k,id,p){const a=DB.g(k)||[];const ix=a.findIndex(x=>x.id===id);if(ix>-1){a[ix]={...a[ix],...p};DB.s(k,a);}},
+};
+const uid=(p='x')=>`${p}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`;
+const today=()=>new Date().toISOString().split('T')[0];
+
+// STATE
+let CU=null,clkTid=null,sessTid=null,schedOff=0,selDay=today();
+
+function seedIfNeeded(){
+  if(DB.g(K.EMP))return;
+  const emps=[
+    {id:'e1',name:'Alice Martin',email:'alice@demo.io',department:'Operations',position:'Team Lead',role:'manager',hireDate:'2022-03-15',status:'active',qrCodeId:'QR-001',nfcId:'NFC-001'},
+    {id:'e2',name:'Bob Tremblay',email:'bob@demo.io',department:'Operations',position:'Associate',role:'employee',hireDate:'2023-01-10',status:'active',qrCodeId:'QR-002',nfcId:'NFC-002'},
+    {id:'e3',name:'Chloé Dupont',email:'chloe@demo.io',department:'Logistics',position:'Driver',role:'employee',hireDate:'2022-11-20',status:'active',qrCodeId:'QR-003',nfcId:'NFC-003'},
+    {id:'e4',name:'David Chen',email:'david@demo.io',department:'Logistics',position:'Supervisor',role:'manager',hireDate:'2021-07-01',status:'active',qrCodeId:'QR-004',nfcId:'NFC-004'},
+    {id:'e5',name:'Emma Lefebvre',email:'emma@demo.io',department:'HR',position:'Coordinator',role:'employee',hireDate:'2023-06-15',status:'active',qrCodeId:'QR-005',nfcId:'NFC-005'},
+    {id:'adm',name:'Admin Manager',email:'admin@smarttime.ca',department:'Management',position:'Director',role:'admin',hireDate:'2020-01-01',status:'active',qrCodeId:'QR-ADM',nfcId:'NFC-ADM'},
+  ];
+  DB.s(K.EMP,emps);
+  DB.s(K.DEPTS,['Operations','Logistics','HR','Management']);
+  DB.s(K.QR,[{id:'qr1',name:'Main Entrance',stationId:'QR-001',latitude:45.4215,longitude:-75.6972,radius:300,status:'active'},{id:'qr2',name:'Warehouse',stationId:'QR-002',latitude:45.422,longitude:-75.698,radius:200,status:'active'}]);
+  DB.s(K.NFC,[{id:'nfc1',name:'Main Entrance Plaque',stationId:'NFC-001',latitude:45.4215,longitude:-75.6972,radius:50,status:'active'}]);
+  DB.s(K.GEO,{latitude:45.4215,longitude:-75.6972,radius:500});
+  emps.forEach(e=>DB.s(K.LBAL+e.id,{vacation:15,sick:10,personal:5,uVac:2,uSick:1,uPers:0}));
+  const y=new Date();y.setDate(y.getDate()-1);
+  DB.s(K.SESS,[
+    {id:uid('s'),employeeId:'e2',employeeName:'Bob Tremblay',sessionId:uid('ss'),punchInTime:new Date(new Date(y).setHours(8,5)).toISOString(),punchOutTime:new Date(new Date(y).setHours(16,15)).toISOString(),status:'OUT',totalWorkedHours:8.1,breakMinutes:30,stationId:'QR-001'},
+    {id:uid('s'),employeeId:'e2',employeeName:'Bob Tremblay',sessionId:uid('ss'),punchInTime:new Date(new Date().setHours(0,30)).toISOString(),punchOutTime:new Date(new Date().setHours(4,45)).toISOString(),status:'OUT',totalWorkedHours:4.25,breakMinutes:0,stationId:'QR-002'},
+  ]);
+  const ws=wkStart(new Date());const shifts=[];
+  const cfg=[{ei:1,s:'08:00',e:'16:00',d:'Operations',l:'Main Entrance'},{ei:2,s:'09:00',e:'17:00',d:'Logistics',l:'Warehouse'}];
+  for(let dd=0;dd<5;dd++){
+    const date=new Date(ws);date.setDate(ws.getDate()+dd);
+    const ds=date.toISOString().split('T')[0];
+    cfg.forEach(c=>{const emp=emps[c.ei];shifts.push({id:uid('sh'),organizationId:'org1',employeeId:emp.id,employeeName:emp.name,department:c.d,location:c.l,date:ds,startTime:c.s,endTime:c.e,breakDuration:30,status:dd<2?'published':'scheduled',notes:'',createdBy:'adm',createdAt:new Date().toISOString()});});
+  }
+  DB.s(K.SHIFTS,shifts);
+}
+
+function initUser(){
+  const raw=localStorage.getItem('st_user');
+  if(!raw){location.href='login.html';return;}
+  CU=JSON.parse(raw);
+  const empMatch=(DB.g(K.EMP)||[]).find(e=>e.email===CU.email);
+  CU.empId=empMatch?empMatch.id:CU.role==='admin'?'adm':CU.role==='manager'?'e1':'e2';
+  // Set avatars
+  const av=CU.avatar||(CU.name||'U').slice(0,2).toUpperCase();
+  ['sch-av','hist-av','lv-av','ntf-av'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=av;});
+  // Set greeting
+  const hr=new Date().getHours();
+  const greet=hr<12?'Good morning':(hr<17?'Good afternoon':'Good evening');
+  document.getElementById('h-greeting').textContent=greet+' 👋';
+  document.getElementById('h-name').textContent=CU.name.split(' ')[0]||CU.name;
+}
+
+function logout(){
+  ['st_session','st_user','st_remember','isLoggedIn'].forEach(k=>localStorage.removeItem(k));
+  location.href='login.html';
+}
+
+// CLOCK
+function startClock(){
+  clearInterval(clkTid);
+  clkTid=setInterval(()=>{
+    const now=new Date();
+    const clkEl=document.getElementById('h-clock');
+    if(clkEl)clkEl.textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const dtEl=document.getElementById('h-date');
+    if(dtEl)dtEl.textContent=now.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+    // Update elapsed timer + live "Today" stat while clocked in
+    const p=activePunch();
+    if(p){
+      const activeBreakMs=p.onBreak?(Date.now()-new Date(p.breakStart).getTime()):0;
+      const el=(Date.now()-new Date(p.punchInTime).getTime()-(p.totalBreakMs||0)-activeBreakMs)/3600000;
+      const et=document.getElementById('elapsed-timer');
+      if(et)et.textContent=(p.onBreak?'On break · ':'')+fmtH(Math.max(0,el))+' elapsed';
+      const stToday=document.getElementById('st-today');
+      if(stToday){
+        const priorToday=calcToday(empSess());
+        stToday.textContent=fmtH(priorToday+Math.max(0,el));
+      }
+    }
+  },1000);
+}
+
+// NAVIGATION
+const SCREENS=['scr-home','scr-schedule','scr-history','scr-leave','scr-notifs'];
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('on',el.id===id));
+  document.querySelectorAll('.bn-item').forEach((el,i)=>{
+    const map=['scr-home','scr-schedule','scr-history','scr-leave','scr-notifs'];
+    el.classList.toggle('on',map[i]===id);
+  });
+  if(id==='scr-schedule')renderSchedule();
+  if(id==='scr-history')renderHistory();
+  if(id==='scr-leave')renderLeave();
+  if(id==='scr-notifs')renderNotifs();
+  if(id==='scr-profile')renderProfile();
+}
+
+// SWIPE NAVIGATION (schedule week paging)
+let swipeX0=null;
+function swipeStart(e){swipeX0=e.touches[0].clientX;}
+function swipeEnd(e){
+  if(swipeX0===null)return;
+  const dx=e.changedTouches[0].clientX-swipeX0;
+  if(Math.abs(dx)>60){ dx<0?schedWk(1):schedWk(-1); }
+  swipeX0=null;
+}
+
+// PUNCH ENGINE
+function pKey(){return K.PUNCH+CU.empId;}
+function activePunch(){const p=DB.g(pKey());return(p&&p.status==='IN')?p:null;}
+
+// ── ANTI-FRAUD: duplicate + invalid-order guards ──────────────
+const MIN_PUNCH_GAP_MS=120000; // 2 minutes between any two punch events
+function lastPunchTimestamp(){
+  const sess=(DB.g(K.SESS)||[]).filter(s=>s.employeeId===CU.empId&&s.status==='OUT');
+  if(!sess.length)return 0;
+  const last=sess[sess.length-1];
+  return new Date(last.punchOutTime||last.punchInTime).getTime();
+}
+function guardDuplicate(){
+  const gap=Date.now()-lastPunchTimestamp();
+  if(gap<MIN_PUNCH_GAP_MS){toast('Duplicate punch prevented. Please wait a moment.','e');return false;}
+  return true;
+}
+
+function doPunchIn(){
+  if(activePunch()){toast('You are already clocked in.','w');return;} // invalid order guard
+  if(!guardDuplicate())return;
+  const geo=DB.g(K.GEO);
+  if(geo&&(geo.latitude||geo.longitude)){
+    navigator.geolocation.getCurrentPosition(
+      pos=>{
+        const d=haversine(pos.coords.latitude,pos.coords.longitude,geo.latitude,geo.longitude);
+        if(d>geo.radius){toast(`Outside work zone (${Math.round(d)}m). GPS required.`,'e');return;}
+        execPunch('MANUAL',pos.coords.latitude,pos.coords.longitude);
+      },
+      ()=>execPunch('MANUAL',null,null),
+      {timeout:6000,maximumAge:60000}
+    );
+  }else execPunch('MANUAL',null,null);
+}
+
+function doPunchOut(){
+  if(!activePunch()){toast('Punch IN first.','w');return;} // invalid order guard
+  const p=activePunch();
+  finalizePunchOut(p,new Date());
+}
+
+function finalizePunchOut(p,now){
+  const diffMs=now-new Date(p.punchInTime);
+  const hrs=Math.max(0,(diffMs-(p.totalBreakMs||0))/3600000);
+  const sess={id:uid('s'),employeeId:CU.empId,employeeName:CU.name,sessionId:p.sessionId,punchInTime:p.punchInTime,punchOutTime:now.toISOString(),status:'OUT',totalWorkedHours:hrs,breakMinutes:Math.round((p.totalBreakMs||0)/60000),stationId:p.stationId||'MANUAL',lat:p.lat,lng:p.lng};
+  DB.push(K.SESS,sess);localStorage.removeItem(pKey());
+  const punchStatus=computeLeaveStatus(now);
+  showSuccess('out',now,null,punchStatus);
+  setTimeout(()=>{updatePunchUI();renderHome();},2200);
+}
+function computeLeaveStatus(now){
+  const shift=(DB.g(K.SHIFTS)||[]).find(s=>s.employeeId===CU.empId&&s.date===today()&&s.status!=='canceled');
+  if(!shift)return null;
+  const schedEnd=t2m(shift.endTime);
+  const actualMin=now.getHours()*60+now.getMinutes();
+  if(actualMin<schedEnd-10)return{label:'Early Leave',cls:'pill-a'};
+  return{label:'Shift Complete',cls:'pill-g'};
+}
+
+function execPunch(stId,lat,lng){
+  const now=new Date();
+  if(!navigator.onLine){ queueOfflinePunch(stId,lat,lng,now); return; }
+  const stations=DB.g(K.QR)||[];const st=stations.find(s=>s.stationId===stId)||stations[0];
+  const data={status:'IN',sessionId:uid('ss'),punchInTime:now.toISOString(),employeeId:CU.empId,employeeName:CU.name,stationId:stId,lat,lng,totalBreakMs:0,onBreak:false};
+  DB.s(pKey(),data);
+  const punchStatus=computePunchStatus(now);
+  if(punchStatus&&punchStatus.label==='Late'){pushNotif('attendance','⏰','#FFFBEB','Late Punch Detected',`You clocked in ${punchStatus.mins} min after your scheduled start time.`);}
+  if(typeof EventMgr!=='undefined'){
+    EventMgr.emit('PUNCH_IN',{companyId:resolveNotifCompanyId(),employeeId:CU.empId,employeeName:CU.name,locationId:st?.id,locationName:st?.name,time:now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+    if(punchStatus&&punchStatus.label==='Late')EventMgr.emit('LATE_ARRIVAL',{companyId:resolveNotifCompanyId(),employeeId:CU.empId,employeeName:CU.name,locationId:st?.id,minutesLate:punchStatus.mins});
+  }
+  showSuccess('in',now,st?.name,punchStatus);
+  setTimeout(()=>{updatePunchUI();renderHome();},2200);
+}
+
+// ── OFFLINE-SAFE QUEUE ─────────────────────────────────────────
+const OFFLINE_KEY='st_offline_queue';
+function queueOfflinePunch(stId,lat,lng,now){
+  const q=DB.g(OFFLINE_KEY)||[];
+  q.push({stId,lat,lng,time:now.toISOString(),empId:CU.empId});
+  DB.s(OFFLINE_KEY,q);
+  toast('Offline — punch queued. Will sync when back online.','w');
+  showSuccess('in',now,'Queued (offline)');
+}
+function flushOfflineQueue(){
+  const q=DB.g(OFFLINE_KEY)||[];
+  if(!q.length||!navigator.onLine)return;
+  q.forEach(item=>{
+    const data={status:'IN',sessionId:uid('ss'),punchInTime:item.time,employeeId:item.empId,employeeName:CU.name,stationId:item.stId,lat:item.lat,lng:item.lng,totalBreakMs:0,onBreak:false};
+    DB.s(pKey(),data);
+  });
+  DB.s(OFFLINE_KEY,[]);
+  toast(`${q.length} queued punch(es) synced ✅`,'s');
+  updatePunchUI();renderHome();
+}
+window.addEventListener('online',flushOfflineQueue);
+
+// ── ON-TIME / LATE / EARLY-LEAVE STATUS ────────────────────────
+function computePunchStatus(now){
+  const shift=(DB.g(K.SHIFTS)||[]).find(s=>s.employeeId===CU.empId&&s.date===today()&&s.status!=='canceled');
+  if(!shift)return null;
+  const schedStart=t2m(shift.startTime);
+  const actualMin=now.getHours()*60+now.getMinutes();
+  const diff=actualMin-schedStart;
+  if(diff>10)return{label:'Late',cls:'pill-a',mins:diff};
+  if(diff<-30)return{label:'Early',cls:'pill-b',mins:diff};
+  return{label:'On Time',cls:'pill-g',mins:diff};
+}
+
+function showSuccess(type,time,stName,punchStatus){
+  const ov=document.getElementById('success-ov');
+  document.getElementById('suc-icon').textContent='✓';
+  document.getElementById('suc-title').textContent=type==='in'?'Punched In!':'Punched Out!';
+  document.getElementById('suc-time').textContent=time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  let sub=stName?`GPS verified · ${stName}`:'Recorded successfully';
+  if(punchStatus)sub+=` · ${punchStatus.label}`;
+  document.getElementById('suc-sub').textContent=sub;
+  ov.classList.add('open');
+  ov.style.background=type==='in'?'#10B981':'#2563EB';
+  setTimeout(()=>ov.classList.remove('open'),2200);
+}
+
+function updatePunchUI(){
+  const p=activePunch();const clk=!!p;
+  const pill=document.getElementById('status-pill');
+  const txt=document.getElementById('status-txt');
+  const et=document.getElementById('elapsed-timer');
+  if(pill){pill.className='status-pill '+(clk?(p.onBreak?'sp-break':'sp-in'):'sp-out');pill.innerHTML=`<span class="${clk&&!p.onBreak?'dp':''}" style="color:currentColor">●</span><span>${clk?(p.onBreak?'On Break':'Clocked In'):'Clocked Out'}</span>`;}
+  if(txt)txt.textContent=clk?(p.onBreak?'On Break':'Clocked In'):'Clocked Out';
+  if(et&&!clk)et.textContent='';
+  const btnIn=document.getElementById('btn-in');const btnOut=document.getElementById('btn-out');
+  if(btnIn){btnIn.style.opacity=clk?'.5':'1';btnIn.style.cursor=clk?'default':'pointer';}
+  if(btnOut){btnOut.style.opacity=clk?'1':'.5';btnOut.style.cursor=clk?'pointer':'default';}
+  const brkRow=document.getElementById('break-row');
+  if(brkRow){
+    brkRow.classList.toggle('hd',!clk);
+    if(clk){
+      document.getElementById('break-start-btn').classList.toggle('hd',!!p.onBreak);
+      document.getElementById('break-end-btn').classList.toggle('hd',!p.onBreak);
+    }
+  }
+}
+
+// ── BREAK TRACKING (basic) ──────────────────────────────────────
+function doBreakStart(){
+  const p=activePunch();if(!p){toast('Punch IN first.','w');return;}
+  p.onBreak=true;p.breakStart=new Date().toISOString();
+  DB.s(pKey(),p);updatePunchUI();toast('Break started ☕','s');
+}
+function doBreakEnd(){
+  const p=activePunch();if(!p||!p.onBreak)return;
+  p.onBreak=false;
+  p.totalBreakMs=(p.totalBreakMs||0)+(Date.now()-new Date(p.breakStart).getTime());
+  p.breakStart=null;
+  DB.s(pKey(),p);updatePunchUI();toast('Back to work ▶','s');
+}
+
+// NFC SIMULATION (with anti-fraud + offline awareness)
+function triggerNFC(){
+  if(!activePunch()&&!guardDuplicate())return; // only guard duplicate on the punch-IN path
+  const ov=document.getElementById('nfc-ov');ov.classList.add('open');
+  document.getElementById('nfc-sub').textContent='Scanning for SmartTime NFC station…';
+  // Simulate NFC detection after 2.5s
+  setTimeout(()=>{
+    const stations=DB.g(K.NFC)||[];
+    if(!stations.length){closeNFC();toast('No NFC stations configured.','e');return;}
+    const st=stations[0];
+    document.getElementById('nfc-sub').textContent=`Found: ${st.name} — Processing…`;
+    setTimeout(()=>{
+      closeNFC();
+      if(activePunch())doPunchOut();
+      else execPunch(st.stationId,st.latitude,st.longitude);
+    },800);
+  },2500);
+}
+function closeNFC(){document.getElementById('nfc-ov').classList.remove('open');}
+
+// Web NFC API (real devices)
+async function startWebNFC(){
+  if(!('NDEFReader' in window))return;
+  try{
+    const reader=new NDEFReader();
+    await reader.scan();
+    reader.onreading=e=>{
+      const dec=new TextDecoder();
+      for(const rec of e.message.records){
+        if(rec.recordType==='text'){
+          const txt=dec.decode(rec.data);
+          if(txt.startsWith('smarttime:')){
+            const stId=txt.replace('smarttime:','');
+            closeNFC();
+            if(activePunch())doPunchOut();
+            else execPunch(stId,null,null);
+          }
+        }
+      }
+    };
+  }catch(e){console.log('NFC not available:',e);}
+}
+
+// HOME RENDER
+function renderHome(){
+  // Today shift
+  const allShifts=(DB.g(K.SHIFTS)||[]).filter(s=>s.employeeId===CU.empId&&s.status!=='canceled');
+  const todayCard=document.getElementById('today-shift-card');
+  const todShift=allShifts.find(s=>s.date===today());
+  if(todayCard){
+    if(todShift){
+      const scMap={published:{bg:'#EFF6FF',color:'#2563EB',label:'Published'},scheduled:{bg:'#F1F5F9',color:'#64748B',label:'Scheduled'},confirmed:{bg:'#ECFDF5',color:'#10B981',label:'Confirmed'}};
+      const sc=scMap[todShift.status]||scMap.scheduled;
+      todayCard.innerHTML=`<div class="tsc-badge"><div class="tsc-time">${todShift.startTime}<br/><span style="font-size:.65rem;color:var(--s400)">to</span><br/>${todShift.endTime}</div></div><div><div class="tsc-title">${esc(todShift.department)||'Shift'}</div><div class="tsc-sub">📍 ${esc(todShift.location)||'—'}</div><span class="status-chip" style="background:${sc.bg};color:${sc.color}">${sc.label}</span></div>`;
+    }else{
+      todayCard.innerHTML='<div style="padding:4px 0;font-size:.875rem;color:var(--s400)">No shift scheduled today.</div>';
+    }
+  }
+  // Next shift (first future shift after today)
+  const nextShift=allShifts.filter(s=>s.date>today()).sort((a,b)=>a.date.localeCompare(b.date)||a.startTime.localeCompare(b.startTime))[0];
+  const nextHdr=document.getElementById('next-shift-hdr');const nextCard=document.getElementById('next-shift-card');
+  if(nextShift){
+    nextHdr.style.display='block';nextCard.style.display='flex';
+    const dObj=new Date(nextShift.date+'T12:00:00');
+    const dayLbl=dObj.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+    nextCard.innerHTML=`<div class="tsc-badge"><div class="tsc-time">${nextShift.startTime}<br/><span style="font-size:.65rem;color:var(--s400)">to</span><br/>${nextShift.endTime}</div></div><div><div class="tsc-title">${dayLbl}</div><div class="tsc-sub">📍 ${esc(nextShift.location||nextShift.department)||'—'}</div></div>`;
+  }else{
+    nextHdr.style.display='none';nextCard.style.display='none';
+  }
+  // Notification preview (top 2 unread)
+  const notifs=getNotifs().filter(n=>n.unread).slice(0,2);
+  const npHdr=document.getElementById('notif-preview-hdr');const npList=document.getElementById('notif-preview-list');
+  if(notifs.length){
+    npHdr.style.display='block';
+    npList.innerHTML=notifs.map(n=>`<div class="ql-card" style="margin-bottom:4px" onclick="goScreen('scr-notifs')"><div><div style="font-size:.875rem;font-weight:600;color:var(--slate)">${n.icon} ${n.title}</div><div style="font-size:.75rem;color:var(--s500);margin-top:2px">${n.body.slice(0,60)}${n.body.length>60?'…':''}</div></div><div style="color:var(--s400);font-size:1.2rem">›</div></div>`).join('');
+  }else{
+    npHdr.style.display='none';npList.innerHTML='';
+  }
+  // Stats
+  const sess=empSess();
+  const todH=calcToday(sess);const wkH=calcWeek(sess);
+  const wdays=wdThisMonth();const pdays=new Set(sess.filter(s=>s.status==='OUT'&&sameMonth(s.punchInTime)).map(s=>s.punchInTime.slice(0,10))).size;
+  const rate=wdays>0?Math.round(pdays/wdays*100):100;
+  document.getElementById('st-today').textContent=fmtH(todH);
+  document.getElementById('st-week').textContent=fmtH(wkH);
+  document.getElementById('st-sess').textContent=sess.filter(s=>s.status==='OUT').length;
+  document.getElementById('st-att').textContent=rate+'%';
+}
+
+// SCHEDULE RENDER
+function renderSchedule(){
+  const ws=wkStartOff(schedOff);const days=wkDays(ws);
+  const dl=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const tod=today();
+  document.getElementById('sched-wk-lbl').textContent=`${ws.toLocaleDateString('en-CA',{month:'short',day:'numeric'})} – ${new Date(days[6]).toLocaleDateString('en-CA',{month:'short',day:'numeric'})}`;
+  const strip=document.getElementById('day-strip');
+  strip.innerHTML=days.map((d,i)=>{
+    const hasShift=(DB.g(K.SHIFTS)||[]).some(s=>s.employeeId===CU.empId&&s.date===d&&s.status!=='canceled');
+    const isTod=d===tod;const isSel=d===selDay;
+    return`<div class="day-chip${isTod&&!hasShift?' sel':''}${hasShift?' has':''}" onclick="selectDay('${d}')">
+      <span class="dn">${dl[i]}</span><span class="dd">${d.split('-')[2]}</span>
+    </div>`;
+  }).join('');
+  renderShiftList();
+}
+
+function selectDay(d){selDay=d;renderShiftList();}
+function schedWk(d){schedOff+=d;renderSchedule();}
+
+function renderShiftList(){
+  const shifts=(DB.g(K.SHIFTS)||[]).filter(s=>s.employeeId===CU.empId);
+  const ws=wkStartOff(schedOff);const days=wkDays(ws);
+  const el=document.getElementById('shift-list-content');
+  const dayShifts=shifts.filter(s=>days.includes(s.date)&&s.status!=='canceled').sort((a,b)=>a.date.localeCompare(b.date)||a.startTime.localeCompare(b.startTime));
+  if(!dayShifts.length){el.innerHTML='<div class="empty"><div class="empty-ic">📅</div><div class="empty-txt">No shifts this week.</div></div>';return;}
+  const scColor={published:'#2563EB',scheduled:'#64748B',confirmed:'#10B981',completed:'#10B981',missed:'#EF4444'};
+  el.innerHTML=dayShifts.map(s=>{
+    const isToday=s.date===today();const dl=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const dateObj=new Date(s.date+'T12:00:00');const dayName=dateObj.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+    const hrs=timeToHrs(s.startTime,s.endTime,s.breakDuration);
+    return`<div class="shift-item">
+      <div class="si-dot" style="background:${scColor[s.status]||'#64748B'}"></div>
+      <div class="si-main">
+        <div class="si-title">${isToday?'Today':''}${!isToday?dayName:''} · ${s.startTime} – ${s.endTime}</div>
+        <div class="si-sub">📍 ${esc(s.location||s.department)||'—'}</div>
+      </div>
+      <div class="si-hrs">${fmtH(hrs)}</div>
+    </div>`;
+  }).join('');
+}
+
+// HISTORY RENDER
+function renderHistory(){
+  const sess=empSess().filter(s=>s.status==='OUT').sort((a,b)=>new Date(b.punchInTime)-new Date(a.punchInTime));
+  const todH=calcToday(empSess());const wkH=calcWeek(empSess());const monthSess=sess.filter(s=>sameMonth(s.punchInTime));
+  document.getElementById('hist-summary').innerHTML=`
+    <div class="hkpi"><div class="hkv">${fmtH(todH)}</div><div class="hkl">Today</div></div>
+    <div class="hkpi"><div class="hkv">${fmtH(wkH)}</div><div class="hkl">Week</div></div>
+    <div class="hkpi"><div class="hkv">${fmtH(monthSess.reduce((a,s)=>a+s.totalWorkedHours,0))}</div><div class="hkl">Month</div></div>`;
+  const el=document.getElementById('hist-list');
+  if(!sess.length){el.innerHTML='<div class="empty"><div class="empty-ic">📋</div><div class="empty-txt">No sessions recorded yet.</div></div>';return;}
+  el.innerHTML=sess.map(s=>{
+    const d=new Date(s.punchInTime);
+    return`<div class="hist-item">
+      <div class="hi-badge"><div class="hi-day">${d.toLocaleDateString([],{weekday:'short'})}</div><div class="hi-num">${d.getDate()}</div></div>
+      <div>
+        <div class="hi-title">${d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})}</div>
+        <div class="hi-sub">${new Date(s.punchInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} → ${s.punchOutTime?new Date(s.punchOutTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'} · ${s.stationId!=='MANUAL'?s.stationId:'Manual'}</div>
+      </div>
+      <div class="hi-hrs">${fmtH(s.totalWorkedHours)}</div>
+    </div>`;
+  }).join('');
+}
+
+// LEAVE RENDER
+function renderLeave(){
+  const bal=DB.g(K.LBAL+CU.empId)||{vacation:15,sick:10,personal:5,uVac:2,uSick:1,uPers:0};
+  const bals=[['🌴','Vacation',bal.vacation,bal.uVac||0],['🏥','Sick Leave',bal.sick,bal.uSick||0],['👤','Personal',bal.personal,bal.uPers||0]];
+  document.getElementById('leave-bals').innerHTML=bals.map(([ic,nm,tot,used])=>{
+    const rem=tot-used;const pct=Math.round(used/tot*100);
+    return`<div class="lb-item"><span class="lb-ic">${ic}</span><div style="flex:1"><div class="lb-name">${nm}</div><div class="lb-bar" style="margin:4px 0 0">${Array.from({length:tot},(_,i)=>`<div class="lb-seg${i<used?' used':''}"></div>`).join('')}</div></div><span class="lb-count">${rem}d left</span></div>`;
+  }).join('');
+  const reqs=(DB.g('st2_leave')||[]).filter(r=>r.employeeId===CU.empId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const el=document.getElementById('leave-hist-list');
+  if(!reqs.length){el.innerHTML='<div class="empty"><div class="empty-ic">🌴</div><div class="empty-txt">No requests yet.</div></div>';return;}
+  const statusStyle={pending:'background:#FFFBEB;color:#F59E0B',approved:'background:#ECFDF5;color:#10B981',rejected:'background:#FEF2F2;color:#EF4444'};
+  el.innerHTML=reqs.map(r=>`<div class="leave-hist-item">
+    <div class="lhi-ic" style="background:${r.type==='vacation'?'#EFF6FF':r.type==='sick'?'#FEF2F2':'#F1F5F9'}">${r.type==='vacation'?'🌴':r.type==='sick'?'🏥':'👤'}</div>
+    <div><div class="lhi-title">${r.type.charAt(0).toUpperCase()+r.type.slice(1)}</div><div class="lhi-dates">${r.startDate} → ${r.endDate}</div></div>
+    <span class="lhi-status" style="${statusStyle[r.status]||statusStyle.pending}">${r.status}</span>
+  </div>`).join('');
+}
+
+function submitLeave(){
+  const type=document.getElementById('lf-type').value;
+  const start=document.getElementById('lf-start').value;
+  const end=document.getElementById('lf-end').value;
+  const reason=document.getElementById('lf-reason').value.trim();
+  if(!start||!end){toast('Please select start and end dates.','e');return;}
+  if(end<start){toast('End date must be after start date.','e');return;}
+  DB.push('st2_leave',{id:uid('lv'),employeeId:CU.empId,employeeName:CU.name,type,startDate:start,endDate:end,reason,status:'pending',createdAt:new Date().toISOString()});
+  document.getElementById('lf-start').value='';document.getElementById('lf-end').value='';document.getElementById('lf-reason').value='';
+  pushNotif('manager','📝','#F1F5F9','Request Submitted',`Your ${type} request (${start} → ${end}) is pending manager approval.`);
+  if(typeof EventMgr!=='undefined')EventMgr.emit('LEAVE_SUBMITTED',{companyId:resolveNotifCompanyId(),employeeName:CU.name,type,startDate:start,endDate:end});
+  toast('Leave request submitted ✅','s');renderLeave();
+}
+
+// NOTIFICATIONS RENDER
+// ── NOTIFICATIONS (persisted, categorized) ──────────────────────
+const NOTIF_KEY='st_notifs_';
+function seedNotifs(){
+  if(DB.g(NOTIF_KEY+CU.empId))return;
+  DB.s(NOTIF_KEY+CU.empId,[
+    {id:'n1',cat:'schedule',icon:'📅',bg:'#EFF6FF',title:'Schedule Published',body:'Your schedule for next week has been published by Alice Martin.',time:'2 hours ago',unread:true},
+    {id:'n2',cat:'manager',icon:'✅',bg:'#ECFDF5',title:'Leave Approved',body:'Your vacation request (Dec 24–26) has been approved.',time:'Yesterday',unread:true},
+    {id:'n3',cat:'attendance',icon:'⏰',bg:'#FFFBEB',title:'Shift Reminder',body:'You have a shift tomorrow at 08:00 – 16:00 at Main Entrance.',time:'3 days ago',unread:false},
+    {id:'n4',cat:'system',icon:'📊',bg:'#F1F5F9',title:'Weekly Report Ready',body:'Your timesheet for this week is ready to view.',time:'1 week ago',unread:false},
+  ]);
+}
+function getNotifs(){return DB.g(NOTIF_KEY+CU.empId)||[];}
+let notifFilterCat='all';
+function renderNotifs(){
+  seedNotifs();
+  const notifs=getNotifs().filter(n=>notifFilterCat==='all'||n.cat===notifFilterCat);
+  const badge=document.getElementById('notif-badge');
+  const unreadCount=getNotifs().filter(n=>n.unread).length;
+  if(badge){badge.style.display=unreadCount>0?'flex':'none';badge.textContent=unreadCount;}
+  const el=document.getElementById('notif-list');
+  if(!notifs.length){el.innerHTML='<div class="empty"><div class="empty-ic">🔔</div><div class="empty-txt">No notifications in this category.</div></div>';return;}
+  el.innerHTML=notifs.map(n=>`
+    <div class="notif-item ${n.unread?'unread':''}" onclick="markRead('${n.id}')">
+      <div class="notif-ic" style="background:${n.bg}">${n.icon}</div>
+      <div style="flex:1">
+        <div class="notif-title">${n.title}${n.unread?'<span style="display:inline-block;width:6px;height:6px;background:var(--blue);border-radius:50%;margin-left:6px;vertical-align:middle"></span>':''}</div>
+        <div class="notif-body">${n.body}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+}
+function filterNotifs(cat,btn){
+  notifFilterCat=cat;
+  document.querySelectorAll('.notif-chip').forEach(c=>c.classList.toggle('on',c===btn));
+  renderNotifs();
+}
+function markRead(id){
+  const notifs=getNotifs();
+  const n=notifs.find(x=>x.id===id);
+  if(n)n.unread=false;
+  DB.s(NOTIF_KEY+CU.empId,notifs);
+  renderNotifs();renderHome();
+}
+function pushNotif(cat,icon,bg,title,body){
+  const notifs=getNotifs();
+  notifs.unshift({id:uid('n'),cat,icon,bg,title,body,time:'Just now',unread:true});
+  DB.s(NOTIF_KEY+CU.empId,notifs);
+}
+
+// ── PROFILE SCREEN ──────────────────────────────────────────────
+function renderProfile(){
+  const emp=(DB.g(K.EMP)||[]).find(e=>e.id===CU.empId)||{};
+  document.getElementById('pf-av').textContent=CU.avatar||(CU.name||'U').slice(0,2).toUpperCase();
+  document.getElementById('pf-name').textContent=CU.name;
+  document.getElementById('pf-role').textContent=(emp.position||CU.role||'Employee')+(emp.department?' · '+emp.department:'');
+  document.getElementById('pf-email').textContent=CU.email||emp.email||'—';
+  document.getElementById('pf-dept').textContent=emp.department||'—';
+  document.getElementById('pf-pos').textContent=emp.position||'—';
+  document.getElementById('pf-id').textContent=CU.empId||'—';
+  document.getElementById('pf-hire').textContent=emp.hireDate||'—';
+  const lang=localStorage.getItem('st_lang')||'en';
+  document.getElementById('lang-en').classList.toggle('on',lang==='en');
+  document.getElementById('lang-fr').classList.toggle('on',lang==='fr');
+}
+function setLang(l){
+  localStorage.setItem('st_lang',l);
+  document.getElementById('lang-en').classList.toggle('on',l==='en');
+  document.getElementById('lang-fr').classList.toggle('on',l==='fr');
+  toast(l==='fr'?'Langue changée en Français':'Language set to English','s');
+}
+function toggleNotifSetting(el){
+  toast(el.checked?'Setting enabled':'Setting disabled','s');
+}
+
+// TOAST
+function toast(msg,type='s'){
+  const c=document.getElementById('toast-wrap');const t=document.createElement('div');
+  t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';},3000);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// UTILS
+function empSess(){return(DB.g(K.SESS)||[]).filter(s=>s.employeeId===CU.empId);}
+function fmtH(h){if(!h||isNaN(h))return'0:00';const hh=Math.floor(Math.abs(h));const mm=Math.round((Math.abs(h)-hh)*60);return`${hh}:${String(mm).padStart(2,'0')}`;}
+function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;}
+function wkStart(d){const dd=new Date(d);const day=dd.getDay();dd.setDate(dd.getDate()-day+(day===0?-6:1));dd.setHours(0,0,0,0);return dd;}
+function wkStartOff(off){const ws=wkStart(new Date());ws.setDate(ws.getDate()+off*7);return ws;}
+function wkDays(ws){const d=[];for(let i=0;i<7;i++){const x=new Date(ws);x.setDate(ws.getDate()+i);d.push(x.toISOString().split('T')[0]);}return d;}
+function calcToday(sess){const t=today();return sess.filter(s=>s.status==='OUT'&&s.punchInTime.startsWith(t)).reduce((a,s)=>a+s.totalWorkedHours,0);}
+function calcWeek(sess){const ws=wkStart(new Date());return sess.filter(s=>s.status==='OUT'&&new Date(s.punchInTime)>=ws).reduce((a,s)=>a+s.totalWorkedHours,0);}
+function sameMonth(iso){const d=new Date(iso);const n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();}
+function wdThisMonth(){const n=new Date();let c=0;for(let d=1;d<=n.getDate();d++){const day=new Date(n.getFullYear(),n.getMonth(),d).getDay();if(day>0&&day<6)c++;}return c;}
+function timeToHrs(start,end,brk){const s=t2m(start);const e=t2m(end);const diff=e>s?e-s:e+1440-s;return Math.max(0,(diff-(brk||0))/60);}
+function t2m(t){if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m;}
+function haversine(la1,lo1,la2,lo2){const R=6371000;const r=x=>x*Math.PI/180;const a=Math.sin(r(la2-la1)/2)**2+Math.cos(r(la1))*Math.cos(r(la2))*Math.sin(r(lo2-lo1)/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+
+// ── NOTIFICATION SYSTEM (additive integration, does not alter any existing function above) ──
+function resolveNotifCompanyId(){
+  try{
+    const members=JSON.parse(localStorage.getItem('st3_members')||'[]');
+    const m=members.find(x=>x.email===CU.email);
+    return m?m.companyId:'co_default';
+  }catch{return 'co_default';}
+}
+function initNotifications(){
+  if(typeof NotifUI==='undefined')return; // graceful no-op if service files aren't present
+  const mountEl=document.getElementById('ntf-mount');
+  if(!mountEl)return;
+  NotifUI.mount({containerEl:mountEl,email:CU.email,companyId:resolveNotifCompanyId(),canAnnounce:false});
+  if(typeof EventMgr!=='undefined')EventMgr.startAutomationScheduler();
+}
+
+// INIT
+window.addEventListener('DOMContentLoaded',()=>{
+  seedIfNeeded();
+  initUser();
+  startClock();
+  updatePunchUI();
+  renderHome();
+  renderNotifs();
+  startWebNFC();
+  flushOfflineQueue();
+  if(!navigator.onLine)toast('You are offline. Punches will be queued.','w');
+  initNotifications();
+  // Set today's date for leave form
+  const d=today();
+  document.getElementById('lf-start').value=d;
+  document.getElementById('lf-end').value=d;
+  selDay=d;
+});
+</script>
+</body>
+</html>

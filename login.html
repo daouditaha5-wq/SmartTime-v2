@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>SmartTime — Sign In</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="canonical" href="https://smarttime.ca/login.html"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<!--
+  Production config injection point — see deployment-guide.md
+  §"Environment variable injection". Before the tags below, inject a
+  small script setting window.SMARTTIME_SUPABASE_URL and
+  window.SMARTTIME_SUPABASE_KEY for authentication to function.
+-->
+<<<<<<< HEAD
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+=======
+<script src="supabase-config.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+<script src="authService.js"></script>
+<script src="sessionManager.js"></script>
+<script src="userService.js"></script>
+<script src="permissionService.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2563EB;--blue-dark:#1D4ED8;--blue-light:#EFF6FF;--blue-mid:#DBEAFE;
+  --slate:#0F172A;--slate-700:#334155;--slate-500:#64748B;--slate-400:#94A3B8;--slate-300:#CBD5E1;--slate-200:#E2E8F0;--slate-100:#F1F5F9;--slate-50:#F8FAFC;
+  --success:#10B981;--error:#EF4444;--error-light:#FEF2F2;--error-border:#FECACA;
+  --white:#fff;--radius:12px;--radius-sm:8px;--radius-lg:20px;
+  --shadow:0 4px 16px rgba(0,0,0,.06);--shadow-lg:0 24px 64px rgba(0,0,0,.10);
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--slate-50);color:var(--slate)}
+body{display:flex;min-height:100vh}
+.auth-wrap{display:flex;width:100%;min-height:100vh}
+/* LEFT PANEL */
+.panel-left{width:480px;flex-shrink:0;background:linear-gradient(160deg,#1E3A5F 0%,var(--blue) 50%,#3B82F6 100%);padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.panel-left::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;border-radius:50%;background:rgba(255,255,255,.05)}
+.panel-left::after{content:'';position:absolute;bottom:-80px;left:-80px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.04)}
+.pl-logo{display:flex;align-items:center;gap:10px;text-decoration:none;position:relative;z-index:1}
+.pl-badge{width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;border:1px solid rgba(255,255,255,.25)}
+.pl-name{font-size:1.2rem;font-weight:800;color:#fff;letter-spacing:-.3px}
+.pl-center{position:relative;z-index:1}
+.pl-headline{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;color:#fff;line-height:1.2;letter-spacing:-.5px;margin-bottom:16px}
+.pl-sub{font-size:.95rem;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:36px;font-weight:300}
+.pl-feats{display:flex;flex-direction:column;gap:12px}
+.pl-feat{display:flex;align-items:center;gap:14px;padding:14px 16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);backdrop-filter:blur(8px)}
+.pl-feat-icon{font-size:20px;flex-shrink:0}
+.pl-feat-text{font-size:.85rem;color:rgba(255,255,255,.9);font-weight:500}
+.pl-footer{font-size:.75rem;color:rgba(255,255,255,.4);position:relative;z-index:1}
+@media(max-width:820px){.panel-left{display:none}}
+/* RIGHT PANEL */
+.panel-right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 24px;background:var(--white)}
+.auth-box{width:100%;max-width:400px}
+.auth-back{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--slate-400);text-decoration:none;margin-bottom:28px;transition:color .2s}
+.auth-back:hover{color:var(--slate)}
+.auth-tabs{display:flex;background:var(--slate-100);border-radius:var(--radius);padding:4px;margin-bottom:28px}
+.auth-tab{flex:1;padding:9px;text-align:center;font-size:.875rem;font-weight:600;cursor:pointer;border-radius:var(--radius-sm);transition:all .2s;color:var(--slate-500);border:none;background:none;font-family:'Inter',sans-serif}
+.auth-tab.on{background:var(--white);color:var(--blue);box-shadow:var(--shadow)}
+.panel{display:none}.panel.on{display:block}
+.panel-title{font-size:1.5rem;font-weight:800;color:var(--slate);letter-spacing:-.4px;margin-bottom:4px}
+.panel-sub{font-size:.875rem;color:var(--slate-500);margin-bottom:24px}
+.err-box{background:var(--error-light);border:1px solid var(--error-border);border-radius:var(--radius-sm);padding:11px 14px;font-size:.875rem;color:#DC2626;margin-bottom:16px;display:none;align-items:center;gap:8px;flex-wrap:wrap}
+.err-box.show{display:flex}
+.ok-box{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--radius-sm);padding:11px 14px;font-size:.875rem;color:#166534;margin-bottom:16px;display:none;align-items:center;gap:8px}
+.ok-box.show{display:flex}
+.notconfig-box{background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--radius-sm);padding:11px 14px;font-size:.8125rem;color:#92400E;margin-bottom:16px;display:none;align-items:flex-start;gap:8px;line-height:1.5}
+.notconfig-box.show{display:flex}
+.resend-link{background:none;border:none;color:#DC2626;font-weight:600;font-size:.8125rem;text-decoration:underline;cursor:pointer;padding:0}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:.75rem;font-weight:600;color:var(--slate-500);margin-bottom:5px;letter-spacing:.2px}
+.fi{width:100%;padding:11px 13px;border:1.5px solid var(--slate-200);border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:.9rem;color:var(--slate);background:var(--white);outline:none;transition:all .2s}
+.fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.fi.err{border-color:var(--error)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pw-wrap{position:relative}.pw-wrap .fi{padding-right:40px}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--slate-400);font-size:16px;padding:2px}
+.form-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.cbx{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:.8rem;color:var(--slate-500)}
+.cbx input{accent-color:var(--blue);width:14px;height:14px}
+.forgot{font-size:.8rem;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif}
+.forgot:hover{text-decoration:underline}
+.submit-btn{width:100%;padding:13px;border-radius:var(--radius);font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;letter-spacing:.1px;border:none}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--blue-dark);transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.35)}
+.btn-blue:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-inner{display:flex;align-items:center;justify-content:center;gap:8px}
+.spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading .btn-txt{display:none}.loading .spin{display:block}
+.divider{display:flex;align-items:center;gap:10px;color:var(--slate-400);font-size:.75rem;margin:20px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--slate-200)}
+.demo-list{display:flex;flex-direction:column;gap:7px}
+.demo-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--slate-200);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;background:var(--white)}
+.demo-card:hover{border-color:var(--blue);background:var(--blue-light)}
+.demo-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.7rem;flex-shrink:0}
+.demo-info{flex:1}.demo-name{font-size:.8rem;font-weight:600;color:var(--slate)}.demo-email{font-size:.7rem;color:var(--slate-400)}
+.demo-role{font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px;text-transform:uppercase;letter-spacing:.3px}
+.r-admin{background:#FEF3C7;color:#92400E}.r-manager{background:#EDE9FE;color:#5B21B6}.r-employee{background:var(--blue-light);color:var(--blue)}
+.auth-footer{text-align:center;margin-top:24px;font-size:.8rem;color:var(--slate-400)}
+.auth-footer a{color:var(--blue);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="panel-left">
+    <a href="index.html" class="pl-logo"><div class="pl-badge">ST</div><div class="pl-name">SmartTime</div></a>
+    <div class="pl-center">
+      <h2 class="pl-headline">The workforce OS your team will actually use</h2>
+      <p class="pl-sub">NFC clock-in, GPS attendance, scheduling, and analytics — all in one clean platform.</p>
+      <div class="pl-feats">
+        <div class="pl-feat"><div class="pl-feat-icon">📲</div><div class="pl-feat-text">Tap-to-clock NFC stations at every entrance</div></div>
+        <div class="pl-feat"><div class="pl-feat-icon">📍</div><div class="pl-feat-text">GPS-verified attendance — fraud-proof</div></div>
+        <div class="pl-feat"><div class="pl-feat-icon">🗓️</div><div class="pl-feat-text">Publish schedules in one click</div></div>
+      </div>
+    </div>
+    <div class="pl-footer">© 2024 SmartTime · Workforce Operating System</div>
+  </div>
+  <div class="panel-right">
+    <div class="auth-box">
+      <a href="index.html" class="auth-back">← Back to SmartTime.ca</a>
+      <div class="auth-tabs">
+        <button class="auth-tab on" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="panel on" id="panel-login">
+        <div class="panel-title">Welcome back</div>
+        <div class="panel-sub">Sign in to your SmartTime workspace</div>
+        <div class="notconfig-box" id="lg-notconfig">⚙ <span id="lg-notconfig-msg">Authentication is not configured for this deployment.</span></div>
+        <div class="err-box" id="lg-err">⚠ <span id="lg-err-msg">Invalid email or password.</span></div>
+        <div class="err-box" id="lg-verify-err">✉ <span id="lg-verify-msg">Please verify your email before signing in.</span> <button type="button" class="resend-link" id="lg-resend-btn" onclick="handleResendVerification()">Resend verification email</button></div>
+        <form onsubmit="handleLogin(event)" novalidate>
+          <div class="fg"><label class="fl">Email Address</label><input type="email" class="fi" id="lg-email" placeholder="you@company.com" autocomplete="email"/></div>
+          <div class="fg"><label class="fl">Password</label><div class="pw-wrap"><input type="password" class="fi" id="lg-pw" placeholder="Your password" autocomplete="current-password"/><button type="button" class="pw-eye" onclick="toggleEye('lg-pw',this)">👁</button></div></div>
+          <div class="form-row"><label class="cbx"><input type="checkbox" id="lg-rem"/> Remember me 30 days</label><button type="button" class="forgot" onclick="switchTab('forgot')">Forgot password?</button></div>
+          <button type="submit" class="submit-btn btn-blue" id="lg-btn"><div class="btn-inner"><span class="btn-txt">Sign In →</span><div class="spin"></div></div></button>
+        </form>
+      </div>
+
+      <!-- FORGOT PASSWORD -->
+      <div class="panel" id="panel-forgot">
+        <div class="panel-title">Reset your password</div>
+        <div class="panel-sub">Enter your email and we'll send you a reset link</div>
+        <div class="notconfig-box" id="fp-notconfig">⚙ <span>Authentication is not configured for this deployment.</span></div>
+        <div class="err-box" id="fp-err">⚠ <span id="fp-err-msg">Please enter a valid email address.</span></div>
+        <div class="ok-box" id="fp-ok">✓ If an account exists for that email, a reset link is on its way. Check your inbox.</div>
+        <form onsubmit="handleForgotPassword(event)" novalidate>
+          <div class="fg"><label class="fl">Email Address</label><input type="email" class="fi" id="fp-email" placeholder="you@company.com" autocomplete="email"/></div>
+          <button type="submit" class="submit-btn btn-blue" id="fp-btn"><div class="btn-inner"><span class="btn-txt">Send Reset Link →</span><div class="spin"></div></div></button>
+        </form>
+        <div class="auth-footer"><span><a href="#" onclick="switchTab('login');return false">← Back to Sign In</a></span></div>
+      </div>
+
+      <!-- SIGNUP -->
+      <div class="panel" id="panel-signup">
+        <div class="panel-title">Start your free trial</div>
+        <div class="panel-sub">14 days free · No credit card required</div>
+        <div class="notconfig-box" id="su-notconfig">⚙ <span>Authentication is not configured for this deployment.</span></div>
+        <div class="err-box" id="su-err">⚠ <span id="su-err-msg">Please fill all required fields.</span></div>
+        <form onsubmit="handleSignup(event)" novalidate>
+          <div class="fr"><div class="fg"><label class="fl">First Name</label><input type="text" class="fi" id="su-first" placeholder="Jane"/></div><div class="fg"><label class="fl">Last Name</label><input type="text" class="fi" id="su-last" placeholder="Smith"/></div></div>
+          <div class="fg"><label class="fl">Work Email</label><input type="email" class="fi" id="su-email" placeholder="jane@company.com"/></div>
+          <div class="fg"><label class="fl">Password</label><div class="pw-wrap"><input type="password" class="fi" id="su-pw" placeholder="Min. 8 characters"/><button type="button" class="pw-eye" onclick="toggleEye('su-pw',this)">👁</button></div></div>
+          <div class="fg"><label class="fl">Company Name</label><input type="text" class="fi" id="su-co" placeholder="Your company"/></div>
+          <div style="margin-bottom:18px"><label class="cbx"><input type="checkbox" id="su-terms"/> I agree to the <a href="#" style="color:var(--blue)">Terms of Service</a></label></div>
+          <button type="submit" class="submit-btn btn-blue" id="su-btn"><div class="btn-inner"><span class="btn-txt">Create Account →</span><div class="spin"></div></div></button>
+        </form>
+      </div>
+
+      <!-- EMAIL VERIFICATION PENDING -->
+      <div class="panel" id="panel-verify">
+        <div class="panel-title">Check your email</div>
+        <div class="panel-sub">We sent a verification link to <b id="verify-email-display">your email</b></div>
+        <div class="ok-box show" style="margin-top:8px">✓ Click the link in that email to activate your account, then sign in below.</div>
+        <div class="err-box" id="verify-err"><span id="verify-err-msg"></span></div>
+        <button type="button" class="submit-btn btn-blue" id="verify-resend-btn" onclick="handleResendFromVerifyPanel()" style="margin-top:16px"><div class="btn-inner"><span class="btn-txt">Resend verification email</span><div class="spin"></div></div></button>
+        <div class="auth-footer"><span><a href="#" onclick="switchTab('login');return false">← Back to Sign In</a></span></div>
+      </div>
+
+      <div class="auth-footer">
+        <span id="auth-switch-text">Don't have an account? <a href="#" onclick="switchTab('signup');return false">Sign up free</a></span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   SmartTime — login.html auth logic
+   ══════════════════════════════════════════════════════════════════
+   No demo credentials, no hardcoded accounts, no client-side password
+   matching. Every sign-in/sign-up call below goes through AuthSvc
+   (authService.js), which talks to real Supabase Auth and fails
+   closed — not fake-succeeds — if Supabase isn't configured. See
+   authentication.md for the full flow and security.md §2.1 for why
+   this replaced the previous demo array.
+   ══════════════════════════════════════════════════════════════════ */
+
+(function(){
+  if(SessionManager.isAuthenticated()){window.location.href='app.html';return;}
+  if(location.hash==='#signup')switchTab('signup');
+  if(location.hash==='#recovery'){switchTab('login');showRecoveryPasswordPrompt();}
+  _reflectConfigState();
+})();
+
+function _reflectConfigState(){
+  const configured=typeof AuthSvc!=='undefined'&&AuthSvc.isEnabled();
+  if(configured)return;
+  const reason=typeof AuthSvc!=='undefined'?AuthSvc.getInitError():'sdk_not_loaded';
+  const msg=reason==='not_configured'
+    ?'Authentication is not configured for this deployment. An administrator needs to set SMARTTIME_SUPABASE_URL/KEY — see deployment-guide.md.'
+    :'Authentication service failed to initialize. Please try again shortly or contact support.';
+  ['lg-notconfig','fp-notconfig','su-notconfig'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const span=el.querySelector('span');
+    if(span)span.textContent=msg;
+    el.classList.add('show');
+  });
+  ['lg-btn','su-btn','fp-btn'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=true;});
+}
+
+function switchTab(t){
+  document.querySelectorAll('.auth-tab').forEach(el=>el.classList.toggle('on',el.id==='tab-'+t));
+  document.querySelectorAll('.panel').forEach(el=>el.classList.toggle('on',el.id==='panel-'+t));
+  if(t==='login'||t==='signup'){
+    document.querySelector('.auth-tabs').style.display='flex';
+    document.getElementById('auth-switch-text').innerHTML=t==='login'?"Don't have an account? <a href='#' onclick='switchTab(\"signup\");return false'>Sign up free</a>":"Already have an account? <a href='#' onclick='switchTab(\"login\");return false'>Sign in</a>";
+  }else{
+    document.querySelector('.auth-tabs').style.display='none';
+  }
+  clearErr();
+}
+function clearErr(){document.querySelectorAll('.err-box,.ok-box').forEach(el=>el.classList.remove('show'));document.querySelectorAll('.fi').forEach(el=>el.classList.remove('err'));}
+function showErr(panel,msg){const el=document.getElementById(panel+'-err');document.getElementById(panel+'-err-msg').textContent=msg;el.classList.add('show');}
+function setLoading(btn,on){btn.classList.toggle('loading',on);btn.disabled=on;}
+function redirect(url){document.body.style.cssText='opacity:0;transition:opacity .3s';setTimeout(()=>location.href=url,300);}
+
+// ── SIGN IN ──────────────────────────────────────────────────────
+let _lastLoginEmail='';
+async function handleLogin(e){
+  e.preventDefault();clearErr();
+  const email=document.getElementById('lg-email').value.trim(),pw=document.getElementById('lg-pw').value,rem=document.getElementById('lg-rem').checked,btn=document.getElementById('lg-btn');
+  if(!email||!pw){showErr('lg','Enter your email and password.');return;}
+  _lastLoginEmail=email;
+  setLoading(btn,true);
+  const{data,error}=await AuthSvc.signInWithPassword({email,password:pw});
+  if(error){
+    setLoading(btn,false);
+    if((error.message||'').toLowerCase().includes('verify')){
+      document.getElementById('lg-verify-err').classList.add('show');
+    }else{
+      showErr('lg',error.message);
+      ['lg-email','lg-pw'].forEach(id=>document.getElementById(id).classList.add('err'));
+      document.getElementById('lg-pw').value='';
+    }
+    return;
+  }
+  const session=data.session;
+  let[{profile},{member}]=await Promise.all([
+    UserSvc.getProfile(session.user.id),
+    UserSvc.getMembership(session.user.id),
+  ]);
+  // First real sign-in after email verification: the pending company from
+  // signup (deferred until now, deliberately — see handleSignup) gets
+  // created at this point, not before the account was verified.
+  const pendingCompanyName=sessionStorage.getItem('st_pending_company_name');
+<<<<<<< HEAD
+  let justBootstrappedCompany=false;
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+  if(!member&&pendingCompanyName){
+    const{companyId,error:coError}=await UserSvc.createCompanyForNewOwner(session.user.id,{companyName:pendingCompanyName});
+    sessionStorage.removeItem('st_pending_company_name');
+    if(coError){
+      setLoading(btn,false);
+      showErr('lg','Signed in, but company setup failed: '+coError.message+'. Contact support.');
+      return;
+    }
+    ({member}=await UserSvc.getMembership(session.user.id));
+    SessionManager.markOnboardingPending();
+<<<<<<< HEAD
+    justBootstrappedCompany=true;
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+  }
+  await SessionManager.establishSession(session,profile,member,rem);
+  setLoading(btn,false);
+  const legacyRole=member?(['platform_super_admin','company_owner','hr_administrator'].includes(member.orgRole)?'admin':['regional_manager','store_manager','supervisor'].includes(member.orgRole)?'manager':'employee'):'employee';
+<<<<<<< HEAD
+  redirect(justBootstrappedCompany?'onboarding.html':PermissionSvc.landingPageFor(legacyRole));
+=======
+  redirect(PermissionSvc.landingPageFor(legacyRole));
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+}
+
+async function handleResendVerification(){
+  if(!_lastLoginEmail)return;
+  const btn=document.getElementById('lg-resend-btn');
+  btn.disabled=true;btn.textContent='Sending…';
+  const{error}=await AuthSvc.resendVerificationEmail(_lastLoginEmail);
+  btn.disabled=false;
+  btn.textContent=error?'Resend failed — try again':'Verification email sent ✓';
+  setTimeout(()=>{btn.textContent='Resend verification email';},4000);
+}
+
+// ── SIGN UP (Company Owner registering a new company) ─────────────
+async function handleSignup(e){
+  e.preventDefault();clearErr();
+  const first=document.getElementById('su-first').value.trim(),last=document.getElementById('su-last').value.trim(),email=document.getElementById('su-email').value.trim(),pw=document.getElementById('su-pw').value,co=document.getElementById('su-co').value.trim(),terms=document.getElementById('su-terms').checked,btn=document.getElementById('su-btn');
+  if(!first||!last){showErr('su','Enter your first and last name.');return;}
+  if(!email||!email.includes('@')){showErr('su','Enter a valid work email.');return;}
+  if(pw.length<8){showErr('su','Password must be at least 8 characters.');return;}
+  if(!co){showErr('su','Enter your company name.');return;}
+  if(!terms){showErr('su','You must accept the Terms of Service.');return;}
+  setLoading(btn,true);
+  const{data,error}=await AuthSvc.signUp({email,password:pw,fullName:`${first} ${last}`});
+  if(error){setLoading(btn,false);showErr('su',error.message);return;}
+
+  if(data.session){
+    // Email confirmation is disabled on this project — session is live immediately.
+    const{companyId,error:coError}=await UserSvc.createCompanyForNewOwner(data.user.id,{companyName:co});
+    setLoading(btn,false);
+    if(coError){showErr('su','Account created, but company setup failed: '+coError.message+'. Contact support.');return;}
+    const{profile}=await UserSvc.getProfile(data.user.id);
+    const{member}=await UserSvc.getMembership(data.user.id);
+    await SessionManager.establishSession(data.session,profile,member,false);
+    SessionManager.markOnboardingPending();
+<<<<<<< HEAD
+    redirect('onboarding.html'); // full wizard (company details → plan → payment → first manager), see onboarding.html
+=======
+    redirect('app.html');
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    return;
+  }
+
+  // Standard, secure default: Supabase requires email confirmation before a
+  // session is issued. Show the verification-pending panel rather than
+  // pretending the account is immediately usable.
+  setLoading(btn,false);
+  document.getElementById('verify-email-display').textContent=email;
+  _lastLoginEmail=email;
+  switchTab('verify');
+  // Company creation happens on first real sign-in after verification —
+  // see handleLogin's onAuthStateChange-driven bootstrap below, so a
+  // not-yet-verified account never has orphaned company data.
+  sessionStorage.setItem('st_pending_company_name',co);
+}
+
+async function handleResendFromVerifyPanel(){
+  const btn=document.getElementById('verify-resend-btn');
+  setLoading(btn,true);
+  const{error}=await AuthSvc.resendVerificationEmail(_lastLoginEmail);
+  setLoading(btn,false);
+  const errEl=document.getElementById('verify-err');
+  document.getElementById('verify-err-msg').textContent=error?error.message:'Verification email resent ✓';
+  errEl.classList.add('show');
+  setTimeout(()=>errEl.classList.remove('show'),4000);
+}
+
+// ── FORGOT PASSWORD ──────────────────────────────────────────────
+async function handleForgotPassword(e){
+  e.preventDefault();clearErr();
+  const email=document.getElementById('fp-email').value.trim(),btn=document.getElementById('fp-btn');
+  if(!email||!email.includes('@')){showErr('fp','Enter a valid email address.');return;}
+  setLoading(btn,true);
+  const redirectTo=window.location.origin+window.location.pathname+'#recovery';
+  const{error}=await AuthSvc.resetPasswordForEmail(email,redirectTo);
+  setLoading(btn,false);
+  if(error){showErr('fp',error.message);return;}
+  document.getElementById('fp-ok').classList.add('show');
+  document.getElementById('fp-email').value='';
+}
+
+// After clicking a password-reset email link, Supabase redirects back here
+// with a recovery session already established — prompt for the new password
+// inline rather than a separate page, keeping this a single auth surface.
+function showRecoveryPasswordPrompt(){
+  const newPw=prompt('Enter your new password (min. 8 characters):');
+  if(!newPw||newPw.length<8){alert('Password must be at least 8 characters. Please use the "Forgot password?" link to request a new reset email.');return;}
+  AuthSvc.updatePassword(newPw).then(({error})=>{
+    alert(error?'Failed to update password: '+error.message:'Password updated. Please sign in with your new password.');
+  });
+}
+
+function toggleEye(id,btn){const el=document.getElementById(id);if(el.type==='password'){el.type='text';btn.textContent='🙈';}else{el.type='password';btn.textContent='👁';}}
+</script>
+</body>
+</html>

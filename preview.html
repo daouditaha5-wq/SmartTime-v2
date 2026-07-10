@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartTime — Workforce Operating System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Serif+Display&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--blue:#1E6BFF;--blue-dark:#1558D6;--blue-light:#EAF2FF;--white:#FFFFFF;--bg:#F7FAFF;--text:#0F172A;--text-muted:#64748B;--success:#22C55E;--border:#E2EAFF;--shadow:0 2px 20px rgba(30,107,255,.09);--shadow-lg:0 12px 48px rgba(30,107,255,.14);--radius:16px;}
+*{box-sizing:border-box;margin:0;padding:0;}html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);font-size:16px;overflow-x:hidden;}
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;height:68px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-weight:800;font-size:22px;color:var(--blue);display:flex;align-items:center;gap:8px;text-decoration:none;letter-spacing:-.5px;}
+.nav-badge{background:var(--blue);color:#fff;border-radius:7px;padding:3px 9px;font-size:14px;}
+.nav-links{display:flex;align-items:center;gap:28px;}
+.nav-links a{text-decoration:none;color:var(--text-muted);font-size:14px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--blue);}
+.nav-cta{background:var(--blue);color:#fff!important;padding:9px 20px;border-radius:8px;font-weight:600!important;transition:all .2s!important;}
+.nav-cta:hover{background:var(--blue-dark)!important;transform:translateY(-1px);box-shadow:0 4px 16px rgba(30,107,255,.3);}
+@media(max-width:640px){.nav-links .hide-m{display:none;}.nav-links{gap:12px;}}
+.hero{background:linear-gradient(135deg,#080E2A 0%,#0F2460 40%,#1A3A8F 70%,#1E6BFF 100%);padding:100px 32px 80px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(30,107,255,.4) 0%,transparent 70%);pointer-events:none;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);color:#fff;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:28px;border:1px solid rgba(255,255,255,.2);letter-spacing:.5px;}
+.hero-tag::before{content:'';width:8px;height:8px;background:var(--success);border-radius:50%;}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(42px,6vw,76px);color:#fff;line-height:1.08;margin-bottom:24px;max-width:820px;margin-left:auto;margin-right:auto;letter-spacing:-1px;}
+.hero h1 em{font-style:italic;color:#7EB5FF;}
+.hero-sub{font-size:clamp(16px,2.2vw,20px);color:rgba(255,255,255,.72);max-width:580px;margin:0 auto 44px;line-height:1.6;font-weight:300;}
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;text-decoration:none;transition:all .25s;cursor:pointer;border:none;}
+.btn-white{background:#fff;color:var(--blue);}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(255,255,255,.25);}
+.btn-outline-w{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4);}
+.btn-outline-w:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.7);}
+.hero-stats{margin-top:60px;display:inline-flex;gap:40px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:28px 36px;backdrop-filter:blur(10px);flex-wrap:wrap;justify-content:center;}
+.hs-val{font-family:'DM Mono',monospace;font-size:32px;font-weight:500;color:#fff;}
+.hs-lbl{font-size:12px;color:rgba(255,255,255,.6);margin-top:4px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;}
+section{padding:88px 32px;}
+.sc{text-align:center;max-width:680px;margin:0 auto 56px;}
+.s-tag{display:inline-block;background:var(--blue-light);color:var(--blue);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:16px;letter-spacing:.5px;text-transform:uppercase;}
+.s-title{font-family:'DM Serif Display',serif;font-size:clamp(32px,4vw,52px);line-height:1.12;color:var(--text);margin-bottom:16px;letter-spacing:-.5px;}
+.s-sub{font-size:17px;color:var(--text-muted);line-height:1.65;font-weight:300;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:1100px;margin:0 auto;}
+.feat-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:28px;transition:all .3s;}
+.feat-card:hover{border-color:var(--blue);box-shadow:var(--shadow-lg);transform:translateY(-3px);}
+.feat-icon{width:48px;height:48px;background:var(--blue-light);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:22px;}
+.feat-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.feat-desc{font-size:14px;color:var(--text-muted);line-height:1.65;}
+.how-bg{background:var(--bg);}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;max-width:900px;margin:0 auto;position:relative;}
+.steps::before{content:'';position:absolute;top:36px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--blue-light),var(--blue),var(--blue-light));z-index:0;}
+.step{text-align:center;padding:0 20px;position:relative;z-index:1;}
+.step-num{width:72px;height:72px;border-radius:50%;background:var(--white);border:2.5px solid var(--blue);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--blue);box-shadow:0 0 0 8px var(--blue-light);}
+.step-title{font-weight:700;font-size:16px;margin-bottom:8px;}
+.step-desc{font-size:14px;color:var(--text-muted);line-height:1.6;}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;max-width:1040px;margin:0 auto;}
+.price-card{background:var(--white);border:2px solid var(--border);border-radius:20px;padding:36px 32px;position:relative;transition:all .3s;}
+.price-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+.price-card.popular{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-light);}
+.pop-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:5px 18px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;letter-spacing:.5px;}
+.plan-name{font-size:13px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.plan-price{display:flex;align-items:flex-end;gap:4px;margin-bottom:6px;}
+.plan-num{font-family:'DM Serif Display',serif;font-size:52px;color:var(--text);line-height:1;}
+.plan-unit{font-size:15px;color:var(--text-muted);margin-bottom:8px;font-weight:400;}
+.plan-tagline{font-size:14px;color:var(--text-muted);margin-bottom:28px;line-height:1.5;}
+.plan-div{border:none;border-top:1px solid var(--border);margin:24px 0;}
+.plan-feats{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+.plan-feats li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text);}
+.plan-feats li::before{content:'✓';color:var(--success);font-weight:700;font-size:14px;flex-shrink:0;margin-top:1px;}
+.plan-feats li.dim{color:var(--text-muted);}
+.plan-feats li.dim::before{content:'·';color:var(--border);}
+.plan-btn{width:100%;padding:14px;text-align:center;border-radius:10px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;text-decoration:none;display:block;}
+.pb-primary{background:var(--blue);color:#fff;border:none;}
+.pb-primary:hover{background:var(--blue-dark);transform:translateY(-1px);}
+.pb-outline{background:transparent;color:var(--blue);border:2px solid var(--blue);}
+.pb-outline:hover{background:var(--blue-light);}
+.pb-dark{background:var(--text);color:#fff;border:none;}
+.pb-dark:hover{background:#1e293b;}
+.extra{font-size:12px;color:var(--text-muted);text-align:center;margin-top:14px;}
+.compare-table{width:100%;max-width:820px;margin:0 auto;border-collapse:collapse;font-size:14px;}
+.compare-table th{padding:14px 16px;text-align:center;font-weight:700;border-bottom:2px solid var(--border);}
+.compare-table th:first-child{text-align:left;}
+.compare-table td{padding:13px 16px;border-bottom:1px solid var(--border);text-align:center;}
+.compare-table td:first-child{text-align:left;font-weight:500;}
+.compare-table tr:last-child td{border-bottom:none;}
+.compare-table tr:hover td{background:#FAFBFF;}
+.chk{color:var(--success);font-size:18px;}
+.crs{color:#CBD5E1;font-size:18px;}
+.pop-col{background:var(--blue-light);}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;max-width:960px;margin:0 auto;}
+.testi{background:var(--bg);border-radius:var(--radius);padding:28px;border:1px solid var(--border);}
+.testi-txt{font-size:15px;line-height:1.7;color:var(--text);margin-bottom:20px;font-style:italic;}
+.testi-auth{display:flex;align-items:center;gap:12px;}
+.testi-av{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;}
+.testi-name{font-weight:600;font-size:14px;}
+.testi-role{font-size:12px;color:var(--text-muted);}
+.cta-section{background:linear-gradient(135deg,#0A0F2E,#1E6BFF);padding:88px 32px;text-align:center;}
+.cta-section h2{font-family:'DM Serif Display',serif;font-size:clamp(32px,4vw,52px);color:#fff;margin-bottom:20px;letter-spacing:-.5px;}
+.cta-section p{font-size:18px;color:rgba(255,255,255,.72);margin-bottom:40px;max-width:500px;margin-left:auto;margin-right:auto;font-weight:300;}
+.badge-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px;}
+.badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;}
+footer{background:#0A0F2E;color:rgba(255,255,255,.5);padding:40px 32px;text-align:center;font-size:13px;}
+footer strong{color:rgba(255,255,255,.9);}footer a{color:rgba(255,255,255,.5);text-decoration:none;}
+@media(max-width:768px){.steps::before{display:none;}section{padding:64px 20px;}nav{padding:0 20px;}.hero{padding:72px 20px 56px;}.hero-stats{gap:24px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo"><span class="nav-badge">ST</span>SmartTime</a>
+  <div class="nav-links">
+    <a href="#features" class="hide-m">Features</a>
+    <a href="#how" class="hide-m">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="SmartTime.html" class="nav-cta">Open App →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-tag">Workforce Operating System · v2.0</div>
+  <h1>The <em>Complete Platform</em> for Deskless Teams</h1>
+  <p class="hero-sub">SmartTime unifies time tracking, attendance, scheduling, tasks, leave management, GPS validation, and analytics — in one enterprise-grade platform.</p>
+  <div class="hero-actions">
+    <a href="SmartTime.html" class="btn btn-white">Launch SmartTime →</a>
+    <a href="#pricing" class="btn btn-outline-w">See Pricing</a>
+  </div>
+  <div class="hero-stats">
+    <div style="text-align:center;"><div class="hs-val">11</div><div class="hs-lbl">Modules</div></div>
+    <div style="text-align:center;"><div class="hs-val">EN/FR</div><div class="hs-lbl">Bilingual</div></div>
+    <div style="text-align:center;"><div class="hs-val">QR+NFC</div><div class="hs-lbl">Stations</div></div>
+    <div style="text-align:center;"><div class="hs-val">GPS</div><div class="hs-lbl">Geofencing</div></div>
+    <div style="text-align:center;"><div class="hs-val">3-Role</div><div class="hs-lbl">Security</div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="sc">
+    <div class="s-tag">Platform Modules</div>
+    <h2 class="s-title">Everything your workforce needs</h2>
+    <p class="s-sub">11 integrated modules replace fragmented tools and paper systems across your entire operation.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card"><div class="feat-icon">⏱</div><div class="feat-title">Smart Time Tracking</div><div class="feat-desc">Punch IN/OUT with GPS validation. Break tracking, overtime detection, decimal hour calculation, and per-session archiving.</div></div>
+    <div class="feat-card"><div class="feat-icon">📷</div><div class="feat-title">QR Station System</div><div class="feat-desc">Physical plexiglass stations with printed QR codes. Employees scan to clock in. Admin creates, edits, and deactivates stations.</div></div>
+    <div class="feat-card"><div class="feat-icon">📲</div><div class="feat-title">NFC Plexiglass Stations</div><div class="feat-desc">Tap-to-attend NFC plaques installed at physical locations. Main entrance, warehouse, construction site, reception desk.</div></div>
+    <div class="feat-card"><div class="feat-icon">📍</div><div class="feat-title">GPS Geofencing</div><div class="feat-desc">Haversine formula validates employee proximity to work zones. Configurable radius per location. Blocks unauthorized remote punches.</div></div>
+    <div class="feat-card"><div class="feat-icon">✅</div><div class="feat-title">Task Management</div><div class="feat-desc">Private task boards per employee. Priority levels, status tracking, due dates, overdue indicators. Manager-assigned tasks.</div></div>
+    <div class="feat-card"><div class="feat-icon">📅</div><div class="feat-title">Scheduling System</div><div class="feat-desc">Admin creates weekly shifts. Employees view their schedule with day-by-day breakdown and upcoming shift list.</div></div>
+    <div class="feat-card"><div class="feat-icon">🌴</div><div class="feat-title">Leave Management</div><div class="feat-desc">Vacation, sick, and personal leave requests. Manager approval workflow. Visual balance tracking per employee.</div></div>
+    <div class="feat-card"><div class="feat-icon">📊</div><div class="feat-title">Reporting Engine</div><div class="feat-desc">On-demand weekly, monthly, and custom reports. Hours, sessions, days worked, overtime, task completion per employee or team.</div></div>
+    <div class="feat-card"><div class="feat-icon">📈</div><div class="feat-title">Analytics Dashboard</div><div class="feat-desc">Live team status, 7-day hour charts, department breakdown, attendance rates, and workforce KPI cards.</div></div>
+    <div class="feat-card"><div class="feat-icon">👥</div><div class="feat-title">Employee Management</div><div class="feat-desc">Admin adds, edits, archives employees. Assign department, position, QR ID, NFC ID. Role-based access control.</div></div>
+    <div class="feat-card"><div class="feat-icon">🌐</div><div class="feat-title">Bilingual (EN/FR)</div><div class="feat-desc">Full dynamic translation — no page reload. Every menu, form, report, and notification in English and French.</div></div>
+    <div class="feat-card"><div class="feat-icon">🔒</div><div class="feat-title">3-Role Security</div><div class="feat-desc">Admin, Manager, Employee roles with strict data isolation. Employees only see their own data. Zero cross-contamination.</div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="how-bg">
+  <div class="sc">
+    <div class="s-tag">Attendance Flow</div>
+    <h2 class="s-title">From station to dashboard in seconds</h2>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><div class="step-title">Arrive at Work</div><div class="step-desc">Employee walks in and approaches the SmartTime plexiglass station.</div></div>
+    <div class="step"><div class="step-num">02</div><div class="step-title">Scan QR or Tap NFC</div><div class="step-desc">One interaction with the physical station triggers the attendance flow.</div></div>
+    <div class="step"><div class="step-num">03</div><div class="step-title">GPS Validated</div><div class="step-desc">Haversine formula confirms employee is within the authorized radius. Outside? Blocked.</div></div>
+    <div class="step"><div class="step-num">04</div><div class="step-title">Punched IN</div><div class="step-desc">Session starts. Live clock begins. Shift schedule shows. Tasks are accessible.</div></div>
+    <div class="step"><div class="step-num">05</div><div class="step-title">Manager Reports</div><div class="step-desc">Full session data available instantly in reports and analytics dashboard.</div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="sc">
+    <div class="s-tag">Pricing</div>
+    <h2 class="s-title">Transparent, scalable pricing</h2>
+    <p class="s-sub">Start small. Scale as your team grows. All plans include the full core platform.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="plan-name">Basic</div>
+      <div class="plan-price"><div class="plan-num">$29</div><div class="plan-unit">/month</div></div>
+      <div class="plan-tagline">For small teams up to 30 employees. All core workforce tools included.</div>
+      <hr class="plan-div"/>
+      <ul class="plan-feats">
+        <li>Up to 30 employees</li><li>Time tracking + Punch IN/OUT</li><li>QR & NFC station support</li>
+        <li>GPS geofencing</li><li>Task management</li><li>Work history & session logs</li>
+        <li>Weekly reports</li><li>EN/FR bilingual interface</li><li>Google Forms audit logging</li>
+        <li class="dim">Advanced scheduling</li><li class="dim">Leave management</li><li class="dim">Analytics dashboard</li>
+      </ul>
+      <a href="SmartTime.html" class="plan-btn pb-outline">Start Free Trial</a>
+      <div class="extra">Extra users: $0.90/user/month</div>
+    </div>
+    <div class="price-card popular">
+      <div class="pop-badge">⭐ MOST POPULAR</div>
+      <div class="plan-name">Advanced</div>
+      <div class="plan-price"><div class="plan-num">$49</div><div class="plan-unit">/month</div></div>
+      <div class="plan-tagline">For growing teams. Full scheduling, leave management, and analytics.</div>
+      <hr class="plan-div"/>
+      <ul class="plan-feats">
+        <li>Everything in Basic</li><li>Up to 100 employees</li><li>Advanced scheduling system</li>
+        <li>Leave management + approvals</li><li>Analytics dashboard</li><li>Manager task assignment</li>
+        <li>Multi-employee reports</li><li>Team status (live view)</li><li>Department analytics</li>
+        <li>Leave balance tracking</li><li>Overtime indicators</li><li>Break tracking</li>
+      </ul>
+      <a href="SmartTime.html" class="plan-btn pb-primary">Start Free Trial</a>
+      <div class="extra">Extra users: $2.75/user/month</div>
+    </div>
+    <div class="price-card">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price"><div class="plan-num" style="font-size:36px;font-family:'DM Serif Display',serif;">Custom</div></div>
+      <div class="plan-tagline" style="margin-top:8px;">For large organizations. Unlimited scale, custom integrations.</div>
+      <hr class="plan-div"/>
+      <ul class="plan-feats">
+        <li>Everything in Advanced</li><li>Unlimited employees</li><li>Custom role structure</li>
+        <li>SSO integration (roadmap)</li><li>Multi-site management</li><li>Custom reporting dashboards</li>
+        <li>API access (roadmap)</li><li>White-label option</li><li>Dedicated onboarding</li>
+        <li>SLA-backed uptime</li><li>Priority support</li><li>Compliance exports</li>
+      </ul>
+      <a href="mailto:sales@smarttime.ca" class="plan-btn pb-dark">Contact Sales →</a>
+      <div class="extra">Volume discounts available</div>
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div style="margin-top:64px;overflow-x:auto;">
+    <div class="sc" style="margin-bottom:32px;"><h2 class="s-title" style="font-size:32px;">Full Comparison</h2></div>
+    <table class="compare-table">
+      <thead><tr>
+        <th>Feature</th>
+        <th><div>Basic<br/><span style="font-weight:400;font-size:13px;color:var(--text-muted);">$29/mo</span></div></th>
+        <th class="pop-col"><div style="color:var(--blue);font-weight:700;">Advanced<br/><span style="font-weight:400;font-size:13px;">$49/mo</span></div></th>
+        <th><div>Enterprise<br/><span style="font-weight:400;font-size:13px;color:var(--text-muted);">Custom</span></div></th>
+      </tr></thead>
+      <tbody>
+        <tr><td>Punch IN / OUT</td><td class="chk">✓</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>QR Station Support</td><td class="chk">✓</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>NFC Station Support</td><td class="chk">✓</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>GPS Geofencing</td><td class="chk">✓</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Task Management</td><td class="chk">✓</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Work History</td><td class="chk">✓</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Weekly Reports</td><td class="chk">✓</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>EN/FR Bilingual</td><td class="chk">✓</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Scheduling System</td><td class="crs">·</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Leave Management</td><td class="crs">·</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Analytics Dashboard</td><td class="crs">·</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Manager Task Assignment</td><td class="crs">·</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Break Tracking</td><td class="crs">·</td><td class="chk pop-col">✓</td><td class="chk">✓</td></tr>
+        <tr><td>Custom Roles / SSO</td><td class="crs">·</td><td class="crs pop-col">·</td><td class="chk">✓</td></tr>
+        <tr><td>API Access</td><td class="crs">·</td><td class="crs pop-col">·</td><td class="chk">✓</td></tr>
+        <tr><td>White-label</td><td class="crs">·</td><td class="crs pop-col">·</td><td class="chk">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section style="background:var(--bg);">
+  <div class="sc">
+    <div class="s-tag">Industries</div>
+    <h2 class="s-title">Built for deskless industries</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;max-width:880px;margin:0 auto;">
+    <div style="text-align:center;padding:24px 16px;background:var(--white);border-radius:14px;border:1px solid var(--border);"><div style="font-size:32px;margin-bottom:10px;">🍽️</div><div style="font-weight:600;font-size:14px;">Restaurants</div></div>
+    <div style="text-align:center;padding:24px 16px;background:var(--white);border-radius:14px;border:1px solid var(--border);"><div style="font-size:32px;margin-bottom:10px;">🏭</div><div style="font-weight:600;font-size:14px;">Warehouses</div></div>
+    <div style="text-align:center;padding:24px 16px;background:var(--white);border-radius:14px;border:1px solid var(--border);"><div style="font-size:32px;margin-bottom:10px;">🛍️</div><div style="font-weight:600;font-size:14px;">Retail</div></div>
+    <div style="text-align:center;padding:24px 16px;background:var(--white);border-radius:14px;border:1px solid var(--border);"><div style="font-size:32px;margin-bottom:10px;">🧹</div><div style="font-weight:600;font-size:14px;">Cleaning</div></div>
+    <div style="text-align:center;padding:24px 16px;background:var(--white);border-radius:14px;border:1px solid var(--border);"><div style="font-size:32px;margin-bottom:10px;">🔒</div><div style="font-weight:600;font-size:14px;">Security</div></div>
+    <div style="text-align:center;padding:24px 16px;background:var(--white);border-radius:14px;border:1px solid var(--border);"><div style="font-size:32px;margin-bottom:10px;">🚛</div><div style="font-weight:600;font-size:14px;">Logistics</div></div>
+    <div style="text-align:center;padding:24px 16px;background:var(--white);border-radius:14px;border:1px solid var(--border);"><div style="font-size:32px;margin-bottom:10px;">🏗️</div><div style="font-weight:600;font-size:14px;">Construction</div></div>
+    <div style="text-align:center;padding:24px 16px;background:var(--white);border-radius:14px;border:1px solid var(--border);"><div style="font-size:32px;margin-bottom:10px;">🏥</div><div style="font-weight:600;font-size:14px;">Healthcare</div></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section>
+  <div class="sc"><div class="s-tag">Testimonials</div><h2 class="s-title">Teams love SmartTime</h2></div>
+  <div class="testi-grid">
+    <div class="testi"><div class="testi-txt">"We replaced paper timesheets and spreadsheets overnight. Our team clocks in from their phones, and I have a full weekly report in seconds. The GPS validation ended buddy-punching completely."</div><div class="testi-auth"><div class="testi-av">ML</div><div><div class="testi-name">Marc Leblanc</div><div class="testi-role">Operations Manager · Construction Co.</div></div></div></div>
+    <div class="testi"><div class="testi-txt">"The bilingual support was the dealbreaker for us. Half our team speaks French, half English. SmartTime switches instantly and everyone stays in the same system. The leave management alone saved us 4 hours a week."</div><div class="testi-auth"><div class="testi-av">SD</div><div><div class="testi-name">Sophie Drouin</div><div class="testi-role">HR Director · Logistics Group</div></div></div></div>
+    <div class="testi"><div class="testi-txt">"The NFC plexiglass station at our entrance is brilliant. Employees tap their phone, GPS confirms location, they're clocked in. Zero friction. The analytics dashboard gives me everything I need for payroll."</div><div class="testi-auth"><div class="testi-av">JC</div><div><div class="testi-name">James Chen</div><div class="testi-role">CEO · Retail Chain (12 locations)</div></div></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to transform your workforce?</h2>
+  <p>Join teams already using SmartTime to track attendance, manage schedules, and generate reports — all in one place.</p>
+  <div class="hero-actions">
+    <a href="SmartTime.html" class="btn btn-white">Launch the App →</a>
+    <a href="#pricing" class="btn btn-outline-w">View Pricing</a>
+  </div>
+  <div class="badge-row">
+    <div class="badge">✓ No credit card required</div>
+    <div class="badge">✓ Mobile-ready</div>
+    <div class="badge">✓ No backend needed</div>
+    <div class="badge">✓ GPS + QR + NFC</div>
+  </div>
+</section>
+
+<footer>
+  <p style="margin-bottom:10px;"><strong>SmartTime v2</strong> — Workforce Operating System</p>
+  <p>11 Modules · Bilingual · GPS · QR · NFC · 3-Role Security · LocalStorage Architecture</p>
+  <p style="margin-top:16px;font-size:12px;">© 2024 SmartTime · Built to compete with Connecteam, Deputy, Homebase · <a href="SmartTime.html">Open App →</a></p>
+</footer>
+</body>
+</html>

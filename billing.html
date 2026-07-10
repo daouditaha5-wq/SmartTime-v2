@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SmartTime — Billing</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<script src="authService.js"></script>
+<script src="sessionManager.js"></script>
+<script src="userService.js"></script>
+<script src="permissionService.js"></script>
+<script src="subscriptionService.js"></script>
+<script src="stripeService.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#2563EB;--blue-dk:#1D4ED8;--blue-lt:#EFF6FF;--ink:#0F172A;--s500:#64748B;--s400:#94A3B8;--s300:#CBD5E1;--s200:#E2E8F0;--s100:#F1F5F9;--s50:#F8FAFC;--white:#FFF;--green:#10B981;--green-lt:#ECFDF5;--red:#EF4444;--red-lt:#FEF2F2;--amber:#F59E0B;--amber-lt:#FFFBEB;--r:10px;--rl:14px}
+body{font-family:'Inter',sans-serif;background:var(--s50);color:var(--ink)}
+.bl-shell{max-width:920px;margin:0 auto;padding:32px 20px}
+.bl-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.bl-back{font-size:13px;color:var(--s500);text-decoration:none;cursor:pointer}
+.bl-title{font-size:22px;font-weight:800;margin-top:4px}
+.bl-card{background:var(--white);border:1px solid var(--s200);border-radius:var(--rl);padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:20px}
+.bl-g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.bl-g2{grid-template-columns:1fr}}
+.bl-plan-badge{display:inline-flex;padding:6px 16px;border-radius:100px;font-size:13px;font-weight:700;background:var(--blue-lt);color:var(--blue)}
+.bl-state-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700}
+.bl-state-trial{background:var(--amber-lt);color:#92400E}
+.bl-state-active{background:var(--green-lt);color:var(--green)}
+.bl-state-past_due{background:var(--red-lt);color:var(--red)}
+.bl-state-suspended,.bl-state-cancelled,.bl-state-archived{background:var(--s100);color:var(--s500)}
+.bl-price{font-size:32px;font-weight:800;margin:12px 0 4px}
+.bl-price span{font-size:14px;font-weight:500;color:var(--s400)}
+.bl-usage-row{margin-bottom:16px}
+.bl-usage-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.bl-usage-track{height:8px;background:var(--s100);border-radius:4px;overflow:hidden}
+.bl-usage-fill{height:100%;border-radius:4px;background:var(--blue);transition:width .4s}
+.bl-usage-fill.warn{background:var(--amber)}.bl-usage-fill.over{background:var(--red)}
+.btn{padding:10px 20px;border-radius:var(--r);font-family:inherit;font-size:13.5px;font-weight:600;border:none;cursor:pointer}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-dk)}
+.btn-ghost{background:var(--white);color:var(--s500);border:1.5px solid var(--s200)}.btn-ghost:hover{background:var(--s50)}
+.bl-tw{overflow-x:auto;border:1px solid var(--s200);border-radius:var(--rl)}
+.bl-tw table{width:100%;border-collapse:collapse;font-size:13px}
+.bl-tw th{background:var(--s50);padding:10px 14px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--s400)}
+.bl-tw td{padding:11px 14px;border-top:1px solid var(--s100)}
+.bl-plan-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+@media(max-width:800px){.bl-plan-picker{grid-template-columns:1fr 1fr}}
+.bl-plan-opt{border:1.5px solid var(--s200);border-radius:var(--r);padding:14px;text-align:center;cursor:pointer}
+.bl-plan-opt.current{border-color:var(--blue);background:var(--blue-lt)}
+.bl-notconfig{background:var(--amber-lt);border:1px solid #FDE68A;color:#92400E;border-radius:var(--r);padding:11px 14px;font-size:13px;margin-bottom:20px}
+.bl-empty{text-align:center;padding:32px;color:var(--s400);font-size:13px}
+</style>
+</head>
+<body>
+<div class="bl-shell">
+  <div class="bl-hdr">
+    <div><a class="bl-back" onclick="location.href='app.html'">← Back to Dashboard</a><div class="bl-title">Billing &amp; Subscription</div></div>
+  </div>
+  <div class="bl-notconfig" id="bl-notconfig" style="display:none">⚙ Payment processing is not configured for this deployment. Plan and usage data below reflect local records only.</div>
+
+  <div class="bl-g2">
+    <div class="bl-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="bl-plan-badge" id="bl-plan-name">—</span>
+        <span class="bl-state-badge" id="bl-state-badge">—</span>
+      </div>
+      <div class="bl-price" id="bl-price">—</div>
+      <div style="font-size:12.5px;color:var(--s400)" id="bl-cycle-note"></div>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn btn-primary" onclick="openPortal()">Manage Billing →</button>
+        <button class="btn btn-ghost" onclick="scrollToPlans()">Change Plan</button>
+      </div>
+    </div>
+    <div class="bl-card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px">Usage This Month</div>
+      <div id="bl-usage"></div>
+    </div>
+  </div>
+
+  <div class="bl-card" id="bl-plans-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:4px">Available Plans</div>
+    <div style="font-size:12.5px;color:var(--s400)">Changes take effect at your next billing cycle.</div>
+    <div class="bl-plan-picker" id="bl-plan-picker"></div>
+  </div>
+
+  <div class="bl-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:14px">Invoices</div>
+    <div class="bl-tw"><table><thead><tr><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="bl-invoices-body"></tbody></table></div>
+  </div>
+</div>
+
+<script>
+let CTX={companyId:null};
+
+window.addEventListener('DOMContentLoaded',()=>{
+  if(!SessionManager.isAuthenticated()){location.href='login.html';return;}
+  const user=SessionManager.getUser();
+  const members=JSON.parse(localStorage.getItem('st3_members')||'[]');
+  const member=members.find(m=>m.email===user.email);
+  CTX.companyId=member?.companyId||localStorage.getItem('st3_current_company');
+
+  if(!member||!['company_owner','platform_super_admin'].includes(member.orgRole)){
+    document.querySelector('.bl-shell').innerHTML='<div class="bl-card" style="text-align:center;padding:48px"><div style="font-size:15px;font-weight:700">Only the Company Owner can manage billing.</div><button class="btn btn-primary" style="margin-top:16px" onclick="location.href=\'app.html\'">← Back to Dashboard</button></div>';
+    return;
+  }
+
+  if(typeof StripeSvc==='undefined'||!StripeSvc.isEnabled())document.getElementById('bl-notconfig').style.display='block';
+
+  render();
+});
+
+function render(){
+  let sub=SubscriptionSvc.getSubscription(CTX.companyId);
+  if(!sub)sub=SubscriptionSvc.startTrial(CTX.companyId,'starter');
+  const plan=SubscriptionSvc.getPlan(sub.planId);
+
+  document.getElementById('bl-plan-name').textContent=plan.label+' Plan';
+  document.getElementById('bl-state-badge').className='bl-state-badge bl-state-'+sub.state;
+  document.getElementById('bl-state-badge').textContent=sub.state.replace('_',' ').toUpperCase();
+  const price=sub.billingCycle==='yearly'?plan.priceYearly:plan.priceMonthly;
+  document.getElementById('bl-price').innerHTML=price===null?'Custom Pricing':`$${price}<span>/${sub.billingCycle==='yearly'?'year':'month'}</span>`;
+  document.getElementById('bl-cycle-note').textContent=sub.state==='trial'?`Trial ends in ${SubscriptionSvc.trialDaysRemaining(CTX.companyId)} day(s)`:`Billed ${sub.billingCycle||'monthly'}`;
+
+  const usage=SubscriptionSvc.computeUsage(CTX.companyId);
+  const rows=[
+    ['Employees',usage.employeeCount,plan.limits.maxEmployees],
+    ['Locations',usage.locationCount,plan.limits.maxLocations],
+    ['Managers',usage.managerCount,plan.limits.maxManagers],
+  ];
+  document.getElementById('bl-usage').innerHTML=rows.map(([label,current,limit])=>{
+    const pct=limit===Infinity?Math.min(100,current*4):Math.min(100,Math.round(current/limit*100));
+    const cls=pct>=100?'over':pct>=80?'warn':'';
+    return`<div class="bl-usage-row"><div class="bl-usage-label"><span>${label}</span><span>${current} / ${limit===Infinity?'∞':limit}</span></div><div class="bl-usage-track"><div class="bl-usage-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+
+  document.getElementById('bl-plan-picker').innerHTML=SubscriptionSvc.listPlans().map(p=>`
+    <div class="bl-plan-opt ${p.id===sub.planId?'current':''}" onclick="changePlan('${p.id}')">
+      <div style="font-weight:700;font-size:13px">${p.label}</div>
+      <div style="font-size:18px;font-weight:800;margin-top:6px">${p.priceMonthly===null?'Custom':'$'+p.priceMonthly}${p.priceMonthly!==null?'<span style="font-size:11px;color:var(--s400)">/mo</span>':''}</div>
+      ${p.id===sub.planId?'<div style="font-size:10.5px;color:var(--blue);font-weight:700;margin-top:6px">CURRENT PLAN</div>':''}
+    </div>`).join('');
+
+  const invoices=JSON.parse(localStorage.getItem('st7_invoices')||'[]').filter(i=>i.companyId===CTX.companyId);
+  const tb=document.getElementById('bl-invoices-body');
+  tb.innerHTML=!invoices.length?`<tr><td colspan="4" class="bl-empty">No invoices yet — invoices appear here once your trial ends and billing begins.</td></tr>`:
+    invoices.map(i=>`<tr><td>${new Date(i.date).toLocaleDateString()}</td><td>$${i.amount.toFixed(2)}</td><td>${i.status}</td><td><a href="${i.pdfUrl||'#'}" target="_blank">View →</a></td></tr>`).join('');
+}
+
+async function openPortal(){
+  if(typeof StripeSvc==='undefined'||!StripeSvc.isEnabled()){alert('Payment processing is not configured for this deployment.');return;}
+  const{error}=await StripeSvc.openBillingPortal({companyId:CTX.companyId,returnUrl:location.href,authToken:SessionManager.getSession()?.token});
+  if(error)alert('Could not open billing portal: '+error.message);
+}
+function scrollToPlans(){document.getElementById('bl-plans-card').scrollIntoView({behavior:'smooth'});}
+function changePlan(planId){
+  if(typeof StripeSvc!=='undefined'&&StripeSvc.isEnabled()){
+    StripeSvc.startCheckout({companyId:CTX.companyId,planId,billingCycle:'monthly',successUrl:location.href,cancelUrl:location.href,authToken:SessionManager.getSession()?.token});
+    return;
+  }
+  // Local-only mode: update the plan record directly so the rest of the
+  // UI (usage limits, feature gates) reflects the change immediately.
+  const sub=SubscriptionSvc.getSubscription(CTX.companyId);
+  SubscriptionSvc.saveSubscription(CTX.companyId,{...sub,planId});
+  render();
+}
+</script>
+</body>
+</html>

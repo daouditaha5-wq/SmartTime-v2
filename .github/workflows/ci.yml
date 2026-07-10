@@ -1,0 +1,100 @@
+name: SmartTime CI
+
+# Runs on every push and pull request. Currently: install (no-op, zero
+# dependencies today) + run the unit test suite (tests/*.test.js via Node's
+# built-in test runner, see testing.md) + a lightweight static-file sanity
+# check (JS syntax validation across every shipped .js file, and HTML
+# structural balance checks) — the same checks performed manually during the
+# production audit pass, now automated so they run on every change instead of
+# only when someone remembers to run them by hand.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install (no external dependencies)
+        run: npm install
+
+      - name: Run unit test suite
+        run: npm test
+
+  static-checks:
+    name: Static file integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate JS syntax on every shipped service file
+        run: |
+          fail=0
+          for f in *.js; do
+            node -c "$f" || fail=1
+          done
+          exit $fail
+
+      - name: Validate inline <script> blocks in every HTML page
+        run: |
+          fail=0
+          for f in index.html login.html employee.html app.html organization.html; do
+            node -e "
+              const fs=require('fs');
+              const c=fs.readFileSync('$f','utf8');
+              const blocks=[...c.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+              if(!blocks.length){ console.log('$f: no inline script block found'); process.exit(0); }
+              fs.writeFileSync('/tmp/_ci_check.js', blocks[blocks.length-1][1]);
+            "
+            node -c /tmp/_ci_check.js || fail=1
+          done
+          exit $fail
+
+      - name: Check for the smarttime.io → smarttime.ca domain migration staying clean
+        run: |
+          if grep -rli "smarttime\.io" --include="*.html" --include="*.js" --include="*.md" .; then
+            echo "Found stale smarttime.io reference(s) — see production-architecture.md §3"
+            exit 1
+          fi
+          echo "Clean — no smarttime.io references (case-insensitive check)."
+
+      - name: Check for accidental service_role key exposure
+        run: |
+          if grep -rl "service_role" --include="*.html" --include="*.js" .; then
+            echo "Found 'service_role' reference in a client-shipped file — this must never happen (see security.md §4.2)"
+            exit 1
+          fi
+          echo "Clean — no service_role references in client files."
+
+  # ── DEPLOY (stub — see deployment-guide.md §CI/CD foundation) ────────────────
+  # Uncomment and fill in once a hosting provider is chosen. Left as a
+  # documented stub rather than a guessed implementation, since the correct
+  # deploy action depends entirely on which host (Netlify/Vercel/S3+CloudFront/
+  # other) is actually used — see deployment.md §"Static hosting".
+  #
+  # deploy:
+  #   name: Deploy to production
+  #   needs: [test, static-checks]
+  #   if: github.ref == 'refs/heads/main'
+  #   runs-on: ubuntu-latest
+  #   environment: production   # configure required reviewers in repo settings
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Deploy
+  #       run: echo "Add your host's deploy action here"

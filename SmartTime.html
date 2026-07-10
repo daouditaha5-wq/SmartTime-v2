@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>SmartTime — Workforce Operating System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue:#1E6BFF;--blue-dark:#1558D6;--blue-light:#EAF2FF;--blue-mid:#4D8FFF;
+  --white:#FFFFFF;--bg:#F7FAFF;--text:#0F172A;--text-muted:#64748B;
+  --success:#22C55E;--success-light:#DCFCE7;--error:#EF4444;--error-light:#FEE2E2;
+  --warning:#F59E0B;--warning-light:#FEF3C7;--purple:#8B5CF6;--purple-light:#EDE9FE;
+  --border:#E2EAFF;--border-strong:#C7D9FF;
+  --shadow:0 2px 16px rgba(30,107,255,0.07);--shadow-lg:0 8px 40px rgba(30,107,255,0.13);
+  --radius:14px;--radius-sm:8px;--radius-lg:20px;--sidebar-w:240px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:15px;}
+#app{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;z-index:50;transition:transform .3s;}
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{height:60px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;flex-shrink:0;box-shadow:var(--shadow);}
+.content{flex:1;overflow-y:auto;padding:28px;}
+.sidebar-logo{padding:18px 20px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.logo-badge{background:var(--blue);color:#fff;border-radius:8px;padding:5px 9px;font-size:13px;font-weight:700;}
+.logo-name{font-weight:800;font-size:18px;color:var(--blue);letter-spacing:-.5px;}
+.sidebar-section{padding:16px 12px 5px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:10px;margin:2px 8px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text-muted);transition:all .18s;position:relative;user-select:none;}
+.nav-item:hover{background:var(--blue-light);color:var(--blue);}
+.nav-item.active{background:var(--blue-light);color:var(--blue);font-weight:600;}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--error);color:#fff;border-radius:10px;padding:2px 7px;font-size:10px;font-weight:700;}
+.nav-badge.blue{background:var(--blue);}
+.sidebar-footer{margin-top:auto;padding:14px 12px;border-top:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:10px;}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;}
+.user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
+.user-role-tag{font-size:10px;color:var(--text-muted);}
+.role-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+.rp-admin{background:#FEF3C7;color:#92400E;}
+.rp-manager{background:var(--purple-light);color:#5B21B6;}
+.rp-employee{background:var(--blue-light);color:var(--blue);}
+.topbar-title{font-size:16px;font-weight:700;color:var(--text);flex:1;}
+.tb-right{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.icon-btn{background:none;border:1px solid var(--border);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--text-muted);transition:all .2s;}
+.icon-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.lang-btn{background:var(--blue-light);border:none;color:var(--blue);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:6px 13px;border-radius:20px;cursor:pointer;letter-spacing:.5px;transition:all .2s;}
+.lang-btn:hover{background:var(--blue);color:#fff;}
+.menu-toggle{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);padding:4px;}
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;height:100%;transform:translateX(-100%);z-index:200;}
+  .sidebar.open{transform:translateX(0);}
+  .menu-toggle{display:block;}
+  .content{padding:16px 14px;}
+}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:199;}
+.sidebar-overlay.open{display:block;}
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;border:1px solid var(--border);}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+.card-title{font-size:15px;font-weight:700;color:var(--text);}
+.card-sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all .2s;text-decoration:none;white-space:nowrap;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(30,107,255,.35);}
+.btn-success{background:var(--success);color:#fff;}
+.btn-success:hover{background:#16a34a;transform:translateY(-1px);}
+.btn-danger{background:var(--error);color:#fff;}
+.btn-danger:hover{background:#dc2626;transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--blue);border:1.5px solid var(--blue);}
+.btn-outline:hover{background:var(--blue-light);}
+.btn-ghost{background:var(--bg);color:var(--text-muted);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+.btn-warning{background:var(--warning);color:#fff;}
+.btn-sm{padding:7px 14px;font-size:13px;}
+.btn-xs{padding:5px 10px;font-size:12px;}
+.btn-full{width:100%;justify-content:center;padding:14px;}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important;box-shadow:none!important;}
+.form-group{margin-bottom:16px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+@media(max-width:600px){.form-row,.form-row3{grid-template-columns:1fr;}}
+.form-label{display:block;font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.req{color:var(--error);}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--white);outline:none;transition:border .2s,box-shadow .2s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,107,255,.1);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-hint{font-size:11px;color:var(--text-muted);margin-top:4px;}
+.cbx-row{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--blue-light);border-radius:var(--radius-sm);cursor:pointer;}
+.cbx-row input{width:16px;height:16px;accent-color:var(--blue);}
+.cbx-row label{font-size:14px;color:var(--blue);font-weight:500;cursor:pointer;}
+.alert{padding:11px 15px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;display:none;align-items:center;gap:9px;}
+.alert.show{display:flex;}
+.alert-success{background:var(--success-light);color:#166534;}
+.alert-error{background:var(--error-light);color:#991b1b;}
+.alert-info{background:var(--blue-light);color:#1e40af;}
+.alert-warning{background:var(--warning-light);color:#92400E;}
+.toast-wrap{position:fixed;top:72px;right:20px;z-index:999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.toast{background:var(--white);border-radius:var(--radius-sm);padding:13px 18px;box-shadow:var(--shadow-lg);font-size:14px;font-weight:500;border-left:4px solid var(--blue);max-width:340px;animation:tslide .3s ease;pointer-events:all;transition:opacity .4s;}
+.toast.success{border-left-color:var(--success);}
+.toast.error{border-left-color:var(--error);}
+.toast.warning{border-left-color:var(--warning);}
+@keyframes tslide{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.pl-green{background:var(--success-light);color:#166534;}
+.pl-red{background:var(--error-light);color:#991b1b;}
+.pl-yellow{background:var(--warning-light);color:#92400E;}
+.pl-blue{background:var(--blue-light);color:var(--blue);}
+.pl-gray{background:#F1F5F9;color:#475569;}
+.pl-purple{background:var(--purple-light);color:#5B21B6;}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.dot-pulse{animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.gauto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.g4,.g3,.g2{grid-template-columns:1fr;}}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.kpi-val{font-family:'DM Mono',monospace;font-size:28px;font-weight:500;color:var(--blue);}
+.kpi-lbl{font-size:12px;color:var(--text-muted);font-weight:600;letter-spacing:.3px;margin-top:4px;}
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+thead th{background:var(--bg);padding:11px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);white-space:nowrap;border-bottom:1px solid var(--border);}
+tbody td{padding:13px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#FAFBFF;}
+.empty{text-align:center;padding:48px 20px;color:var(--text-muted);}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.5;}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:var(--radius-lg);max-width:560px;width:100%;box-shadow:var(--shadow-lg);max-height:90vh;display:flex;flex-direction:column;}
+.modal-wide{max-width:740px;}
+.modal-hdr{padding:22px 26px 0;display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:17px;font-weight:700;}
+.modal-close{background:none;border:none;font-size:24px;cursor:pointer;color:var(--text-muted);}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:20px 26px;overflow-y:auto;}
+.modal-foot{padding:16px 26px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+.time-hero{font-family:'DM Mono',monospace;font-size:48px;font-weight:400;color:var(--blue);text-align:center;letter-spacing:-1px;line-height:1;}
+.time-date{text-align:center;font-size:13px;color:var(--text-muted);margin-top:6px;}
+.punch-btn{padding:18px 44px;font-size:17px;font-weight:700;border-radius:14px;}
+.punch-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:22px 0 10px;}
+.progress{height:6px;background:var(--blue-light);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s;background:var(--blue);}
+.pf-green{background:var(--success);}
+.pf-orange{background:var(--warning);}
+.pf-red{background:var(--error);}
+.att-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.att-row:last-child{border-bottom:none;}
+.sched-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;}
+.sched-day{text-align:center;}
+.sched-day-lbl{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;}
+.sched-slot{padding:7px 4px;border-radius:7px;font-size:10px;font-weight:600;text-align:center;background:var(--blue-light);color:var(--blue);margin-bottom:4px;}
+.sched-slot.empty{background:transparent;border:1px dashed var(--border);color:var(--text-muted);}
+.sched-slot.today{border:2px solid var(--blue);}
+.task-item{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:10px;transition:all .2s;}
+.task-item:hover{border-color:var(--blue);box-shadow:0 2px 10px rgba(30,107,255,.1);}
+.gps-banner{padding:11px 15px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.gps-ok{background:var(--success-light);color:#166534;border:1px solid #BBF7D0;}
+.gps-fail{background:var(--error-light);color:#991b1b;border:1px solid #FECACA;}
+.gps-pending{background:var(--warning-light);color:#92400E;border:1px solid #FDE68A;}
+.qr-sim{width:130px;height:130px;border:3px solid var(--blue);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:64px;margin:0 auto;cursor:pointer;transition:all .3s;background:var(--blue-light);}
+.qr-sim:hover{background:var(--blue);color:#fff;transform:scale(1.05);}
+.chart-wrap{display:flex;align-items:flex-end;gap:5px;height:120px;}
+.c-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.c-bar{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .5s;}
+.c-lbl{font-size:10px;color:var(--text-muted);font-weight:500;}
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
+.hidden{display:none!important;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb16{margin-bottom:16px;}.mb20{margin-bottom:20px;}
+.text-muted{color:var(--text-muted);}.text-sm{font-size:13px;}.text-xs{font-size:12px;}.fw6{font-weight:600;}.fw7{font-weight:700;}.mono{font-family:'DM Mono',monospace;}
+.flex{display:flex;}.fca{display:flex;align-items:center;}.gap6{gap:6px;}.gap8{gap:8px;}.gap10{gap:10px;}.gap12{gap:12px;}.gap16{gap:16px;}
+.page{display:none;}.page.active{display:block;}
+#loginScreen{min-height:100vh;background:linear-gradient(135deg,#0A0F2E 0%,#1E3A7A 60%,#1E6BFF 100%);display:flex;align-items:center;justify-content:center;padding:24px;}
+.login-card{background:var(--white);border-radius:24px;padding:44px 38px;max-width:420px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.3);}
+@media(max-width:440px){.login-card{padding:28px 22px;}}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-icon{width:56px;height:56px;background:var(--blue);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px;}
+.login-title{font-size:22px;font-weight:800;color:var(--text);}
+.login-sub{font-size:14px;color:var(--text-muted);margin-top:4px;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ─── SCHEDULING MODULE v3 ──────────────────────────────────── */
+.sched-cal{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border);}
+.sched-cal table{min-width:800px;border-collapse:collapse;font-size:13px;}
+.sched-cal thead th{background:var(--bg);padding:10px 8px;text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);border-bottom:2px solid var(--border);min-width:110px;}
+.sched-cal thead th:first-child{text-align:left;padding-left:14px;min-width:160px;position:sticky;left:0;background:var(--bg);z-index:2;}
+.sched-cal tbody td{padding:6px 8px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);vertical-align:top;min-height:56px;}
+.sched-cal tbody td:first-child{padding:0 10px;vertical-align:middle;background:var(--white);position:sticky;left:0;z-index:1;border-right:2px solid var(--border);}
+.sched-cal tbody tr:last-child td{border-bottom:none;}
+.sched-cal tbody tr:hover td:not(:first-child){background:#FAFBFF;}
+.shift-block{border-radius:7px;padding:5px 8px;margin-bottom:3px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;border:1px solid transparent;position:relative;}
+.shift-block:hover{filter:brightness(.94);transform:scale(1.01);}
+.shift-draft{background:#F1F5F9;color:#475569;border-color:#CBD5E1;}
+.shift-scheduled{background:#DBEAFE;color:#1e40af;border-color:#93C5FD;}
+.shift-published{background:var(--blue-light);color:var(--blue);border-color:var(--border-strong);}
+.shift-confirmed{background:var(--success-light);color:#166534;border-color:#BBF7D0;}
+.shift-completed{background:#F0FDF4;color:#166534;border-color:#BBF7D0;}
+.shift-missed{background:var(--error-light);color:#991b1b;border-color:#FECACA;}
+.shift-canceled{background:#F1F5F9;color:#94A3B8;border-color:#E2E8F0;text-decoration:line-through;}
+.shift-conflict{outline:2px solid var(--error);outline-offset:1px;}
+.add-shift-cell{width:100%;border:1.5px dashed var(--border);border-radius:7px;padding:6px;text-align:center;color:var(--text-muted);font-size:11px;cursor:pointer;transition:all .2s;background:transparent;}
+.add-shift-cell:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.conflict-badge{position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:var(--error);border-radius:50%;border:2px solid var(--white);display:flex;align-items:center;justify-content:center;}
+.conflict-badge::after{content:'!';color:#fff;font-size:8px;font-weight:900;}
+.emp-row-hdr{display:flex;align-items:center;gap:8px;}
+.emp-avatar-sm{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;flex-shrink:0;}
+/* FILTERS BAR */
+.sch-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+/* STATUS LEGEND */
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+/* SHIFT MODAL EXTRAS */
+.time-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+/* PUBLISH BANNER */
+.pub-banner{background:linear-gradient(90deg,var(--blue),#4D8FFF);border-radius:var(--radius-sm);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.pub-banner-txt{color:#fff;font-weight:600;font-size:14px;}
+.pub-banner-sub{color:rgba(255,255,255,.75);font-size:12px;margin-top:2px;}
+/* ANALYTICS v3 */
+.kpi-trend{font-size:11px;font-weight:600;margin-top:4px;}
+.kpi-trend.up{color:var(--success);}
+.kpi-trend.down{color:var(--error);}
+.compliance-ring{width:80px;height:80px;position:relative;flex-shrink:0;}
+.compliance-ring svg{transform:rotate(-90deg);}
+.ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:16px;font-weight:600;color:var(--text);}
+/* ATTENDANCE VALIDATION BANNER */
+.att-validation{border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;margin-bottom:14px;border:1px solid;}
+.att-val-ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534;}
+.att-val-warn{background:var(--warning-light);border-color:#FDE68A;color:#92400E;}
+.att-val-err{background:var(--error-light);border-color:#FECACA;color:#991b1b;}
+/* COMPLIANCE TABLE */
+.compliance-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.compliance-row:last-child{border-bottom:none;}
+.comp-name{min-width:130px;font-weight:600;font-size:13px;}
+.comp-bar-wrap{flex:1;height:8px;background:var(--blue-light);border-radius:4px;overflow:hidden;}
+.comp-bar-fill{height:100%;border-radius:4px;background:var(--blue);transition:width .5s;}
+.comp-pct{min-width:40px;text-align:right;font-family:'DM Mono',monospace;font-size:12px;font-weight:600;}
+/* MOBILE TWEAKS */
+@media(max-width:640px){.sched-cal table{min-width:600px;}.pub-banner{flex-direction:column;}.sch-filters{gap:6px;}}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-icon">⏱</div>
+      <div class="login-title" data-i18n="login_title">Welcome to SmartTime</div>
+      <div class="login-sub" data-i18n="login_sub">Workforce Operating System</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="select_profile">Select Profile</label>
+      <select class="form-select" id="loginSelect" onchange="onLoginSelect()">
+        <option value="">— Select —</option>
+      </select>
+    </div>
+    <div id="loginRemRow" class="hidden mb16">
+      <div class="cbx-row">
+        <input type="checkbox" id="loginRemember"/>
+        <label for="loginRemember" data-i18n="remember_me">Remember me on this device</label>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full hidden" id="loginBtn" onclick="doLogin()" data-i18n="continue">Continue →</button>
+    <div id="loginAlert" class="alert alert-error mt12"></div>
+    <div style="text-align:center;margin-top:20px;">
+      <button class="lang-btn" onclick="toggleLang()" id="loginLangBtn">FR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app" class="hidden">
+  <div class="sidebar-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">ST</div>
+      <div class="logo-name">SmartTime</div>
+    </div>
+    <div id="empNav">
+      <div class="sidebar-section" data-i18n="nav_main">Main</div>
+      <div class="nav-item active" data-page="dashboard" onclick="goTo('dashboard')"><span class="nav-icon">🏠</span><span data-i18n="nav_dashboard">Dashboard</span></div>
+      <div class="nav-item" data-page="attendance" onclick="goTo('attendance')"><span class="nav-icon">⏱</span><span data-i18n="nav_attendance">Attendance</span></div>
+      <div class="nav-item" data-page="tasks" onclick="goTo('tasks')"><span class="nav-icon">✅</span><span data-i18n="nav_tasks">My Tasks</span><span class="nav-badge blue hidden" id="taskBadge">0</span></div>
+      <div class="nav-item" data-page="schedule" onclick="goTo('schedule')"><span class="nav-icon">📅</span><span data-i18n="nav_schedule">Schedule</span></div>
+      <div class="nav-item" data-page="leave" onclick="goTo('leave')"><span class="nav-icon">🌴</span><span data-i18n="nav_leave">Leave</span><span class="nav-badge hidden" id="leavePendingBadge">0</span></div>
+      <div class="nav-item" data-page="history" onclick="goTo('history')"><span class="nav-icon">📋</span><span data-i18n="nav_history">History</span></div>
+    </div>
+    <div id="adminNav" class="hidden">
+      <div class="sidebar-section" data-i18n="nav_mgmt">Management</div>
+      <div class="nav-item" data-page="employees" onclick="goTo('employees')"><span class="nav-icon">👥</span><span data-i18n="nav_employees">Employees</span></div>
+      <div class="nav-item" data-page="reports" onclick="goTo('reports')"><span class="nav-icon">📊</span><span data-i18n="nav_reports">Reports</span></div>
+      <div class="nav-item" data-page="analytics" onclick="goTo('analytics')"><span class="nav-icon">📈</span><span data-i18n="nav_analytics">Analytics</span></div>
+      <div class="nav-item" data-page="stations" onclick="goTo('stations')"><span class="nav-icon">📍</span><span data-i18n="nav_stations">Stations</span></div>
+      <div class="nav-item" data-page="admin" onclick="goTo('admin')"><span class="nav-icon">⚙️</span><span data-i18n="nav_admin">Admin</span></div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sbAvatar">—</div>
+        <div style="flex:1;min-width:0;">
+          <div class="user-name" id="sbName">—</div>
+          <div class="user-role-tag"><span class="role-pill" id="sbRole">—</span></div>
+        </div>
+        <button onclick="logout()" title="Sign Out" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:18px;padding:2px;">⏏</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="tb-right">
+        <button class="lang-btn" onclick="toggleLang()" id="appLangBtn">FR</button>
+        <button class="icon-btn" title="Notifications">🔔</button>
+      </div>
+    </div>
+    <div class="content" id="mainContent">
+
+<!-- ══════════════════ DASHBOARD ══════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="g4 mb16" id="dashKPIs"></div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-hdr">
+          <div><div class="card-title" data-i18n="time_clock">Time Clock</div><div class="card-sub" data-i18n="clock_sub">Record your attendance</div></div>
+          <span class="pill" id="dashPill"><span class="dot"></span><span id="dashPillTxt">—</span></span>
+        </div>
+        <div id="dashGpsBanner" class="hidden"></div>
+        <div class="time-hero" id="dashClock">00:00:00</div>
+        <div class="time-date" id="dashDate">—</div>
+        <div id="dashPunchAlert" class="alert mt12"></div>
+        <div class="punch-row">
+          <button class="btn btn-success punch-btn" onclick="doPunchIn()" data-i18n="punch_in">⬆ Punch IN</button>
+          <button class="btn btn-danger punch-btn" onclick="doPunchOut()" data-i18n="punch_out">⬇ Punch OUT</button>
+        </div>
+        <div id="breakBtns" class="hidden fca gap10 mb8" style="justify-content:center;">
+          <button class="btn btn-ghost btn-sm" id="breakStartBtn" onclick="doBreakStart()" data-i18n="break_start">☕ Break</button>
+          <button class="btn btn-ghost btn-sm hidden" id="breakEndBtn" onclick="doBreakEnd()" data-i18n="break_end">▶ Resume</button>
+        </div>
+        <div id="sessionInfo" class="hidden text-sm text-muted mt8" style="text-align:center;">
+          <span data-i18n="session_since">Session since:</span> <strong id="sessStartDisp"></strong>
+          <span class="pill pl-yellow hidden ml8" id="otWarning">⚡ OT</span>
+        </div>
+      </div>
+      <div class="card mt20">
+        <div class="card-title mb12" data-i18n="today_shift">Today's Shift</div>
+        <div id="todayShiftContent"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title mb16" data-i18n="this_week">This Week</div>
+        <div class="g2" style="gap:12px;">
+          <div class="kpi" style="padding:16px;"><div class="kpi-val" id="kToday">0:00</div><div class="kpi-lbl" data-i18n="today">Today</div></div>
+          <div class="kpi" style="padding:16px;"><div class="kpi-val" id="kWeek">0:00</div><div class="kpi-lbl" data-i18n="week">Week</div></div>
+          <div class="kpi" style="padding:16px;"><div class="kpi-val" id="kSess">0</div><div class="kpi-lbl" data-i18n="sessions">Sessions</div></div>
+          <div class="kpi" style="padding:16px;"><div class="kpi-val" id="kOT" style="color:var(--warning);">0:00</div><div class="kpi-lbl" data-i18n="overtime">Overtime</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="fca gap12">
+          <div style="flex:1;"><div class="progress"><div class="progress-fill pf-green" id="attBar" style="width:0%"></div></div></div>
+          <span class="mono fw6" id="attPct" style="color:var(--success);">—</span>
+        </div>
+        <div class="text-xs text-muted mt8" data-i18n="att_rate">Attendance rate this month</div>
+      </div>
+      <div class="card mt20">
+        <div class="card-hdr"><div class="card-title" data-i18n="task_summary">Tasks</div><button class="btn btn-ghost btn-sm" onclick="goTo('tasks')" data-i18n="view_all">View All</button></div>
+        <div class="g3" style="gap:10px;">
+          <div class="kpi" style="padding:14px;"><div class="kpi-val" id="kTodo" style="color:var(--text-muted);font-size:22px;">0</div><div class="kpi-lbl">To Do</div></div>
+          <div class="kpi" style="padding:14px;"><div class="kpi-val" id="kWip" style="color:var(--warning);font-size:22px;">0</div><div class="kpi-lbl" data-i18n="in_progress">In Progress</div></div>
+          <div class="kpi" style="padding:14px;"><div class="kpi-val" id="kDone" style="color:var(--success);font-size:22px;">0</div><div class="kpi-lbl" data-i18n="completed">Done</div></div>
+        </div>
+      </div>
+      <div class="card mt20">
+        <div class="card-title mb12" data-i18n="leave_balance">Leave Balances</div>
+        <div id="dashLeaveBal"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ATTENDANCE ══════════════════ -->
+<div class="page" id="page-attendance">
+  <div class="card">
+    <div class="card-hdr">
+      <div><div class="card-title" data-i18n="nav_attendance">Attendance Clock</div><div class="card-sub" data-i18n="att_sub">QR · NFC · Manual</div></div>
+    </div>
+    <div class="g2" style="gap:24px;align-items:start;">
+      <div>
+        <div id="attGpsBanner" class="hidden"></div>
+        <div id="attPunchAlert" class="alert mb12"></div>
+        <div class="time-hero" id="attClock">00:00:00</div>
+        <div class="time-date" id="attDate">—</div>
+        <div class="punch-row">
+          <button class="btn btn-success punch-btn" onclick="doPunchIn()" data-i18n="punch_in">⬆ Punch IN</button>
+          <button class="btn btn-danger punch-btn" onclick="doPunchOut()" data-i18n="punch_out">⬇ Punch OUT</button>
+        </div>
+        <div id="attSessDetail" class="hidden card mt16" style="background:var(--blue-light);box-shadow:none;border-color:transparent;">
+          <div class="fca gap8 mb8"><span class="pill pl-green"><span class="dot dot-pulse"></span><span data-i18n="active_session">Active</span></span></div>
+          <div class="g2" style="gap:10px;font-size:13px;">
+            <div><div class="text-xs text-muted">IN</div><div class="mono fw6" id="attInTime">—</div></div>
+            <div><div class="text-xs text-muted" data-i18n="elapsed">Elapsed</div><div class="mono fw6" id="attElapsed">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card-title mb16" data-i18n="scan_station">Scan Station</div>
+        <div class="qr-sim" id="qrSimBtn" onclick="simulateQR()" title="Simulate QR scan">📷</div>
+        <p class="text-sm text-muted mt12" style="text-align:center;" data-i18n="qr_hint">Tap to simulate QR station scan</p>
+        <div class="divider"></div>
+        <button class="btn btn-outline btn-full" onclick="simulateNFC()" data-i18n="nfc_tap">📲 Simulate NFC Tap</button>
+        <div id="stationPickWrap" class="hidden mt12">
+          <label class="form-label" data-i18n="select_station">Select Station</label>
+          <select class="form-select" id="stationPickSel"></select>
+          <button class="btn btn-primary btn-full mt8" onclick="confirmScan()" data-i18n="confirm">Confirm Check-In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ TASKS ══════════════════ -->
+<div class="page" id="page-tasks">
+  <div class="card">
+    <div class="card-hdr">
+      <div><div class="card-title" data-i18n="nav_tasks">My Tasks</div><div class="card-sub" data-i18n="tasks_private">Private to your account</div></div>
+      <button class="btn btn-primary btn-sm" onclick="openTaskModal(null)" data-i18n="add_task">+ Task</button>
+    </div>
+    <div class="fca gap8 mb16" style="flex-wrap:wrap;">
+      <select class="form-select" id="taskFiltStatus" onchange="renderTasks()" style="max-width:150px;padding:8px 11px;font-size:13px;">
+        <option value="all" data-i18n="all">All</option>
+        <option value="todo">To Do</option>
+        <option value="inprogress" data-i18n="in_progress">In Progress</option>
+        <option value="completed" data-i18n="completed">Completed</option>
+      </select>
+      <select class="form-select" id="taskFiltPri" onchange="renderTasks()" style="max-width:150px;padding:8px 11px;font-size:13px;">
+        <option value="all" data-i18n="all_pri">All Priorities</option>
+        <option value="high" data-i18n="high">High</option>
+        <option value="medium" data-i18n="medium">Medium</option>
+        <option value="low" data-i18n="low">Low</option>
+      </select>
+    </div>
+    <div id="taskList"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ SCHEDULE ══════════════════ -->
+<div class="page" id="page-schedule">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title" data-i18n="nav_schedule">My Schedule</div>
+      <div class="fca gap8">
+        <button class="btn btn-ghost btn-sm" onclick="shiftWeek(-1)">← Prev</button>
+        <span class="fw6 text-sm" id="schedWkLabel">—</span>
+        <button class="btn btn-ghost btn-sm" onclick="shiftWeek(1)">Next →</button>
+      </div>
+    </div>
+    <div class="sched-grid" id="schedGrid"></div>
+  </div>
+  <div class="card mt20">
+    <div class="card-title mb12" data-i18n="upcoming_shifts">Upcoming Shifts</div>
+    <div id="upcomingShifts"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ LEAVE ══════════════════ -->
+<div class="page" id="page-leave">
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-title mb16" data-i18n="leave_balance">Leave Balances</div>
+        <div id="leaveBalDetail"></div>
+      </div>
+      <div class="card mt20">
+        <div class="card-title mb16" data-i18n="request_leave">Request Leave</div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="leave_type">Leave Type</label>
+          <select class="form-select" id="leaveType">
+            <option value="vacation" data-i18n="vacation">Vacation</option>
+            <option value="sick" data-i18n="sick">Sick Leave</option>
+            <option value="personal" data-i18n="personal">Personal</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" data-i18n="start_date">Start Date</label><input type="date" class="form-input" id="leaveStart"/></div>
+          <div class="form-group"><label class="form-label" data-i18n="end_date">End Date</label><input type="date" class="form-input" id="leaveEnd"/></div>
+        </div>
+        <div class="form-group"><label class="form-label" data-i18n="reason">Reason (optional)</label><textarea class="form-textarea" id="leaveReason" rows="2"></textarea></div>
+        <div id="leaveAlert" class="alert mb8"></div>
+        <button class="btn btn-primary" onclick="submitLeave()" data-i18n="submit_request">Submit Request</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title" data-i18n="leave_history">Leave History</div>
+        <!-- Manager approve panel -->
+        <button id="leaveApproveToggle" class="btn btn-outline btn-sm hidden" onclick="toggleLeaveApprovePanel()" data-i18n="pending_approvals">Pending Approvals</button>
+      </div>
+      <div id="leavePendingPanel" class="hidden mb16"></div>
+      <div id="leaveHistory"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ HISTORY ══════════════════ -->
+<div class="page" id="page-history">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title" data-i18n="work_history">Work History</div>
+      <input type="month" class="form-input" id="histMonthFilter" onchange="renderHistory()" style="max-width:170px;padding:8px 11px;font-size:13px;"/>
+    </div>
+    <div class="pill pl-blue mb12 hidden" id="histTotal"></div>
+    <div id="histContent"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ EMPLOYEES (Admin) ══════════════════ -->
+<div class="page" id="page-employees">
+  <div class="card">
+    <div class="card-hdr">
+      <div><div class="card-title" data-i18n="employee_mgmt">Employee Management</div><div class="card-sub" data-i18n="emp_sub">Add, edit and manage your workforce</div></div>
+      <button class="btn btn-primary btn-sm" onclick="openEmpModal(null)" data-i18n="add_employee">+ Add Employee</button>
+    </div>
+    <div class="fca gap8 mb16" style="flex-wrap:wrap;">
+      <input type="text" class="form-input" id="empSearch" placeholder="Search…" oninput="renderEmpTable()" style="max-width:220px;padding:8px 11px;font-size:13px;"/>
+      <select class="form-select" id="empDeptFilt" onchange="renderEmpTable()" style="max-width:170px;padding:8px 11px;font-size:13px;"><option value="all" data-i18n="all_depts">All Departments</option></select>
+      <select class="form-select" id="empStatusFilt" onchange="renderEmpTable()" style="max-width:140px;padding:8px 11px;font-size:13px;"><option value="all" data-i18n="all">All</option><option value="active" data-i18n="active">Active</option><option value="archived" data-i18n="archived">Archived</option></select>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th data-i18n="employee">Employee</th><th data-i18n="department">Department</th><th data-i18n="position">Position</th>
+      <th data-i18n="role">Role</th><th data-i18n="status">Status</th><th data-i18n="hire_date">Hired</th><th data-i18n="actions">Actions</th>
+    </tr></thead><tbody id="empTbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══════════════════ REPORTS (Admin) ══════════════════ -->
+<div class="page" id="page-reports">
+  <div class="card">
+    <div class="card-title mb16" data-i18n="report_generator">Report Generator</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label" data-i18n="employee">Employee</label><select class="form-select" id="rptEmp"></select></div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="period">Period</label>
+        <select class="form-select" id="rptPeriod" onchange="toggleRptRange()">
+          <option value="week" data-i18n="this_week">This Week</option>
+          <option value="month" data-i18n="this_month">This Month</option>
+          <option value="custom" data-i18n="custom">Custom Range</option>
+        </select>
+      </div>
+    </div>
+    <div id="rptCustom" class="form-row hidden">
+      <div class="form-group"><label class="form-label" data-i18n="start_date">Start</label><input type="date" class="form-input" id="rptStart"/></div>
+      <div class="form-group"><label class="form-label" data-i18n="end_date">End</label><input type="date" class="form-input" id="rptEnd"/></div>
+    </div>
+    <button class="btn btn-primary" onclick="generateReport()" data-i18n="generate_report">Generate Report</button>
+  </div>
+  <div id="rptOutput" class="hidden mt20">
+    <div class="g4 mb16" id="rptKPIs"></div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-title" data-i18n="session_log">Session Log</div><span class="pill pl-blue" id="rptPeriodLbl"></span></div>
+      <div class="tbl-wrap" id="rptTableWrap"></div>
+    </div>
+    <div class="card mt20">
+      <div class="card-title mb12" data-i18n="task_completion">Task Completion</div>
+      <div id="rptTaskSection"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ANALYTICS (Admin) ══════════════════ -->
+<div class="page" id="page-analytics">
+  <div class="g4 mb16" id="analyticsKPIs"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb16" data-i18n="weekly_hours">Weekly Hours (Team)</div>
+      <div class="chart-wrap" id="weeklyChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb16" data-i18n="by_dept">Hours by Department</div>
+      <div id="deptChart"></div>
+    </div>
+  </div>
+  <div class="card mt20">
+    <div class="card-hdr">
+      <div class="card-title" data-i18n="team_status">Team Status</div>
+      <span class="pill pl-green"><span class="dot dot-pulse"></span><span data-i18n="live">Live</span></span>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th data-i18n="employee">Employee</th><th data-i18n="status">Status</th>
+      <th data-i18n="today">Today</th><th data-i18n="week">Week</th><th data-i18n="tasks">Tasks</th>
+    </tr></thead><tbody id="teamStatusBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══════════════════ STATIONS (Admin) ══════════════════ -->
+<div class="page" id="page-stations">
+  <div class="g2">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title" data-i18n="qr_stations">QR Stations</div><button class="btn btn-primary btn-sm" onclick="openStationModal('qr',null)" data-i18n="add_station">+ Add</button></div>
+      <div id="qrStations"></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-title" data-i18n="nfc_stations">NFC Stations</div><button class="btn btn-primary btn-sm" onclick="openStationModal('nfc',null)" data-i18n="add_station">+ Add</button></div>
+      <div id="nfcStations"></div>
+    </div>
+  </div>
+  <div class="card mt20">
+    <div class="card-title mb16" data-i18n="geofence_cfg">Geofencing Configuration</div>
+    <div class="form-row3">
+      <div class="form-group"><label class="form-label">Latitude</label><input type="number" class="form-input" id="geoLat" step="0.000001" placeholder="45.4215"/></div>
+      <div class="form-group"><label class="form-label">Longitude</label><input type="number" class="form-input" id="geoLng" step="0.000001" placeholder="-75.6972"/></div>
+      <div class="form-group"><label class="form-label" data-i18n="radius_m">Radius (m)</label><input type="number" class="form-input" id="geoRadius" value="300" min="50" max="5000"/></div>
+    </div>
+    <div class="fca gap10 flex-wrap">
+      <button class="btn btn-primary" onclick="saveGeo()" data-i18n="save_geo">Save Geofence</button>
+      <button class="btn btn-outline" onclick="testGPS()" data-i18n="test_gps">📍 Test My GPS</button>
+    </div>
+    <div id="geoAlert" class="alert mt12"></div>
+    <div id="geoTestOut" class="mt12 hidden"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ ADMIN ══════════════════ -->
+<div class="page" id="page-admin">
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-title mb16" data-i18n="company_settings">Company Settings</div>
+        <div class="form-group"><label class="form-label" data-i18n="company_name">Company Name</label><input type="text" class="form-input" id="coName"/></div>
+        <div class="form-group"><label class="form-label" data-i18n="industry">Industry</label>
+          <select class="form-select" id="coIndustry">
+            <option value="restaurant">Restaurant / Food Service</option>
+            <option value="retail">Retail</option>
+            <option value="warehouse">Warehouse / Logistics</option>
+            <option value="construction">Construction</option>
+            <option value="cleaning">Cleaning Services</option>
+            <option value="security">Security</option>
+            <option value="healthcare">Healthcare Support</option>
+            <option value="field">Field Services</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" data-i18n="std_hours">Std Day (hrs)</label><input type="number" class="form-input" id="coStdHrs" value="8" min="1" max="24"/></div>
+          <div class="form-group"><label class="form-label" data-i18n="ot_threshold">OT Threshold (hrs/wk)</label><input type="number" class="form-input" id="coOTHrs" value="40" min="20" max="80"/></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveCompany()" data-i18n="save_settings">Save Settings</button>
+        <div id="adminAlert" class="alert mt12"></div>
+      </div>
+      <div class="card mt20">
+        <div class="card-title mb12" data-i18n="departments">Departments</div>
+        <div id="deptListEl" class="mb12"></div>
+        <div class="fca gap8"><input type="text" class="form-input" id="newDeptInput" placeholder="New department…" style="flex:1;"/><button class="btn btn-primary btn-sm" onclick="addDept()" data-i18n="add">Add</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title mb16" data-i18n="subscription">Subscription Plan</div>
+        <div id="planInfo"></div>
+        <div class="divider"></div>
+        <div class="card-title mb12" data-i18n="data_mgmt">Data Management</div>
+        <div class="fca gap10 flex-wrap">
+          <button class="btn btn-outline" onclick="exportData()" data-i18n="export">📥 Export JSON</button>
+          <button class="btn btn-ghost" onclick="clearAllAttendance()" style="color:var(--error);" data-i18n="clear_att">⚠️ Clear Attendance</button>
+        </div>
+      </div>
+      <div class="card mt20">
+        <div class="card-title mb12" data-i18n="assign_task_mgr">Assign Task to Employee</div>
+        <div class="form-group"><label class="form-label" data-i18n="assign_to">Assign To</label>
+          <select class="form-select" id="assignTo" multiple style="height:110px;"><option value="">—</option></select>
+          <div class="form-hint" data-i18n="multi_hint">Hold Ctrl/Cmd to select multiple</div>
+        </div>
+        <div class="form-group"><label class="form-label" data-i18n="task_title">Title <span class="req">*</span></label><input type="text" class="form-input" id="assignTitle"/></div>
+        <div class="form-group"><label class="form-label" data-i18n="description">Description</label><textarea class="form-textarea" id="assignDesc" rows="2"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" data-i18n="priority">Priority</label><select class="form-select" id="assignPri"><option value="low" data-i18n="low">Low</option><option value="medium" selected data-i18n="medium">Medium</option><option value="high" data-i18n="high">High</option></select></div>
+          <div class="form-group"><label class="form-label" data-i18n="due_date">Due Date</label><input type="date" class="form-input" id="assignDue"/></div>
+        </div>
+        <div id="assignAlert" class="alert mb8"></div>
+        <button class="btn btn-primary" onclick="doAssignTask()" data-i18n="assign_task">Assign Task</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════ SCHEDULING v3 (Admin) ══════════════════ -->
+<div class="page" id="page-scheduling">
+  <!-- Unpublished warning banner -->
+  <div class="pub-banner" id="pubBanner">
+    <div>
+      <div class="pub-banner-txt" id="pubBannerTxt">📅 Schedule has unpublished changes</div>
+      <div class="pub-banner-sub" id="pubBannerSub">Employees cannot see shifts until you publish</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);" onclick="duplicateWeek()" data-i18n="dup_week">Duplicate Week</button>
+      <button class="btn btn-white btn-sm" onclick="publishSchedule()" data-i18n="publish">Publish Schedule</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div><div class="card-title" data-i18n="scheduling">Scheduling</div><div class="card-sub" data-i18n="sched_sub">Create, assign and publish shifts</div></div>
+      <div class="fca gap8" style="flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="shiftSchedWeek(-1)">← Prev</button>
+        <span class="fw6 text-sm" id="schedV3WkLabel">—</span>
+        <button class="btn btn-ghost btn-sm" onclick="shiftSchedWeek(1)">Next →</button>
+        <button class="btn btn-primary btn-sm" onclick="openShiftModal(null,null,null)" data-i18n="add_shift">+ Add Shift</button>
+      </div>
+    </div>
+    <!-- Filters -->
+    <div class="sch-filters">
+      <select class="form-select" id="schedDeptFilt" onchange="renderSchedulingPage()" style="max-width:160px;padding:8px 11px;font-size:13px;">
+        <option value="all" data-i18n="all_depts">All Depts</option>
+      </select>
+      <select class="form-select" id="schedEmpFilt" onchange="renderSchedulingPage()" style="max-width:180px;padding:8px 11px;font-size:13px;">
+        <option value="all" data-i18n="all_employees">All Employees</option>
+      </select>
+      <select class="form-select" id="schedStatusFilt" onchange="renderSchedulingPage()" style="max-width:150px;padding:8px 11px;font-size:13px;">
+        <option value="all" data-i18n="all_statuses">All Statuses</option>
+        <option value="draft">Draft</option>
+        <option value="scheduled">Scheduled</option>
+        <option value="published">Published</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="missed">Missed</option>
+      </select>
+      <label class="fca gap6 text-sm" style="cursor:pointer;"><input type="checkbox" id="showConflicts" onchange="renderSchedulingPage()" style="accent-color:var(--error);"/> <span style="color:var(--error);font-weight:600;" data-i18n="show_conflicts">Conflicts Only</span></label>
+    </div>
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#94A3B8;"></div>Draft</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1e40af;"></div>Scheduled</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--blue);"></div>Published</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--success);"></div>Confirmed</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--error);"></div>Missed</div>
+    </div>
+    <!-- Calendar Grid -->
+    <div class="sched-cal" id="schedCalWrap"></div>
+  </div>
+  <!-- Understaffing / Conflicts -->
+  <div class="g2 mt20">
+    <div class="card">
+      <div class="card-title mb12" style="color:var(--error);" data-i18n="conflicts_detected">⚠️ Conflicts Detected</div>
+      <div id="conflictsList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb12" data-i18n="unassigned_employees">👤 Unassigned Employees</div>
+      <div id="unassignedList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SCHEDULE COMPLIANCE (Analytics sub-page) ══════════════════ -->
+<div class="page" id="page-compliance">
+  <div class="g4 mb16" id="compKPIs"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb16" data-i18n="scheduled_vs_worked">Scheduled vs Worked Hours</div>
+      <div id="svwChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb16" data-i18n="compliance_score">Compliance Score by Employee</div>
+      <div id="complianceByEmp"></div>
+    </div>
+  </div>
+  <div class="card mt20">
+    <div class="card-hdr">
+      <div class="card-title" data-i18n="att_vs_sched">Attendance vs Schedule Log</div>
+      <select class="form-select" id="complianceWeekSel" onchange="renderCompliance()" style="max-width:200px;padding:8px 11px;font-size:13px;"></select>
+    </div>
+    <div class="tbl-wrap">
+      <table><thead><tr>
+        <th data-i18n="employee">Employee</th><th data-i18n="date">Date</th>
+        <th data-i18n="scheduled">Scheduled</th><th data-i18n="actual">Actual</th>
+        <th data-i18n="variance">Variance</th><th data-i18n="status">Status</th>
+      </tr></thead><tbody id="complianceTbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+    </div><!-- /content -->
+  </div><!-- /main-area -->
+</div><!-- /app -->
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ═══════════ MODALS ═══════════ -->
+<!-- TASK MODAL -->
+<div class="overlay" id="taskOverlay">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title" id="taskModalTitle">New Task</div><button class="modal-close" onclick="closeModal('taskOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Title <span class="req">*</span></label><input type="text" class="form-input" id="tTitle" placeholder="Task title…"/></div>
+      <div class="form-group"><label class="form-label" data-i18n="description">Description</label><textarea class="form-textarea" id="tDesc"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-i18n="priority">Priority</label><select class="form-select" id="tPri"><option value="low" data-i18n="low">Low</option><option value="medium" selected data-i18n="medium">Medium</option><option value="high" data-i18n="high">High</option></select></div>
+        <div class="form-group"><label class="form-label" data-i18n="status">Status</label><select class="form-select" id="tStatus"><option value="todo">To Do</option><option value="inprogress" data-i18n="in_progress">In Progress</option><option value="completed" data-i18n="completed">Completed</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label" data-i18n="due_date">Due Date</label><input type="date" class="form-input" id="tDue"/></div>
+      <div id="taskModalAlert" class="alert alert-error"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('taskOverlay')" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()" data-i18n="save_task">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMPLOYEE MODAL -->
+<div class="overlay" id="empOverlay">
+  <div class="modal modal-wide">
+    <div class="modal-hdr"><div class="modal-title" id="empModalTitle">New Employee</div><button class="modal-close" onclick="closeModal('empOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name <span class="req">*</span></label><input type="text" class="form-input" id="eName"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="eEmail"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-i18n="phone">Phone</label><input type="tel" class="form-input" id="ePhone"/></div>
+        <div class="form-group"><label class="form-label" data-i18n="hire_date">Hire Date</label><input type="date" class="form-input" id="eHire"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-i18n="department">Department</label><select class="form-select" id="eDept"></select></div>
+        <div class="form-group"><label class="form-label" data-i18n="position">Position</label><input type="text" class="form-input" id="ePos" placeholder="e.g. Warehouse Lead"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-i18n="role">Role</label><select class="form-select" id="eRole"><option value="employee">Employee</option><option value="manager">Manager</option><option value="admin">Admin</option></select></div>
+        <div class="form-group"><label class="form-label" data-i18n="status">Status</label><select class="form-select" id="eStatus"><option value="active" data-i18n="active">Active</option><option value="archived" data-i18n="archived">Archived</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">QR ID</label><input type="text" class="form-input" id="eQR" placeholder="QR-XXX (auto if empty)"/></div>
+        <div class="form-group"><label class="form-label">NFC ID</label><input type="text" class="form-input" id="eNFC" placeholder="NFC-XXX (auto if empty)"/></div>
+      </div>
+      <div id="empModalAlert" class="alert alert-error"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('empOverlay')" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEmployee()" data-i18n="save">Save Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATION MODAL -->
+<div class="overlay" id="stationOverlay">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title" id="stationModalTitle">New Station</div><button class="modal-close" onclick="closeModal('stationOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Station Name <span class="req">*</span></label><input type="text" class="form-input" id="sName" placeholder="e.g. Main Entrance"/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Latitude</label><input type="number" class="form-input" id="sLat" step="0.000001"/></div>
+        <div class="form-group"><label class="form-label">Longitude</label><input type="number" class="form-input" id="sLng" step="0.000001"/></div>
+      </div>
+      <div class="form-group"><label class="form-label" data-i18n="radius_m">Radius (m)</label><input type="number" class="form-input" id="sRadius" value="200"/></div>
+      <div class="form-group"><label class="form-label" data-i18n="status">Status</label><select class="form-select" id="sStat"><option value="active" data-i18n="active">Active</option><option value="inactive">Inactive</option></select></div>
+      <input type="hidden" id="sType"/><input type="hidden" id="sEditId"/>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('stationOverlay')" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStation()" data-i18n="save">Save Station</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHIFT MODAL -->
+<div class="overlay" id="shiftOverlay">
+  <div class="modal modal-wide">
+    <div class="modal-hdr"><div class="modal-title" id="shiftModalTitle">New Shift</div><button class="modal-close" onclick="closeModal('shiftOverlay')">×</button></div>
+    <div class="modal-body">
+      <div id="shiftConflictAlert" class="alert alert-error mb8"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-i18n="employee">Employee <span class="req">*</span></label><select class="form-select" id="shiftEmp"></select></div>
+        <div class="form-group"><label class="form-label" data-i18n="date">Date <span class="req">*</span></label><input type="date" class="form-input" id="shiftDate"/></div>
+      </div>
+      <div class="time-pair">
+        <div class="form-group"><label class="form-label" data-i18n="start_time">Start Time <span class="req">*</span></label><input type="time" class="form-input" id="shiftStart"/></div>
+        <div class="form-group"><label class="form-label" data-i18n="end_time">End Time <span class="req">*</span></label><input type="time" class="form-input" id="shiftEnd"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-i18n="break_duration">Break (minutes)</label><input type="number" class="form-input" id="shiftBreak" value="30" min="0" max="180"/></div>
+        <div class="form-group"><label class="form-label" data-i18n="location">Location</label><input type="text" class="form-input" id="shiftLocation" placeholder="e.g. Main Entrance"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-i18n="department">Department</label><select class="form-select" id="shiftDept"></select></div>
+        <div class="form-group"><label class="form-label" data-i18n="status">Status</label>
+          <select class="form-select" id="shiftStatus">
+            <option value="draft">Draft</option>
+            <option value="scheduled" selected>Scheduled</option>
+            <option value="published">Published</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="canceled">Canceled</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="shiftNotes" rows="2" placeholder="Shift notes..."></textarea></div>
+      <div id="shiftOverrideRow" class="hidden">
+        <div class="cbx-row"><input type="checkbox" id="shiftOverride"/><label for="shiftOverride" data-i18n="override_conflict">⚠️ Override conflict and save anyway (Admin only)</label></div>
+      </div>
+      <input type="hidden" id="shiftEditId"/>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('shiftOverlay')" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-danger btn-sm hidden" id="shiftDeleteBtn" onclick="deleteShift()" data-i18n="delete_shift">Delete Shift</button>
+      <button class="btn btn-primary" onclick="saveShift()" data-i18n="save_shift">Save Shift</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHIFT DETAIL MODAL (Employee view) -->
+<div class="overlay" id="shiftDetailOverlay">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title" data-i18n="shift_detail">Shift Details</div><button class="modal-close" onclick="closeModal('shiftDetailOverlay')">×</button></div>
+    <div class="modal-body" id="shiftDetailContent"></div>
+    <div class="modal-foot" id="shiftDetailFoot"></div>
+  </div>
+</div>
+
+
+<iframe id="silentFrame" name="silentFrame" style="display:none;"></iframe>
+<script>
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  SmartTime v2  —  Workforce Operating System Engine         ║
+// ║  Architecture: Modular LocalStorage  →  Future: Supabase    ║
+// ╚══════════════════════════════════════════════════════════════╝
+const VER='2.0.0';
+
+// ─── STORE KEYS ───────────────────────────────────────────────
+const K={
+  EMPLOYEES:'st2_employees', SESSIONS:'st2_sessions',
+  TASKS:'st2_tasks_', SCHED:'st2_schedules',
+  LEAVE:'st2_leave', LBAL:'st2_lbal_',
+  QR:'st2_qr_stations', NFC:'st2_nfc_stations',
+  GEO:'st2_geo', COMPANY:'st2_company',
+  AUTH:'st2_auth', REM:'st2_remember',
+  LANG:'st2_lang', DEPTS:'st2_departments',
+  PUNCH:'st2_punch_',
+};
+
+// ─── i18n ─────────────────────────────────────────────────────
+const LANG={
+en:{
+  login_title:'Welcome to SmartTime',login_sub:'Workforce Operating System',
+  select_profile:'Select Profile',remember_me:'Remember me on this device',
+  continue:'Continue →',logout:'Sign Out',cancel:'Cancel',save:'Save',
+  save_settings:'Save Settings',add:'Add',
+  nav_main:'Main',nav_dashboard:'Dashboard',nav_attendance:'Attendance',
+  nav_tasks:'My Tasks',nav_schedule:'Schedule',nav_leave:'Leave',
+  nav_history:'History',nav_mgmt:'Management',nav_employees:'Employees',
+  nav_reports:'Reports',nav_analytics:'Analytics',nav_stations:'Stations',nav_admin:'Admin',
+  time_clock:'Time Clock',clock_sub:'Record your attendance',
+  punch_in:'⬆ Punch IN',punch_out:'⬇ Punch OUT',
+  break_start:'☕ Break',break_end:'▶ Resume',
+  session_since:'Session since:',active_session:'Active',elapsed:'Elapsed',
+  clocked_in:'Clocked In',clocked_out:'Clocked Out',on_break:'On Break',
+  today:'Today',week:'Week',sessions:'Sessions',overtime:'Overtime',
+  this_week:'This Week',this_month:'This Month',custom:'Custom Range',
+  att_rate:'Attendance rate this month',today_shift:"Today's Shift",
+  task_summary:'Tasks',view_all:'View All',leave_balance:'Leave Balances',
+  punch_in_ok:'Punched IN ✅ Have a great shift!',
+  punch_out_ok:'Thank you for your hard work today 🙌',
+  err_in:'You are already clocked in.',
+  err_out:'You must Punch IN before Punching OUT.',
+  err_gps_out:'You are outside the authorized work zone.',
+  err_gps_pend:'Requesting your location…',
+  gps_ok:'📍 Location verified — within authorized zone.',
+  nav_tasks:'My Tasks',tasks_private:'Private to your account',
+  add_task:'+ Task',all:'All',all_pri:'All Priorities',
+  high:'High',medium:'Medium',low:'Low',
+  in_progress:'In Progress',completed:'Completed',due_date:'Due Date',
+  overdue:'Overdue',description:'Description',save_task:'Save Task',
+  nav_schedule:'My Schedule',upcoming_shifts:'Upcoming Shifts',
+  leave_type:'Leave Type',vacation:'Vacation',sick:'Sick Leave',personal:'Personal',
+  start_date:'Start Date',end_date:'End Date',reason:'Reason (optional)',
+  submit_request:'Submit Request',leave_history:'Leave History',
+  pending_approvals:'Pending Approvals',approve:'Approve',reject:'Reject',
+  work_history:'Work History',
+  employee_mgmt:'Employee Management',emp_sub:'Add, edit and manage your workforce',
+  add_employee:'+ Add Employee',all_depts:'All Departments',active:'Active',
+  archived:'Archived',employee:'Employee',department:'Department',
+  position:'Position',role:'Role',status:'Status',hire_date:'Hired',actions:'Actions',phone:'Phone',
+  report_generator:'Report Generator',generate_report:'Generate Report',period:'Period',
+  this_week:'This Week',session_log:'Session Log',task_completion:'Task Completion',
+  weekly_hours:'Weekly Hours (Team)',by_dept:'Hours by Department',
+  team_status:'Team Status',live:'Live',tasks:'Tasks',
+  qr_stations:'QR Stations',nfc_stations:'NFC Stations',add_station:'+ Add',
+  geofence_cfg:'Geofencing Configuration',radius_m:'Radius (m)',
+  save_geo:'Save Geofence',test_gps:'📍 Test My GPS',
+  company_settings:'Company Settings',company_name:'Company Name',industry:'Industry',
+  std_hours:'Std Day (hrs)',ot_threshold:'OT Threshold (hrs/wk)',
+  subscription:'Subscription Plan',departments:'Departments',
+  data_mgmt:'Data Management',export:'📥 Export JSON',clear_att:'⚠️ Clear Attendance',
+  assign_task_mgr:'Assign Task to Employee',assign_to:'Assign To',
+  multi_hint:'Hold Ctrl/Cmd to select multiple',task_title:'Title',
+  priority:'Priority',assign_task:'Assign Task',
+  att_sub:'QR · NFC · Manual',scan_station:'Scan Station',
+  qr_hint:'Tap to simulate QR station scan',nfc_tap:'📲 Simulate NFC Tap',
+  select_station:'Select Station',confirm:'Confirm Check-In',
+  no_tasks:'No tasks found.',no_sessions:'No sessions recorded.',
+  no_employees:'No employees yet.',no_shifts:'No shifts this week.',
+  no_leave:'No leave requests yet.',request_leave:'Request Leave',
+  gps_dist:'Distance from work zone:',total_hours:'Total Hours',
+  days_worked:'Days Worked',att_pct:'Attendance %',task_pct:'Task Completion %',
+},
+fr:{
+  login_title:'Bienvenue sur SmartTime',login_sub:'Système de Gestion du Travail',
+  select_profile:'Sélectionner un profil',remember_me:'Se souvenir sur cet appareil',
+  continue:'Continuer →',logout:'Déconnexion',cancel:'Annuler',save:'Enregistrer',
+  save_settings:'Sauvegarder',add:'Ajouter',
+  nav_main:'Principal',nav_dashboard:'Tableau de bord',nav_attendance:'Présence',
+  nav_tasks:'Mes Tâches',nav_schedule:'Horaire',nav_leave:'Congés',
+  nav_history:'Historique',nav_mgmt:'Gestion',nav_employees:'Employés',
+  nav_reports:'Rapports',nav_analytics:'Analytique',nav_stations:'Stations',nav_admin:'Admin',
+  time_clock:'Horloge de Pointage',clock_sub:'Pointez votre présence',
+  punch_in:'⬆ Pointer ENTRÉE',punch_out:'⬇ Pointer SORTIE',
+  break_start:'☕ Pause',break_end:'▶ Reprendre',
+  session_since:'Session depuis :',active_session:'Active',elapsed:'Écoulé',
+  clocked_in:'Pointé IN',clocked_out:'Pointé OUT',on_break:'En Pause',
+  today:"Aujourd'hui",week:'Semaine',sessions:'Sessions',overtime:'Heures supp.',
+  this_week:'Cette semaine',this_month:'Ce mois',custom:'Personnalisé',
+  att_rate:'Taux de présence ce mois',today_shift:"Horaire du Jour",
+  task_summary:'Tâches',view_all:'Voir tout',leave_balance:'Soldes de Congés',
+  punch_in_ok:'Pointé IN ✅ Bonne journée!',
+  punch_out_ok:"Merci pour votre travail aujourd'hui 🙌",
+  err_in:'Vous êtes déjà pointé IN.',
+  err_out:'Vous devez d\'abord pointer IN.',
+  err_gps_out:'Vous êtes hors de la zone de travail autorisée.',
+  err_gps_pend:'Localisation en cours…',
+  gps_ok:'📍 Localisation vérifiée — dans la zone autorisée.',
+  nav_tasks:'Mes Tâches',tasks_private:'Privées à votre compte',
+  add_task:'+ Tâche',all:'Tout',all_pri:'Toutes priorités',
+  high:'Haute',medium:'Moyenne',low:'Basse',
+  in_progress:'En cours',completed:'Terminée',due_date:'Échéance',
+  overdue:'En retard',description:'Description',save_task:'Enregistrer',
+  nav_schedule:'Mon Horaire',upcoming_shifts:'Prochains Quarts',
+  leave_type:'Type de Congé',vacation:'Vacances',sick:'Maladie',personal:'Personnel',
+  start_date:'Date Début',end_date:'Date Fin',reason:'Raison (optionnel)',
+  submit_request:'Soumettre',leave_history:'Historique Congés',
+  pending_approvals:'Approbations en attente',approve:'Approuver',reject:'Refuser',
+  work_history:'Historique de Travail',
+  employee_mgmt:'Gestion des Employés',emp_sub:'Gérer votre équipe',
+  add_employee:'+ Ajouter Employé',all_depts:'Tous Départements',active:'Actif',
+  archived:'Archivé',employee:'Employé',department:'Département',
+  position:'Poste',role:'Rôle',status:'Statut',hire_date:"Embauché",actions:'Actions',phone:'Tél',
+  report_generator:'Générateur de Rapport',generate_report:'Générer',period:'Période',
+  this_week:'Cette semaine',session_log:'Journal Sessions',task_completion:'Achèvement Tâches',
+  weekly_hours:'Heures Hebdo (Équipe)',by_dept:'Heures par Département',
+  team_status:'Statut Équipe',live:'Direct',tasks:'Tâches',
+  qr_stations:'Stations QR',nfc_stations:'Stations NFC',add_station:'+ Ajouter',
+  geofence_cfg:'Configuration Géofencing',radius_m:'Rayon (m)',
+  save_geo:'Sauvegarder',test_gps:'📍 Tester GPS',
+  company_settings:"Paramètres Entreprise",company_name:"Nom Entreprise",industry:'Secteur',
+  std_hours:'Jour standard (hrs)',ot_threshold:'Seuil heures supp.',
+  subscription:'Plan Abonnement',departments:'Départements',
+  data_mgmt:'Gestion Données',export:'📥 Exporter JSON',clear_att:'⚠️ Effacer Pointages',
+  assign_task_mgr:"Assigner Tâche à l'Employé",assign_to:'Assigner à',
+  multi_hint:'Maintenir Ctrl/Cmd pour plusieurs',task_title:'Titre',
+  priority:'Priorité',assign_task:'Assigner',
+  att_sub:'QR · NFC · Manuel',scan_station:'Scanner Station',
+  qr_hint:'Cliquer pour simuler un scan QR',nfc_tap:'📲 Simuler NFC',
+  select_station:'Sélectionner Station',confirm:'Confirmer Pointage',
+  no_tasks:'Aucune tâche.',no_sessions:'Aucune session.',
+  no_employees:'Aucun employé.',no_shifts:'Aucun quart cette semaine.',
+  no_leave:'Aucune demande de congé.',request_leave:'Demander un Congé',
+  gps_dist:'Distance du poste de travail :',total_hours:'Heures totales',
+  days_worked:'Jours travaillés',att_pct:'Taux présence',task_pct:'% Tâches terminées',
+}};
+let curLang=localStorage.getItem(K.LANG)||'en';
+const i=(k)=>LANG[curLang][k]||LANG.en[k]||k;
+function applyLang(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n;
+    if(['OPTION','BUTTON','SPAN','DIV','LABEL','TH','A','P'].includes(el.tagName)) el.textContent=i(k);
+  });
+  document.getElementById('appLangBtn').textContent=curLang==='en'?'FR':'EN';
+  document.getElementById('loginLangBtn').textContent=curLang==='en'?'FR':'EN';
+}
+function toggleLang(){curLang=curLang==='en'?'fr':'en';localStorage.setItem(K.LANG,curLang);applyLang();renderCurrent();}
+
+// ─── DB LAYER (future: replace with API calls) ─────────────────
+const DB={
+  get(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch{return null;}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v));},
+  push(k,item){const a=DB.get(k)||[];a.push(item);DB.set(k,a);},
+  update(k,id,p){const a=DB.get(k)||[];const ix=a.findIndex(x=>x.id===id);if(ix>-1){a[ix]={...a[ix],...p};DB.set(k,a);}},
+  remove(k,id){DB.set(k,(DB.get(k)||[]).filter(x=>x.id!==id));},
+  find(k,id){return(DB.get(k)||[]).find(x=>x.id===id)||null;},
+};
+const uid=(p='id')=>`${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+const today=()=>new Date().toISOString().split('T')[0];
+
+// ─── SEED DATA ────────────────────────────────────────────────
+function seed(){
+  if(DB.get(K.EMPLOYEES))return;
+  const emps=[
+    {id:'emp_001',name:'Alice Martin',email:'alice@demo.io',phone:'613-555-0101',department:'Operations',position:'Team Lead',role:'manager',hireDate:'2022-03-15',status:'active',qrCodeId:'QR-001',nfcId:'NFC-001'},
+    {id:'emp_002',name:'Bob Tremblay',email:'bob@demo.io',phone:'613-555-0102',department:'Operations',position:'Warehouse Associate',role:'employee',hireDate:'2023-01-10',status:'active',qrCodeId:'QR-002',nfcId:'NFC-002'},
+    {id:'emp_003',name:'Chloé Dupont',email:'chloe@demo.io',phone:'613-555-0103',department:'Logistics',position:'Driver',role:'employee',hireDate:'2022-11-20',status:'active',qrCodeId:'QR-003',nfcId:'NFC-003'},
+    {id:'emp_004',name:'David Chen',email:'david@demo.io',phone:'613-555-0104',department:'Logistics',position:'Supervisor',role:'manager',hireDate:'2021-07-01',status:'active',qrCodeId:'QR-004',nfcId:'NFC-004'},
+    {id:'emp_005',name:'Emma Lefebvre',email:'emma@demo.io',phone:'613-555-0105',department:'HR',position:'HR Coordinator',role:'employee',hireDate:'2023-06-15',status:'active',qrCodeId:'QR-005',nfcId:'NFC-005'},
+    {id:'mgr_001',name:'Admin Manager',email:'admin@demo.io',phone:'613-555-0100',department:'Management',position:'Director',role:'admin',hireDate:'2020-01-01',status:'active',qrCodeId:'QR-ADM',nfcId:'NFC-ADM'},
+  ];
+  DB.set(K.EMPLOYEES,emps);
+  DB.set(K.DEPTS,['Operations','Logistics','HR','Management','IT','Finance']);
+  DB.set(K.QR,[
+    {id:'qr_main',name:'Main Entrance',stationId:'QR-001',latitude:45.4215,longitude:-75.6972,radius:300,status:'active'},
+    {id:'qr_wh',name:'Warehouse',stationId:'QR-002',latitude:45.422,longitude:-75.698,radius:200,status:'active'},
+  ]);
+  DB.set(K.NFC,[
+    {id:'nfc_main',name:'Main Entrance Plaque',stationId:'NFC-001',latitude:45.4215,longitude:-75.6972,radius:50,status:'active'},
+    {id:'nfc_off',name:'Office Floor',stationId:'NFC-002',latitude:45.423,longitude:-75.696,radius:100,status:'active'},
+  ]);
+  DB.set(K.GEO,{latitude:45.4215,longitude:-75.6972,radius:500});
+  DB.set(K.COMPANY,{name:'SmartTime Demo Co.',industry:'warehouse',stdHours:8,otHours:40,plan:'advanced'});
+  emps.forEach(e=>DB.set(K.LBAL+e.id,{vacation:15,sick:10,personal:5,uVac:2,uSick:1,uPers:0}));
+  // Demo sessions
+  const now=new Date();
+  const yest=new Date(now);yest.setDate(now.getDate()-1);
+  const sess=[
+    {id:uid('s'),employeeId:'emp_001',employeeName:'Alice Martin',sessionId:uid('ss'),punchInTime:new Date(yest.setHours(8,5,0)).toISOString(),punchOutTime:new Date(new Date(yest).setHours(16,30,0)).toISOString(),status:'OUT',totalWorkedHours:8.42,breakMinutes:30,stationId:'QR-001'},
+    {id:uid('s'),employeeId:'emp_002',employeeName:'Bob Tremblay',sessionId:uid('ss'),punchInTime:new Date(new Date().setHours(7,55,0)).toISOString(),punchOutTime:new Date(new Date().setHours(15,45,0)).toISOString(),status:'OUT',totalWorkedHours:7.83,breakMinutes:30,stationId:'QR-002'},
+    {id:uid('s'),employeeId:'emp_003',employeeName:'Chloé Dupont',sessionId:uid('ss'),punchInTime:new Date(new Date().setHours(9,0,0)).toISOString(),punchOutTime:new Date(new Date().setHours(17,0,0)).toISOString(),status:'OUT',totalWorkedHours:8,breakMinutes:0,stationId:'QR-001'},
+  ];
+  DB.set(K.SESSIONS,sess);
+  // Demo tasks
+  DB.set(K.TASKS+'emp_001',[
+    {id:uid('t'),title:'Review weekly report',description:'Check attendance numbers',priority:'high',status:'inprogress',dueDate:today(),createdAt:new Date().toISOString()},
+    {id:uid('t'),title:'Update team schedule',description:'Plan next week shifts',priority:'medium',status:'todo',dueDate:'',createdAt:new Date().toISOString()},
+  ]);
+  DB.set(K.TASKS+'emp_002',[{id:uid('t'),title:'Inventory count',description:'Count zone A stock',priority:'high',status:'todo',dueDate:today(),createdAt:new Date().toISOString()}]);
+  // Demo schedules
+  const base=getWkStart(new Date());
+  const scheds=[];
+  ['emp_001','emp_002','emp_003','emp_004'].forEach((eid,ei)=>{
+    for(let d=0;d<5;d++){
+      const dd=new Date(base);dd.setDate(base.getDate()+d);
+      scheds.push({id:uid('sc'),employeeId:eid,date:dd.toISOString().split('T')[0],startTime:['08:00','07:00','09:00','08:30'][ei],endTime:['16:00','15:00','17:00','16:30'][ei],station:'QR-001'});
+    }
+  });
+  DB.set(K.SCHED,scheds);
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────
+let curUser=null;
+let schedOffset=0;
+let editTaskId=null;
+let editEmpId=null;
+let clockTid=null;
+
+function buildLoginDD(){
+  const emps=(DB.get(K.EMPLOYEES)||[]).filter(e=>e.status==='active');
+  const sel=document.getElementById('loginSelect');
+  sel.innerHTML='<option value="">— Select —</option>';
+  emps.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=`${e.name} (${e.role})`;sel.appendChild(o);});
+}
+function onLoginSelect(){
+  const v=document.getElementById('loginSelect').value;
+  document.getElementById('loginRemRow').classList.toggle('hidden',!v);
+  document.getElementById('loginBtn').classList.toggle('hidden',!v);
+}
+function doLogin(){
+  const id=document.getElementById('loginSelect').value;
+  if(!id){showLoginAlert(i('select_profile'));return;}
+  const emp=DB.find(K.EMPLOYEES,id);
+  if(!emp){showLoginAlert('Employee not found.');return;}
+  curUser={...emp};
+  const rem=document.getElementById('loginRemember').checked;
+  DB.set(K.AUTH,{id,rem});
+  if(rem)DB.set(K.REM,'1');
+  launchApp();
+}
+function logout(){
+  if(!confirm(i('logout')+'?'))return;
+  DB.set(K.AUTH,null);localStorage.removeItem(K.REM);
+  curUser=null;clearInterval(clockTid);
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginScreen').style.display='flex';
+  buildLoginDD();
+  document.getElementById('loginSelect').value='';
+  document.getElementById('loginRemRow').classList.add('hidden');
+  document.getElementById('loginBtn').classList.add('hidden');
+}
+function autoLogin(){
+  const auth=DB.get(K.AUTH);const rem=DB.get(K.REM);
+  if(auth&&rem&&auth.id){const e=DB.find(K.EMPLOYEES,auth.id);if(e){curUser={...e};launchApp();return true;}}
+  return false;
+}
+function showLoginAlert(msg){const el=document.getElementById('loginAlert');el.textContent=msg;el.className='alert alert-error show';setTimeout(()=>el.className='alert alert-error',3500);}
+
+function launchApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('sbAvatar').textContent=curUser.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sbName').textContent=curUser.name;
+  const rp=document.getElementById('sbRole');
+  rp.textContent=curUser.role.charAt(0).toUpperCase()+curUser.role.slice(1);
+  rp.className=`role-pill rp-${curUser.role}`;
+  document.getElementById('adminNav').classList.toggle('hidden',curUser.role==='employee');
+  // Manager-only leave approve btn
+  const laBtn=document.getElementById('leaveApproveToggle');
+  if(laBtn)laBtn.classList.toggle('hidden',curUser.role==='employee');
+  startClock();applyLang();goTo('dashboard');updateTaskBadge();
+}
+
+// ─── CLOCK ────────────────────────────────────────────────────
+function startClock(){
+  clearInterval(clockTid);
+  clockTid=setInterval(()=>{
+    const now=new Date();
+    const ts=now.toLocaleTimeString();
+    const ds=now.toLocaleDateString(curLang==='fr'?'fr-CA':'en-CA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    ['dashClock','attClock'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=ts;});
+    ['dashDate','attDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=ds;});
+    const p=getActivePunch();
+    if(p){
+      const co=DB.get(K.COMPANY)||{};
+      const stdH=co.stdHours||8;
+      const el=(Date.now()-new Date(p.punchInTime).getTime())/3600000;
+      document.getElementById('otWarning')?.classList.toggle('hidden',el<stdH);
+      const attEl=document.getElementById('attElapsed');
+      if(attEl)attEl.textContent=fmtHHMM(el);
+    }
+  },1000);
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────
+const PTITLES={dashboard:'nav_dashboard',attendance:'nav_attendance',tasks:'nav_tasks',schedule:'nav_schedule',leave:'nav_leave',history:'nav_history',employees:'nav_employees',reports:'nav_reports',analytics:'nav_analytics',stations:'nav_stations',admin:'nav_admin'};
+function goTo(page){
+  closeSidebar();
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===`page-${page}`));
+  document.getElementById('pageTitle').textContent=i(PTITLES[page]||page);
+  renderPage(page);
+}
+function renderCurrent(){const a=document.querySelector('.page.active');if(a)renderPage(a.id.replace('page-',''));}
+function renderPage(p){({dashboard:renderDashboard,attendance:renderAttendance,tasks:renderTasks,schedule:renderSchedule,leave:renderLeave,history:renderHistory,employees:renderEmployees,reports:renderReports,analytics:renderAnalytics,stations:renderStations,admin:renderAdmin}[p]||function(){})();}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sbOverlay').classList.toggle('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOverlay').classList.remove('open');}
+
+// ─── ATTENDANCE ENGINE ────────────────────────────────────────
+function getPunchKey(){return K.PUNCH+curUser.id;}
+function getActivePunch(){const p=DB.get(getPunchKey());return(p&&p.status==='IN')?p:null;}
+
+function doPunchIn(){
+  if(getActivePunch()){toast(i('err_in'),'error');return;}
+  const geo=DB.get(K.GEO);
+  if(geo&&(geo.latitude||geo.longitude)){gpsCheck(geo,()=>execPunch('MANUAL'));}
+  else execPunch('MANUAL');
+}
+function doPunchOut(){
+  if(!getActivePunch()){toast(i('err_out'),'error');return;}
+  endPunch();
+}
+function gpsCheck(geo,onSuccess){
+  showGPS('pending');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      const dist=haversine(pos.coords.latitude,pos.coords.longitude,geo.latitude,geo.longitude);
+      if(dist<=geo.radius){showGPS('ok');onSuccess();}
+      else showGPS('fail',`${i('gps_dist')} ${Math.round(dist)}m (max:${geo.radius}m)`);
+    },
+    ()=>{showGPS(null);onSuccess();}, // GPS unavailable → allow
+    {timeout:8000}
+  );
+}
+function execPunch(stationId){
+  const now=new Date();
+  const data={status:'IN',sessionId:uid('ss'),punchInTime:now.toISOString(),employeeId:curUser.id,employeeName:curUser.name,stationId,onBreak:false,breakStart:null,totalBreakMs:0};
+  DB.set(getPunchKey(),data);
+  toast(i('punch_in_ok'),'success');
+  submitGF(data,'IN');
+  updatePunchUI();renderDashboard();
+}
+function endPunch(){
+  const p=getActivePunch();
+  const now=new Date();
+  const diffMs=now-new Date(p.punchInTime);
+  const hrs=Math.max(0,(diffMs-(p.totalBreakMs||0))/3600000);
+  const sess={id:uid('s'),employeeId:curUser.id,employeeName:curUser.name,sessionId:p.sessionId,punchInTime:p.punchInTime,punchOutTime:now.toISOString(),status:'OUT',totalWorkedHours:hrs,breakMinutes:Math.round((p.totalBreakMs||0)/60000),stationId:p.stationId||'MANUAL'};
+  const all=DB.get(K.SESSIONS)||[];all.push(sess);DB.set(K.SESSIONS,all);
+  localStorage.removeItem(getPunchKey());
+  toast(i('punch_out_ok'),'success');
+  submitGF(sess,'OUT',hrs);
+  updatePunchUI();renderDashboard();renderHistory();
+}
+function doBreakStart(){const p=getActivePunch();if(!p)return;p.onBreak=true;p.breakStart=new Date().toISOString();DB.set(getPunchKey(),p);updatePunchUI();toast('☕ Break started','success');}
+function doBreakEnd(){const p=getActivePunch();if(!p||!p.onBreak)return;const ms=Date.now()-new Date(p.breakStart).getTime();p.onBreak=false;p.breakStart=null;p.totalBreakMs=(p.totalBreakMs||0)+ms;DB.set(getPunchKey(),p);updatePunchUI();toast('▶ Back to work!','success');}
+
+function updatePunchUI(){
+  const p=getActivePunch();const clocked=!!p;const ob=clocked&&p.onBreak;
+  // Dashboard pill
+  const pill=document.getElementById('dashPill');const ptxt=document.getElementById('dashPillTxt');
+  if(pill){
+    if(clocked){pill.className=ob?'pill pl-yellow':'pill pl-green';pill.innerHTML=`<span class="dot${!ob?' dot-pulse':''}"></span><span>${i(ob?'on_break':'clocked_in')}</span>`;}
+    else{pill.className='pill pl-gray';pill.innerHTML=`<span class="dot"></span><span>${i('clocked_out')}</span>`;}
+  }
+  // Session row
+  const si=document.getElementById('sessionInfo');
+  if(si){si.classList.toggle('hidden',!clocked);if(clocked)document.getElementById('sessStartDisp').textContent=new Date(p.punchInTime).toLocaleTimeString();}
+  // Break buttons
+  const bb=document.getElementById('breakBtns');
+  if(bb){
+    bb.classList.toggle('hidden',!clocked);
+    if(clocked){bb.style.display='flex';document.getElementById('breakStartBtn')?.classList.toggle('hidden',ob);document.getElementById('breakEndBtn')?.classList.toggle('hidden',!ob);}
+  }
+  // Attendance page
+  const ad=document.getElementById('attSessDetail');
+  if(ad){ad.classList.toggle('hidden',!clocked);if(clocked)document.getElementById('attInTime').textContent=new Date(p.punchInTime).toLocaleTimeString();}
+}
+
+function showGPS(type,extra=''){
+  ['dashGpsBanner','attGpsBanner','geoTestOut'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    if(!type){el.classList.add('hidden');return;}
+    el.classList.remove('hidden');
+    el.className=`gps-banner gps-${type==='ok'?'ok':type==='pending'?'pending':'fail'}`;
+    el.textContent=type==='ok'?i('gps_ok'):type==='pending'?i('err_gps_pend'):i('err_gps_out')+(extra?' — '+extra:'');
+  });
+}
+
+// QR / NFC simulation
+function simulateQR(){showStationPicker(DB.get(K.QR)||[]);}
+function simulateNFC(){showStationPicker(DB.get(K.NFC)||[]);}
+function showStationPicker(stations){
+  const w=document.getElementById('stationPickWrap');
+  const s=document.getElementById('stationPickSel');
+  s.innerHTML='';
+  stations.filter(st=>st.status==='active').forEach(st=>{const o=document.createElement('option');o.value=st.id;o.textContent=`${st.name} (${st.stationId})`;s.appendChild(o);});
+  if(!s.options.length){toast('No active stations configured.','warning');return;}
+  w.classList.remove('hidden');
+}
+function confirmScan(){
+  document.getElementById('stationPickWrap').classList.add('hidden');
+  if(getActivePunch())endPunch();else{const geo=DB.get(K.GEO);if(geo&&(geo.latitude||geo.longitude))gpsCheck(geo,()=>execPunch(document.getElementById('stationPickSel').value));else execPunch(document.getElementById('stationPickSel').value);}
+}
+
+// ─── RENDER: DASHBOARD ────────────────────────────────────────
+function renderDashboard(){
+  if(!curUser)return;
+  updatePunchUI();
+  const sessions=getEmpSessions(curUser.id);
+  const todH=calcToday(sessions);const wkH=calcWeek(sessions);
+  const wdays=workingDaysThisMonth();
+  const presentDays=new Set(sessions.filter(s=>s.status==='OUT'&&sameMonth(s.punchInTime)).map(s=>s.punchInTime.slice(0,10))).size;
+  const rate=wdays>0?Math.round(presentDays/wdays*100):100;
+  document.getElementById('kToday').textContent=fmtHHMM(todH);
+  document.getElementById('kWeek').textContent=fmtHHMM(wkH);
+  document.getElementById('kSess').textContent=sessions.filter(s=>s.status==='OUT').length;
+  document.getElementById('kOT').textContent=fmtHHMM(Math.max(0,wkH-40));
+  document.getElementById('attBar').style.width=rate+'%';
+  document.getElementById('attPct').textContent=rate+'%';
+  const tasks=getTasks();
+  document.getElementById('kTodo').textContent=tasks.filter(t=>t.status==='todo').length;
+  document.getElementById('kWip').textContent=tasks.filter(t=>t.status==='inprogress').length;
+  document.getElementById('kDone').textContent=tasks.filter(t=>t.status==='completed').length;
+  document.getElementById('dashKPIs').innerHTML=`
+    <div class="kpi"><div class="kpi-val">${fmtHHMM(todH)}</div><div class="kpi-lbl">${i('today')}</div></div>
+    <div class="kpi"><div class="kpi-val">${fmtHHMM(wkH)}</div><div class="kpi-lbl">${i('week')}</div></div>
+    <div class="kpi"><div class="kpi-val">${sessions.filter(s=>s.status==='OUT').length}</div><div class="kpi-lbl">${i('sessions')}</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--success);">${rate}%</div><div class="kpi-lbl">${i('att_pct')}</div></div>`;
+  // Today shift
+  const shift=getTodayShift();
+  document.getElementById('todayShiftContent').innerHTML=shift?`<div class="fca gap10"><span class="pill pl-blue">⏰ ${shift.startTime} – ${shift.endTime}</span><span class="text-sm text-muted">${shift.station||''}</span></div>`:`<p class="text-sm text-muted">${i('no_shifts')}</p>`;
+  // Leave balances
+  const bal=DB.get(K.LBAL+curUser.id)||{vacation:0,sick:0,personal:0,uVac:0,uSick:0,uPers:0};
+  document.getElementById('dashLeaveBal').innerHTML=
+    balRow('🌴',i('vacation'),bal.vacation,bal.uVac||0)+
+    balRow('🏥',i('sick'),bal.sick,bal.uSick||0)+
+    balRow('👤',i('personal'),bal.personal,bal.uPers||0);
+}
+function balRow(icon,label,total,used){
+  const rem=total-used;const pct=total>0?Math.round(used/total*100):0;
+  return `<div style="margin-bottom:12px;"><div class="fca gap8 mb8"><span>${icon} <b>${label}</b></span><span class="text-xs text-muted" style="margin-left:auto;">${rem}/${total}</span></div><div class="progress"><div class="progress-fill pf-orange" style="width:${pct}%"></div></div></div>`;
+}
+
+// ─── RENDER: ATTENDANCE ───────────────────────────────────────
+function renderAttendance(){updatePunchUI();}
+
+// ─── TASKS ────────────────────────────────────────────────────
+function getTaskKey(){return K.TASKS+curUser.id;}
+function getTasks(){return DB.get(getTaskKey())||[];}
+function saveTasks(a){DB.set(getTaskKey(),a);}
+
+function renderTasks(){
+  const fs=document.getElementById('taskFiltStatus')?.value||'all';
+  const fp=document.getElementById('taskFiltPri')?.value||'all';
+  let tasks=getTasks();
+  if(fs!=='all')tasks=tasks.filter(t=>t.status===fs);
+  if(fp!=='all')tasks=tasks.filter(t=>t.priority===fp);
+  const el=document.getElementById('taskList');
+  if(!tasks.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><p>${i('no_tasks')}</p></div>`;return;}
+  const PC={high:'pl-red',medium:'pl-yellow',low:'pl-green'};
+  const SC={todo:'pl-gray',inprogress:'pl-blue',completed:'pl-green'};
+  const tod=today();
+  el.innerHTML=tasks.map(t=>{
+    const od=t.dueDate&&t.dueDate<tod&&t.status!=='completed';
+    const slabel=t.status==='inprogress'?i('in_progress'):t.status==='completed'?i('completed'):'To Do';
+    return `<div class="task-item">
+      <div class="fca gap8" style="justify-content:space-between;flex-wrap:wrap;">
+        <span class="fw6">${esc(t.title)}${od?`<span class="pill pl-red ml8" style="font-size:10px;">${i('overdue')}</span>`:''}</span>
+      </div>
+      ${t.description?`<div class="text-sm text-muted mt8">${esc(t.description)}</div>`:''}
+      <div class="fca gap8 mt8 flex-wrap">
+        <span class="pill ${PC[t.priority]}">${i(t.priority)}</span>
+        <span class="pill ${SC[t.status]}">${slabel}</span>
+        ${t.dueDate?`<span class="text-xs text-muted">📅 ${t.dueDate}</span>`:''}
+        <div style="margin-left:auto;display:flex;gap:5px;">
+          ${t.status!=='todo'?`<button class="btn btn-xs btn-ghost" onclick="chgTask('${t.id}','todo')">To Do</button>`:''}
+          ${t.status!=='inprogress'?`<button class="btn btn-xs btn-ghost" onclick="chgTask('${t.id}','inprogress')">${i('in_progress')}</button>`:''}
+          ${t.status!=='completed'?`<button class="btn btn-xs btn-success" onclick="chgTask('${t.id}','completed')">✓</button>`:''}
+          <button class="btn btn-xs btn-ghost" onclick="openTaskModal('${t.id}')" style="color:var(--blue);">✏</button>
+          <button class="btn btn-xs btn-ghost" onclick="delTask('${t.id}')" style="color:var(--error);">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateTaskBadge();
+}
+function chgTask(id,st){const a=getTasks();const ix=a.findIndex(t=>t.id===id);if(ix>-1){a[ix].status=st;saveTasks(a);renderTasks();renderDashboard();}}
+function delTask(id){saveTasks(getTasks().filter(t=>t.id!==id));renderTasks();renderDashboard();}
+function updateTaskBadge(){const n=getTasks().filter(t=>t.status!=='completed').length;const b=document.getElementById('taskBadge');if(b){b.textContent=n;b.classList.toggle('hidden',n===0);}}
+function openTaskModal(id){
+  editTaskId=id;
+  document.getElementById('taskModalTitle').textContent=id?'Edit Task':'New Task';
+  if(id){const t=getTasks().find(x=>x.id===id);if(t){document.getElementById('tTitle').value=t.title;document.getElementById('tDesc').value=t.description||'';document.getElementById('tPri').value=t.priority;document.getElementById('tStatus').value=t.status;document.getElementById('tDue').value=t.dueDate||'';}}
+  else{document.getElementById('tTitle').value='';document.getElementById('tDesc').value='';document.getElementById('tPri').value='medium';document.getElementById('tStatus').value='todo';document.getElementById('tDue').value='';}
+  document.getElementById('taskModalAlert').className='alert alert-error';
+  openModal('taskOverlay');
+}
+function saveTask(){
+  const title=document.getElementById('tTitle').value.trim();
+  if(!title){const a=document.getElementById('taskModalAlert');a.textContent='Title is required.';a.className='alert alert-error show';return;}
+  const tasks=getTasks();
+  if(editTaskId){const ix=tasks.findIndex(t=>t.id===editTaskId);if(ix>-1)tasks[ix]={...tasks[ix],title,description:document.getElementById('tDesc').value.trim(),priority:document.getElementById('tPri').value,status:document.getElementById('tStatus').value,dueDate:document.getElementById('tDue').value};}
+  else tasks.push({id:uid('t'),title,description:document.getElementById('tDesc').value.trim(),priority:document.getElementById('tPri').value,status:document.getElementById('tStatus').value,dueDate:document.getElementById('tDue').value,createdAt:new Date().toISOString()});
+  saveTasks(tasks);closeModal('taskOverlay');renderTasks();renderDashboard();toast('Task saved ✅','success');
+}
+
+// ─── SCHEDULE ─────────────────────────────────────────────────
+function renderSchedule(){
+  const ws=getWkStartOff(schedOffset);
+  const we=new Date(ws);we.setDate(ws.getDate()+7);
+  const sl=ws.toLocaleDateString(curLang==='fr'?'fr-CA':'en-CA',{month:'short',day:'numeric'});
+  const el=we.toLocaleDateString(curLang==='fr'?'fr-CA':'en-CA',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('schedWkLabel').textContent=`${sl} – ${el}`;
+  const dlEN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dlFR=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const dl=curLang==='fr'?dlFR:dlEN;
+  const scheds=(DB.get(K.SCHED)||[]).filter(s=>s.employeeId===curUser.id);
+  const tod=today();
+  document.getElementById('schedGrid').innerHTML=dl.map((d,ix)=>{
+    const dd=new Date(ws);dd.setDate(ws.getDate()+ix);
+    const ds=dd.toISOString().split('T')[0];
+    const sh=scheds.find(s=>s.date===ds);
+    return `<div class="sched-day"><div class="sched-day-lbl">${d}<br/><small>${dd.getDate()}</small></div>${sh?`<div class="sched-slot${ds===tod?' today':''}">${sh.startTime}<br/>–<br/>${sh.endTime}</div>`:`<div class="sched-slot empty">—</div>`}</div>`;
+  }).join('');
+  const up=scheds.filter(s=>s.date>=tod).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const uel=document.getElementById('upcomingShifts');
+  if(!up.length){uel.innerHTML=`<p class="text-sm text-muted">${i('no_shifts')}</p>`;return;}
+  uel.innerHTML=up.map(s=>`<div class="att-row"><div><div class="fw6 text-sm">${s.date}</div><div class="text-xs text-muted">${s.startTime} – ${s.endTime}</div></div><span class="pill pl-blue">${s.station||''}</span></div>`).join('');
+}
+function shiftWeek(d){schedOffset+=d;renderSchedule();}
+function getTodayShift(){return(DB.get(K.SCHED)||[]).find(s=>s.employeeId===curUser.id&&s.date===today())||null;}
+
+// ─── LEAVE ────────────────────────────────────────────────────
+function renderLeave(){
+  const bal=DB.get(K.LBAL+curUser.id)||{vacation:15,sick:10,personal:5,uVac:0,uSick:0,uPers:0};
+  document.getElementById('leaveBalDetail').innerHTML=
+    detBalRow('🌴',i('vacation'),bal.vacation,bal.uVac||0)+
+    detBalRow('🏥',i('sick'),bal.sick,bal.uSick||0)+
+    detBalRow('👤',i('personal'),bal.personal,bal.uPers||0);
+  // Pending approvals panel (manager/admin)
+  if(curUser.role!=='employee'){
+    const pending=(DB.get(K.LEAVE)||[]).filter(r=>r.status==='pending');
+    document.getElementById('leavePendingPanel').innerHTML=pending.length?
+      pending.map(r=>`<div class="fca gap10" style="padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+        <span>${r.type==='vacation'?'🌴':r.type==='sick'?'🏥':'👤'}</span>
+        <div style="flex:1;min-width:0;"><div class="fw6 text-sm">${r.employeeName}</div><div class="text-xs text-muted">${r.type} · ${r.startDate}–${r.endDate}</div>${r.reason?`<div class="text-xs text-muted">${r.reason}</div>`:''}</div>
+        <button class="btn btn-success btn-xs" onclick="approveLeave('${r.id}',true)">${i('approve')}</button>
+        <button class="btn btn-ghost btn-xs" onclick="approveLeave('${r.id}',false)">${i('reject')}</button>
+      </div>`).join(''):`<p class="text-sm text-muted">No pending requests.</p>`;
+  }
+  const reqs=(DB.get(K.LEAVE)||[]).filter(r=>r.employeeId===curUser.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const el=document.getElementById('leaveHistory');
+  if(!reqs.length){el.innerHTML=`<div class="empty"><div class="empty-icon">🌴</div><p>${i('no_leave')}</p></div>`;return;}
+  el.innerHTML=reqs.map(r=>`<div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border);">
+    <div style="width:40px;height:40px;border-radius:10px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:18px;">${r.type==='vacation'?'🌴':r.type==='sick'?'🏥':'👤'}</div>
+    <div style="flex:1;"><div class="fw6 text-sm">${r.type.charAt(0).toUpperCase()+r.type.slice(1)}</div><div class="text-xs text-muted">${r.startDate} – ${r.endDate}</div></div>
+    <span class="pill ${r.status==='approved'?'pl-green':r.status==='rejected'?'pl-red':'pl-yellow'}">${r.status}</span>
+  </div>`).join('');
+}
+function detBalRow(icon,label,total,used){
+  const rem=total-used;const pct=total>0?Math.round(used/total*100):0;
+  return `<div style="margin-bottom:16px;"><div class="fca gap8 mb8"><span>${icon} <b>${label}</b></span><span class="text-xs text-muted" style="margin-left:auto;">${rem}/${total} days</span></div><div class="progress"><div class="progress-fill ${pct>75?'pf-red':pct>50?'pf-orange':'pf-green'}" style="width:${pct}%"></div></div></div>`;
+}
+function submitLeave(){
+  const type=document.getElementById('leaveType').value;
+  const start=document.getElementById('leaveStart').value;
+  const end=document.getElementById('leaveEnd').value;
+  const reason=document.getElementById('leaveReason').value.trim();
+  const alert=document.getElementById('leaveAlert');
+  if(!start||!end){alert.textContent='Please select dates.';alert.className='alert alert-error show';return;}
+  if(end<start){alert.textContent='End must be after start.';alert.className='alert alert-error show';return;}
+  DB.push(K.LEAVE,{id:uid('lv'),employeeId:curUser.id,employeeName:curUser.name,type,startDate:start,endDate:end,reason,status:'pending',createdAt:new Date().toISOString()});
+  alert.className='alert alert-error';
+  toast('Leave request submitted ✅','success');
+  updateLeaveBadge();renderLeave();
+}
+function approveLeave(id,approve){
+  DB.update(K.LEAVE,id,{status:approve?'approved':'rejected'});
+  toast(approve?'Request approved ✅':'Request rejected','success');
+  updateLeaveBadge();renderLeave();
+}
+function toggleLeaveApprovePanel(){document.getElementById('leavePendingPanel').classList.toggle('hidden');}
+function updateLeaveBadge(){
+  if(curUser.role==='employee')return;
+  const n=(DB.get(K.LEAVE)||[]).filter(r=>r.status==='pending').length;
+  const b=document.getElementById('leavePendingBadge');
+  if(b){b.textContent=n;b.classList.toggle('hidden',n===0);}
+}
+
+// ─── HISTORY ──────────────────────────────────────────────────
+function renderHistory(){
+  const mf=document.getElementById('histMonthFilter')?.value||'';
+  let sess=getEmpSessions(curUser.id).filter(s=>s.status==='OUT');
+  if(mf)sess=sess.filter(s=>s.punchInTime.startsWith(mf));
+  sess.sort((a,b)=>new Date(b.punchInTime)-new Date(a.punchInTime));
+  const el=document.getElementById('histContent');
+  const te=document.getElementById('histTotal');
+  if(!sess.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><p>${i('no_sessions')}</p></div>`;te.classList.add('hidden');return;}
+  const totH=sess.reduce((a,s)=>a+s.totalWorkedHours,0);
+  te.classList.remove('hidden');te.textContent=`${sess.length} sessions — ${fmtHHMM(totH)} total`;
+  el.innerHTML=sess.map(s=>`<div class="att-row">
+    <div><div class="fw6 text-sm">${new Date(s.punchInTime).toLocaleDateString(curLang==='fr'?'fr-CA':'en-CA',{weekday:'short',month:'short',day:'numeric'})}</div>
+    <div class="text-xs text-muted">${new Date(s.punchInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} → ${s.punchOutTime?new Date(s.punchOutTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}${s.breakMinutes?` · ${s.breakMinutes}m break`:''}</div></div>
+    <div class="fca gap8">
+      ${s.stationId&&s.stationId!=='MANUAL'?`<span class="pill pl-blue text-xs">${s.stationId}</span>`:''}
+      <span class="mono fw6" style="color:var(--blue);">${fmtHHMM(s.totalWorkedHours)}</span>
+    </div>
+  </div>`).join('');
+}
+
+// ─── EMPLOYEES (Admin) ────────────────────────────────────────
+function renderEmployees(){
+  const depts=DB.get(K.DEPTS)||[];
+  const df=document.getElementById('empDeptFilt');
+  const cv=df.value;
+  df.innerHTML=`<option value="all">${i('all_depts')}</option>`;
+  depts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;df.appendChild(o);});
+  if(cv)df.value=cv;
+  // Assign to selector
+  const asel=document.getElementById('assignTo');
+  if(asel){
+    asel.innerHTML='';
+    (DB.get(K.EMPLOYEES)||[]).filter(e=>e.status==='active'&&e.role==='employee').forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;asel.appendChild(o);});
+  }
+  renderEmpTable();
+}
+function renderEmpTable(){
+  const search=(document.getElementById('empSearch')?.value||'').toLowerCase();
+  const dept=document.getElementById('empDeptFilt')?.value||'all';
+  const stat=document.getElementById('empStatusFilt')?.value||'all';
+  let emps=DB.get(K.EMPLOYEES)||[];
+  if(search)emps=emps.filter(e=>e.name.toLowerCase().includes(search)||e.email?.toLowerCase().includes(search));
+  if(dept!=='all')emps=emps.filter(e=>e.department===dept);
+  if(stat!=='all')emps=emps.filter(e=>e.status===stat);
+  const tb=document.getElementById('empTbody');
+  if(!emps.length){tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">${i('no_employees')}</td></tr>`;return;}
+  tb.innerHTML=emps.map(e=>`<tr>
+    <td><div class="fca gap10"><div class="user-avatar" style="width:30px;height:30px;font-size:11px;">${e.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}</div><div><div class="fw6">${esc(e.name)}</div><div class="text-xs text-muted">${e.email||''}</div></div></div></td>
+    <td>${e.department||'—'}</td><td>${e.position||'—'}</td>
+    <td><span class="role-pill rp-${e.role}">${e.role}</span></td>
+    <td><span class="pill ${e.status==='active'?'pl-green':'pl-gray'}">${i(e.status)}</span></td>
+    <td class="text-sm">${e.hireDate||'—'}</td>
+    <td><div style="display:flex;gap:6px;">
+      <button class="btn btn-xs btn-outline" onclick="openEmpModal('${e.id}')">✏</button>
+      <button class="btn btn-xs btn-ghost" onclick="archiveEmp('${e.id}')" style="color:${e.status==='active'?'var(--warning)':'var(--success)'};">${e.status==='active'?'Archive':'Restore'}</button>
+    </div></td>
+  </tr>`).join('');
+}
+function openEmpModal(id){
+  editEmpId=id;
+  const depts=DB.get(K.DEPTS)||[];
+  const ds=document.getElementById('eDept');
+  ds.innerHTML='';depts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;ds.appendChild(o);});
+  if(id){
+    const e=DB.find(K.EMPLOYEES,id);
+    document.getElementById('empModalTitle').textContent='Edit Employee';
+    document.getElementById('eName').value=e.name||'';document.getElementById('eEmail').value=e.email||'';
+    document.getElementById('ePhone').value=e.phone||'';document.getElementById('eHire').value=e.hireDate||'';
+    document.getElementById('eDept').value=e.department||'';document.getElementById('ePos').value=e.position||'';
+    document.getElementById('eRole').value=e.role||'employee';document.getElementById('eStatus').value=e.status||'active';
+    document.getElementById('eQR').value=e.qrCodeId||'';document.getElementById('eNFC').value=e.nfcId||'';
+  } else {
+    document.getElementById('empModalTitle').textContent=i('add_employee');
+    ['eName','eEmail','ePhone','eHire','ePos','eQR','eNFC'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('eRole').value='employee';document.getElementById('eStatus').value='active';
+  }
+  document.getElementById('empModalAlert').className='alert alert-error';
+  openModal('empOverlay');
+}
+function saveEmployee(){
+  const name=document.getElementById('eName').value.trim();
+  if(!name){const a=document.getElementById('empModalAlert');a.textContent='Name required.';a.className='alert alert-error show';return;}
+  const data={name,email:document.getElementById('eEmail').value.trim(),phone:document.getElementById('ePhone').value.trim(),hireDate:document.getElementById('eHire').value,department:document.getElementById('eDept').value,position:document.getElementById('ePos').value.trim(),role:document.getElementById('eRole').value,status:document.getElementById('eStatus').value,qrCodeId:document.getElementById('eQR').value.trim()||`QR-${Date.now().toString().slice(-4)}`,nfcId:document.getElementById('eNFC').value.trim()||`NFC-${Date.now().toString().slice(-4)}`};
+  if(editEmpId)DB.update(K.EMPLOYEES,editEmpId,data);
+  else DB.push(K.EMPLOYEES,{id:uid('emp'),...data});
+  closeModal('empOverlay');renderEmployees();buildLoginDD();toast('Employee saved ✅','success');
+}
+function archiveEmp(id){const e=DB.find(K.EMPLOYEES,id);DB.update(K.EMPLOYEES,id,{status:e.status==='active'?'archived':'active'});renderEmployees();}
+
+// ─── REPORTS ──────────────────────────────────────────────────
+function renderReports(){
+  const sel=document.getElementById('rptEmp');
+  const emps=DB.get(K.EMPLOYEES)||[];
+  sel.innerHTML='<option value="all">All Employees</option>';
+  emps.filter(e=>e.status==='active').forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;sel.appendChild(o);});
+}
+function toggleRptRange(){document.getElementById('rptCustom').classList.toggle('hidden',document.getElementById('rptPeriod').value!=='custom');}
+function generateReport(){
+  const empId=document.getElementById('rptEmp').value;
+  const period=document.getElementById('rptPeriod').value;
+  const now=new Date();let sd,ed;
+  if(period==='week'){sd=getWkStart(now);ed=new Date(sd);ed.setDate(ed.getDate()+7);}
+  else if(period==='month'){sd=new Date(now.getFullYear(),now.getMonth(),1);ed=new Date(now.getFullYear(),now.getMonth()+1,0);}
+  else{sd=new Date(document.getElementById('rptStart').value||now);ed=new Date(document.getElementById('rptEnd').value||now);}
+  let sess=(DB.get(K.SESSIONS)||[]).filter(s=>s.status==='OUT');
+  if(empId!=='all')sess=sess.filter(s=>s.employeeId===empId);
+  sess=sess.filter(s=>new Date(s.punchInTime)>=sd&&new Date(s.punchInTime)<=ed);
+  const totH=sess.reduce((a,s)=>a+s.totalWorkedHours,0);
+  const days=new Set(sess.map(s=>s.punchInTime.slice(0,10))).size;
+  document.getElementById('rptKPIs').innerHTML=`
+    <div class="kpi"><div class="kpi-val">${fmtHHMM(totH)}</div><div class="kpi-lbl">${i('total_hours')}</div></div>
+    <div class="kpi"><div class="kpi-val">${sess.length}</div><div class="kpi-lbl">${i('sessions')}</div></div>
+    <div class="kpi"><div class="kpi-val">${days}</div><div class="kpi-lbl">${i('days_worked')}</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--warning);">${fmtHHMM(Math.max(0,totH-40))}</div><div class="kpi-lbl">${i('overtime')}</div></div>`;
+  const empName=empId==='all'?'All Employees':(DB.find(K.EMPLOYEES,empId)||{}).name||'—';
+  document.getElementById('rptPeriodLbl').textContent=`${sd.toLocaleDateString()} – ${ed.toLocaleDateString()} · ${empName}`;
+  document.getElementById('rptTableWrap').innerHTML=!sess.length?`<p style="text-align:center;padding:24px;color:var(--text-muted);">${i('no_sessions')}</p>`:`<table>
+    <thead><tr><th>${i('employee')}</th><th>Date</th><th>IN</th><th>OUT</th><th>Break</th><th>Hours</th><th>Station</th></tr></thead>
+    <tbody>${sess.sort((a,b)=>new Date(a.punchInTime)-new Date(b.punchInTime)).map(s=>`<tr>
+      <td class="fw6">${s.employeeName}</td>
+      <td>${s.punchInTime.slice(0,10)}</td>
+      <td class="mono">${new Date(s.punchInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td>
+      <td class="mono">${s.punchOutTime?new Date(s.punchOutTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}</td>
+      <td>${s.breakMinutes||0}m</td>
+      <td class="mono fw6" style="color:var(--blue);">${fmtHHMM(s.totalWorkedHours)}</td>
+      <td><span class="pill pl-gray text-xs">${s.stationId||'MANUAL'}</span></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+  const tasks=empId==='all'?getAllTasks():(DB.get(K.TASKS+empId)||[]);
+  const done=tasks.filter(t=>t.status==='completed').length;
+  const pct=tasks.length>0?Math.round(done/tasks.length*100):0;
+  document.getElementById('rptTaskSection').innerHTML=`<div class="fca gap12 mb8"><span class="fw6">${done}/${tasks.length} ${i('completed')}</span><span class="pill pl-green">${pct}%</span></div><div class="progress"><div class="progress-fill pf-green" style="width:${pct}%"></div></div>`;
+  document.getElementById('rptOutput').classList.remove('hidden');
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────
+function renderAnalytics(){
+  const allSess=(DB.get(K.SESSIONS)||[]).filter(s=>s.status==='OUT');
+  const emps=(DB.get(K.EMPLOYEES)||[]).filter(e=>e.status==='active');
+  const totH=allSess.reduce((a,s)=>a+s.totalWorkedHours,0);
+  const wkSess=allSess.filter(s=>new Date(s.punchInTime)>=getWkStart(new Date()));
+  const wkH=wkSess.reduce((a,s)=>a+s.totalWorkedHours,0);
+  const wkWorkers=new Set(wkSess.map(s=>s.employeeId)).size;
+  const attRate=emps.length>0?Math.round(wkWorkers/emps.length*100):0;
+  document.getElementById('analyticsKPIs').innerHTML=`
+    <div class="kpi"><div class="kpi-val">${emps.length}</div><div class="kpi-lbl">Team Size</div></div>
+    <div class="kpi"><div class="kpi-val">${fmtHHMM(wkH)}</div><div class="kpi-lbl">${i('this_week')}</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--success);">${attRate}%</div><div class="kpi-lbl">${i('att_pct')}</div></div>
+    <div class="kpi"><div class="kpi-val">${allSess.length}</div><div class="kpi-lbl">${i('sessions')}</div></div>`;
+  // 7-day chart
+  const days7=[];for(let ix=6;ix>=0;ix--){const d=new Date();d.setDate(d.getDate()-ix);days7.push(d.toISOString().split('T')[0]);}
+  const maxH=Math.max(...days7.map(d=>allSess.filter(s=>s.punchInTime.startsWith(d)).reduce((a,s)=>a+s.totalWorkedHours,0)),1);
+  document.getElementById('weeklyChart').innerHTML=days7.map(d=>{
+    const h=allSess.filter(s=>s.punchInTime.startsWith(d)).reduce((a,s)=>a+s.totalWorkedHours,0);
+    const pct=Math.max(4,Math.round(h/maxH*100));
+    const lbl=new Date(d+'T12:00:00').toLocaleDateString([],{weekday:'short'});
+    return `<div class="c-col"><div class="c-bar" style="height:${pct}%;background:${d===today()?'var(--success)':'var(--blue)'};" title="${fmtHHMM(h)}"></div><div class="c-lbl">${lbl}</div></div>`;
+  }).join('');
+  // Dept breakdown
+  const depts=DB.get(K.DEPTS)||[];
+  document.getElementById('deptChart').innerHTML=depts.map(dept=>{
+    const de=emps.filter(e=>e.department===dept);
+    const dh=allSess.filter(s=>de.find(e=>e.id===s.employeeId)).reduce((a,s)=>a+s.totalWorkedHours,0);
+    const pct=totH>0?Math.round(dh/totH*100):0;
+    return `<div style="margin-bottom:12px;"><div class="fca gap8 mb8"><span class="text-sm fw6">${dept}</span><span class="text-xs text-muted" style="margin-left:auto;">${fmtHHMM(dh)}</span></div><div class="progress"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+  // Team status
+  document.getElementById('teamStatusBody').innerHTML=emps.map(e=>{
+    const es=getEmpSessions(e.id);
+    const todH=calcToday(es);const wkH=calcWeek(es);
+    const tasks=(DB.get(K.TASKS+e.id)||[]).filter(t=>t.status!=='completed').length;
+    const p=DB.get(K.PUNCH+e.id);const clk=p&&p.status==='IN';
+    return `<tr>
+      <td><div class="fca gap8"><div class="user-avatar" style="width:28px;height:28px;font-size:10px;">${e.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}</div><span class="fw6">${e.name}</span></div></td>
+      <td><span class="pill ${clk?'pl-green':'pl-gray'}">${i(clk?'clocked_in':'clocked_out')}</span></td>
+      <td class="mono">${fmtHHMM(todH)}</td><td class="mono">${fmtHHMM(wkH)}</td>
+      <td><span class="pill ${tasks>0?'pl-yellow':'pl-green'}">${tasks}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── STATIONS ─────────────────────────────────────────────────
+function renderStations(){
+  renderStList('qr');renderStList('nfc');
+  const geo=DB.get(K.GEO)||{};
+  if(geo.latitude)document.getElementById('geoLat').value=geo.latitude;
+  if(geo.longitude)document.getElementById('geoLng').value=geo.longitude;
+  if(geo.radius)document.getElementById('geoRadius').value=geo.radius;
+}
+function renderStList(type){
+  const key=type==='qr'?K.QR:K.NFC;
+  const stations=DB.get(key)||[];
+  const el=document.getElementById(type+'Stations');
+  if(!stations.length){el.innerHTML=`<div class="empty"><p>No ${type.toUpperCase()} stations yet.</p></div>`;return;}
+  el.innerHTML=stations.map(s=>`<div class="fca gap10" style="padding:12px 0;border-bottom:1px solid var(--border);">
+    <span style="font-size:20px;">${type==='qr'?'📷':'📲'}</span>
+    <div style="flex:1;"><div class="fw6 text-sm">${esc(s.name)}</div><div class="text-xs text-muted">${s.stationId} · ${s.radius}m</div></div>
+    <span class="pill ${s.status==='active'?'pl-green':'pl-gray'}">${s.status}</span>
+    <button class="btn btn-xs btn-outline" onclick="openStationModal('${type}','${s.id}')">✏</button>
+    <button class="btn btn-xs btn-ghost" onclick="toggleStation('${type}','${s.id}')" style="color:var(--warning);">⏸</button>
+  </div>`).join('');
+}
+function openStationModal(type,id){
+  document.getElementById('sType').value=type;
+  document.getElementById('sEditId').value=id||'';
+  document.getElementById('stationModalTitle').textContent=(id?'Edit ':'New ')+type.toUpperCase()+' Station';
+  const key=type==='qr'?K.QR:K.NFC;
+  if(id){const s=DB.find(key,id);document.getElementById('sName').value=s.name||'';document.getElementById('sLat').value=s.latitude||'';document.getElementById('sLng').value=s.longitude||'';document.getElementById('sRadius').value=s.radius||200;document.getElementById('sStat').value=s.status||'active';}
+  else{const geo=DB.get(K.GEO)||{};document.getElementById('sName').value='';document.getElementById('sLat').value=geo.latitude||'';document.getElementById('sLng').value=geo.longitude||'';document.getElementById('sRadius').value=200;document.getElementById('sStat').value='active';}
+  openModal('stationOverlay');
+}
+function saveStation(){
+  const type=document.getElementById('sType').value;
+  const key=type==='qr'?K.QR:K.NFC;
+  const id=document.getElementById('sEditId').value;
+  const name=document.getElementById('sName').value.trim();
+  if(!name){toast('Station name required.','error');return;}
+  const data={name,latitude:parseFloat(document.getElementById('sLat').value)||0,longitude:parseFloat(document.getElementById('sLng').value)||0,radius:parseInt(document.getElementById('sRadius').value)||200,status:document.getElementById('sStat').value};
+  if(id)DB.update(key,id,data);
+  else DB.push(key,{id:uid('st'),stationId:`${type.toUpperCase()}-${Date.now().toString().slice(-3)}`,...data});
+  closeModal('stationOverlay');renderStations();toast('Station saved ✅','success');
+}
+function toggleStation(type,id){const key=type==='qr'?K.QR:K.NFC;const s=DB.find(key,id);DB.update(key,id,{status:s.status==='active'?'inactive':'active'});renderStations();}
+function saveGeo(){
+  const lat=parseFloat(document.getElementById('geoLat').value);
+  const lng=parseFloat(document.getElementById('geoLng').value);
+  const radius=parseInt(document.getElementById('geoRadius').value)||300;
+  DB.set(K.GEO,{latitude:lat,longitude:lng,radius});
+  const a=document.getElementById('geoAlert');a.textContent='Geofence saved ✅';a.className='alert alert-success show';
+  setTimeout(()=>a.className='alert',3000);
+}
+function testGPS(){
+  const lat=parseFloat(document.getElementById('geoLat').value);
+  const lng=parseFloat(document.getElementById('geoLng').value);
+  const radius=parseInt(document.getElementById('geoRadius').value)||300;
+  if(!lat||!lng){toast('Enter coordinates first.','warning');return;}
+  navigator.geolocation.getCurrentPosition(
+    pos=>{const dist=haversine(pos.coords.latitude,pos.coords.longitude,lat,lng);const ok=dist<=radius;const el=document.getElementById('geoTestOut');el.classList.remove('hidden');el.className=`gps-banner ${ok?'gps-ok':'gps-fail'} mt12`;el.textContent=ok?`✅ Within zone (${Math.round(dist)}m)`:`❌ Outside zone — ${Math.round(dist)}m from center`;},
+    ()=>{toast('GPS unavailable.','error');}
+  );
+}
+
+// ─── ADMIN ────────────────────────────────────────────────────
+function renderAdmin(){
+  const co=DB.get(K.COMPANY)||{};
+  document.getElementById('coName').value=co.name||'';
+  document.getElementById('coIndustry').value=co.industry||'warehouse';
+  document.getElementById('coStdHrs').value=co.stdHours||8;
+  document.getElementById('coOTHrs').value=co.otHours||40;
+  const plan=co.plan||'basic';
+  const pc={basic:'pl-blue',advanced:'pl-purple',enterprise:'pl-green'};
+  document.getElementById('planInfo').innerHTML=`<div class="fca gap12"><span class="pill ${pc[plan]||'pl-blue'}" style="padding:6px 16px;font-size:13px;">${plan.charAt(0).toUpperCase()+plan.slice(1)} Plan</span><a href="preview.html" class="btn btn-outline btn-sm">Upgrade →</a></div><p class="text-sm text-muted mt8">Visit the pricing page to upgrade your plan.</p>`;
+  renderDeptList();
+}
+function saveCompany(){
+  const co=DB.get(K.COMPANY)||{};
+  DB.set(K.COMPANY,{...co,name:document.getElementById('coName').value.trim(),industry:document.getElementById('coIndustry').value,stdHours:parseInt(document.getElementById('coStdHrs').value)||8,otHours:parseInt(document.getElementById('coOTHrs').value)||40});
+  const a=document.getElementById('adminAlert');a.textContent='Settings saved ✅';a.className='alert alert-success show';
+  setTimeout(()=>a.className='alert',3000);
+}
+function renderDeptList(){
+  const depts=DB.get(K.DEPTS)||[];
+  document.getElementById('deptListEl').innerHTML=depts.map((d,ix)=>`<div class="fca gap8 mb8"><span class="pill pl-blue" style="flex:1;">${d}</span><button class="btn btn-xs btn-ghost" onclick="rmDept(${ix})" style="color:var(--error);">✕</button></div>`).join('');
+}
+function addDept(){const inp=document.getElementById('newDeptInput');const v=inp.value.trim();if(!v)return;const d=DB.get(K.DEPTS)||[];if(!d.includes(v)){d.push(v);DB.set(K.DEPTS,d);}inp.value='';renderDeptList();}
+function rmDept(ix){const d=DB.get(K.DEPTS)||[];d.splice(ix,1);DB.set(K.DEPTS,d);renderDeptList();}
+function doAssignTask(){
+  const sel=document.getElementById('assignTo');
+  const empIds=Array.from(sel.selectedOptions).map(o=>o.value);
+  const title=document.getElementById('assignTitle').value.trim();
+  const a=document.getElementById('assignAlert');
+  if(!empIds.length||!title){a.textContent='Select employees and enter a title.';a.className='alert alert-error show';return;}
+  const task={priority:document.getElementById('assignPri').value,description:document.getElementById('assignDesc').value.trim(),dueDate:document.getElementById('assignDue').value,status:'todo',createdAt:new Date().toISOString(),assignedByManager:true};
+  empIds.forEach(eid=>{const tasks=DB.get(K.TASKS+eid)||[];tasks.push({id:uid('t'),title,...task});DB.set(K.TASKS+eid,tasks);});
+  a.textContent='Task assigned ✅';a.className='alert alert-success show';
+  document.getElementById('assignTitle').value='';document.getElementById('assignDesc').value='';
+  setTimeout(()=>a.className='alert',3000);
+}
+function exportData(){
+  const payload={};Object.values(K).forEach(k=>{payload[k]=DB.get(k);});
+  const b=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`smarttime_export_${today()}.json`;a.click();
+}
+function clearAllAttendance(){if(!confirm('Delete ALL attendance sessions?'))return;DB.set(K.SESSIONS,[]);(DB.get(K.EMPLOYEES)||[]).forEach(e=>localStorage.removeItem(K.PUNCH+e.id));toast('Attendance cleared.','warning');}
+
+// ─── MODAL HELPERS ────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
+
+// ─── TOAST ────────────────────────────────────────────────────
+function toast(msg,type='success'){
+  const c=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';},3500);
+  setTimeout(()=>t.remove(),4000);
+}
+
+// ─── GOOGLE FORMS (silent) ─────────────────────────────────────
+const GF_URL='https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse';
+const GF_FIELDS={employeeName:'entry.100000001',employeeId:'entry.100000002',sessionId:'entry.100000003',eventType:'entry.100000004',timestamp:'entry.100000005',duration:'entry.100000006',stationId:'entry.100000007'};
+function submitGF(data,evType,dur=0){
+  const p=new URLSearchParams({[GF_FIELDS.employeeName]:data.employeeName||'',[GF_FIELDS.employeeId]:data.employeeId||'',[GF_FIELDS.sessionId]:data.sessionId||'',[GF_FIELDS.eventType]:evType,[GF_FIELDS.timestamp]:new Date().toISOString(),[GF_FIELDS.duration]:dur?fmtHHMM(dur):'',[GF_FIELDS.stationId]:data.stationId||''});
+  fetch(GF_URL+'?'+p.toString(),{method:'GET',mode:'no-cors'}).catch(()=>{});
+}
+
+// ─── UTILS ────────────────────────────────────────────────────
+function getEmpSessions(id){return(DB.get(K.SESSIONS)||[]).filter(s=>s.employeeId===id);}
+function getAllTasks(){return(DB.get(K.EMPLOYEES)||[]).flatMap(e=>DB.get(K.TASKS+e.id)||[]);}
+function fmtHHMM(h){if(!h||isNaN(h))return'0:00';const hh=Math.floor(Math.abs(h));const mm=Math.round((Math.abs(h)-hh)*60);return`${hh}:${String(mm).padStart(2,'0')}`;}
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function getWkStart(d){const dd=new Date(d);const day=dd.getDay();dd.setDate(dd.getDate()-day+(day===0?-6:1));dd.setHours(0,0,0,0);return dd;}
+function getWkStartOff(off){const ws=getWkStart(new Date());ws.setDate(ws.getDate()+off*7);return ws;}
+function calcToday(sess){const t=today();return sess.filter(s=>s.status==='OUT'&&s.punchInTime.startsWith(t)).reduce((a,s)=>a+s.totalWorkedHours,0);}
+function calcWeek(sess){const ws=getWkStart(new Date());return sess.filter(s=>s.status==='OUT'&&new Date(s.punchInTime)>=ws).reduce((a,s)=>a+s.totalWorkedHours,0);}
+function sameMonth(iso){const d=new Date(iso);const n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();}
+function workingDaysThisMonth(){const n=new Date();let wd=0;for(let d=1;d<=n.getDate();d++){const day=new Date(n.getFullYear(),n.getMonth(),d).getDay();if(day>0&&day<6)wd++;}return wd;}
+function haversine(la1,lo1,la2,lo2){const R=6371000;const r=x=>x*Math.PI/180;const dLa=r(la2-la1),dLo=r(lo2-lo1);const a=Math.sin(dLa/2)**2+Math.cos(r(la1))*Math.cos(r(la2))*Math.sin(dLo/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+
+// ─── INIT ─────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  curLang=localStorage.getItem(K.LANG)||'en';
+  seed();buildLoginDD();applyLang();
+  const mf=document.getElementById('histMonthFilter');
+  if(mf){const n=new Date();mf.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;}
+  const rs=document.getElementById('rptStart');if(rs)rs.value=getWkStart(new Date()).toISOString().split('T')[0];
+  const re=document.getElementById('rptEnd');if(re)re.value=today();
+  if(!autoLogin()){document.getElementById('loginScreen').style.display='flex';}
+});
+
+// ─── v3 SCHEDULING ENGINE ──────────────────────────────────
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  SmartTime v3  —  Scheduling Engine + Compliance Module     ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+// ─── EXTENDED STORE KEYS ──────────────────────────────────────
+K.SHIFTS = 'st2_shifts';
+K.ORG    = 'st2_org_config'; // multi-tenant ready
+
+// ─── SCHEDULING STATE ─────────────────────────────────────────
+let schedV3Offset = 0;
+let editShiftId   = null;
+
+// ─── i18n ADDITIONS ───────────────────────────────────────────
+const I18N_V3 = {
+  en:{
+    scheduling:'Scheduling', sched_sub:'Create, assign and publish shifts',
+    add_shift:'+ Add Shift', dup_week:'Duplicate Week', publish:'Publish Schedule',
+    all_employees:'All Employees', all_statuses:'All Statuses',
+    show_conflicts:'Conflicts Only', conflicts_detected:'Conflicts Detected',
+    unassigned_employees:'Unassigned Employees',
+    date:'Date', start_time:'Start Time', end_time:'End Time',
+    break_duration:'Break (min)', location:'Location',
+    save_shift:'Save Shift', delete_shift:'Delete Shift',
+    override_conflict:'Override conflict (Admin only)',
+    shift_detail:'Shift Details', nav_scheduling:'Scheduling',
+    nav_compliance:'Compliance', compliance_score:'Compliance Score',
+    scheduled_vs_worked:'Scheduled vs Worked Hours',
+    att_vs_sched:'Attendance vs Schedule Log',
+    scheduled:'Scheduled', actual:'Actual', variance:'Variance',
+    late:'Late', early_out:'Early Out', on_time:'On Time', no_show:'No Show',
+    missed_shift:'Missed Shift', unscheduled:'Unscheduled Punch',
+    publish_ok:'Schedule published ✅ Employees can now see their shifts.',
+    dup_ok:'Week duplicated ✅',
+    conflict_warn:'⚠️ Conflict: this employee already has a shift that overlaps.',
+    no_scheduled_shift:'No scheduled shift found for this time.',
+    shift_validation_ok:'✅ Active shift found — you are scheduled right now.',
+    shift_tolerance:'Tolerance:',
+    no_conflicts:'No conflicts this week ✅',
+    no_unassigned:'All employees have shifts this week ✅',
+    total_scheduled:'Total Scheduled',
+    total_worked:'Total Worked',
+    compliance_rate:'Compliance Rate',
+    missed_shifts:'Missed Shifts',
+    late_arrivals:'Late Arrivals',
+  },
+  fr:{
+    scheduling:'Horaires', sched_sub:'Créer, assigner et publier des quarts',
+    add_shift:'+ Ajouter Quart', dup_week:'Dupliquer la semaine', publish:'Publier Horaires',
+    all_employees:'Tous les employés', all_statuses:'Tous statuts',
+    show_conflicts:'Conflits seulement', conflicts_detected:'Conflits Détectés',
+    unassigned_employees:'Employés sans quarts',
+    date:'Date', start_time:'Heure début', end_time:'Heure fin',
+    break_duration:'Pause (min)', location:'Lieu',
+    save_shift:'Enregistrer', delete_shift:'Supprimer',
+    override_conflict:'Ignorer le conflit (Admin seulement)',
+    shift_detail:'Détails du Quart', nav_scheduling:'Horaires',
+    nav_compliance:'Conformité', compliance_score:'Score Conformité',
+    scheduled_vs_worked:'Heures prévues vs travaillées',
+    att_vs_sched:'Présence vs Horaires',
+    scheduled:'Prévu', actual:'Réel', variance:'Écart',
+    late:'En retard', early_out:'Départ hâtif', on_time:'À l\'heure', no_show:'Absent',
+    missed_shift:'Quart manqué', unscheduled:'Pointage non planifié',
+    publish_ok:'Horaires publiés ✅ Les employés peuvent voir leurs quarts.',
+    dup_ok:'Semaine dupliquée ✅',
+    conflict_warn:'⚠️ Conflit : cet employé a déjà un quart qui chevauche.',
+    no_scheduled_shift:'Aucun quart planifié pour cette heure.',
+    shift_validation_ok:'✅ Quart actif trouvé — vous êtes planifié maintenant.',
+    shift_tolerance:'Tolérance :',
+    no_conflicts:'Aucun conflit cette semaine ✅',
+    no_unassigned:'Tous les employés ont des quarts ✅',
+    total_scheduled:'Total Prévu',
+    total_worked:'Total Travaillé',
+    compliance_rate:'Taux Conformité',
+    missed_shifts:'Quarts Manqués',
+    late_arrivals:'Retards',
+  }
+};
+
+// Merge i18n
+Object.keys(I18N_V3).forEach(lng => {
+  if(LANG[lng]) Object.assign(LANG[lng], I18N_V3[lng]);
+});
+
+// ─── ADD SCHEDULING ITEMS TO SIDEBAR & NAVIGATION ─────────────
+function injectSchedulingNav() {
+  const adminNav = document.getElementById('adminNav');
+  if(!adminNav || document.getElementById('nav-scheduling')) return;
+
+  // Insert before the first admin nav item
+  const firstItem = adminNav.querySelector('.nav-item');
+  const schedHtml = `
+    <div class="nav-item" id="nav-scheduling" data-page="scheduling" onclick="goTo('scheduling')">
+      <span class="nav-icon">🗓️</span><span data-i18n="nav_scheduling">Scheduling</span>
+    </div>
+    <div class="nav-item" id="nav-compliance" data-page="compliance" onclick="goTo('compliance')">
+      <span class="nav-icon">📐</span><span data-i18n="nav_compliance">Compliance</span>
+    </div>`;
+  adminNav.insertAdjacentHTML('afterbegin', schedHtml);
+
+  // Register pages in router
+  PTITLES['scheduling'] = 'nav_scheduling';
+  PTITLES['compliance'] = 'nav_compliance';
+}
+
+// ─── SHIFT DATA MODEL ─────────────────────────────────────────
+// shiftId, organizationId, employeeId, employeeName,
+// department, location, date, startTime, endTime,
+// breakDuration, status, notes, createdBy, createdAt, updatedAt
+
+function getShifts()           { return DB.get(K.SHIFTS) || []; }
+function saveShifts(arr)       { DB.set(K.SHIFTS, arr); }
+function getOrgConfig()        { return DB.get(K.ORG) || { allowUnscheduledPunch: true, lateToleranceMinutes: 15, earlyOutToleranceMinutes: 10 }; }
+
+// ─── CONFLICT DETECTION ───────────────────────────────────────
+function detectConflict(empId, date, start, end, excludeShiftId = null) {
+  const shifts = getShifts().filter(s =>
+    s.employeeId === empId &&
+    s.date === date &&
+    s.status !== 'canceled' &&
+    s.id !== excludeShiftId
+  );
+  const newStart = timeToMins(start);
+  const newEnd   = timeToMins(end);
+  return shifts.find(s => {
+    const sStart = timeToMins(s.startTime);
+    const sEnd   = timeToMins(s.endTime);
+    return newStart < sEnd && newEnd > sStart;
+  }) || null;
+}
+
+function timeToMins(t) {
+  if(!t) return 0;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function minsToTime(m) {
+  const h = Math.floor(m / 60) % 24;
+  const mm = m % 60;
+  return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+
+function shiftDurationHours(shift) {
+  const start = timeToMins(shift.startTime);
+  const end   = timeToMins(shift.endTime);
+  const diff  = end > start ? end - start : (end + 1440 - start); // handle midnight cross
+  return Math.max(0, (diff - (shift.breakDuration || 0)) / 60);
+}
+
+// ─── SCHEDULING WEEK HELPERS ──────────────────────────────────
+function getSchedWeekStart() {
+  return getWkStartOff(schedV3Offset);
+}
+
+function shiftSchedWeek(d) {
+  schedV3Offset += d;
+  renderSchedulingPage();
+}
+
+function getWeekDays(weekStart) {
+  const days = [];
+  for(let i = 0; i < 7; i++) {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  return days;
+}
+
+// ─── RENDER SCHEDULING PAGE ───────────────────────────────────
+function renderSchedulingPage() {
+  if(!curUser) return;
+
+  const ws = getSchedWeekStart();
+  const days = getWeekDays(ws);
+  const we = new Date(days[6]);
+  const wLabel = `${ws.toLocaleDateString(curLang==='fr'?'fr-CA':'en-CA',{month:'short',day:'numeric'})} – ${we.toLocaleDateString(curLang==='fr'?'fr-CA':'en-CA',{month:'short',day:'numeric',year:'numeric'})}`;
+  const el = document.getElementById('schedV3WkLabel');
+  if(el) el.textContent = wLabel;
+
+  // Populate filters
+  _populateSchedFilters();
+
+  const deptFilt   = document.getElementById('schedDeptFilt')?.value  || 'all';
+  const empFilt    = document.getElementById('schedEmpFilt')?.value   || 'all';
+  const statusFilt = document.getElementById('schedStatusFilt')?.value|| 'all';
+  const confOnly   = document.getElementById('showConflicts')?.checked || false;
+
+  let emps = (DB.get(K.EMPLOYEES) || []).filter(e => e.status === 'active');
+  if(deptFilt !== 'all') emps = emps.filter(e => e.department === deptFilt);
+  if(empFilt  !== 'all') emps = emps.filter(e => e.id === empFilt);
+  // Employees can only see themselves
+  if(curUser.role === 'employee') emps = emps.filter(e => e.id === curUser.id);
+
+  const allShifts = getShifts();
+
+  // Build calendar table
+  const dlEN = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dlFR = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const dl = curLang === 'fr' ? dlFR : dlEN;
+  const todayStr = today();
+
+  let tableHtml = `<table><thead><tr>
+    <th style="text-align:left;padding-left:14px;">Employee</th>
+    ${days.map((d,ix) => `<th ${d===todayStr?'style="background:var(--blue-light);color:var(--blue);"':''}>${dl[ix]}<br/><small style="font-weight:400;">${d.slice(5)}</small></th>`).join('')}
+  </tr></thead><tbody>`;
+
+  const conflicts = [];
+
+  emps.forEach(emp => {
+    tableHtml += `<tr><td><div class="emp-row-hdr">
+      <div class="emp-avatar-sm">${emp.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}</div>
+      <div><div class="fw6" style="font-size:13px;">${esc(emp.name)}</div><div class="text-xs text-muted">${emp.department||''}</div></div>
+    </div></td>`;
+
+    days.forEach(d => {
+      let dayShifts = allShifts.filter(s => s.employeeId === emp.id && s.date === d);
+      if(statusFilt !== 'all') dayShifts = dayShifts.filter(s => s.status === statusFilt);
+
+      // Check conflicts for this day
+      const dayConflicts = findDayConflicts(emp.id, d);
+      if(dayConflicts.length > 0) conflicts.push(...dayConflicts);
+
+      const shiftsHtml = dayShifts.map(s => {
+        const hasConflict = dayConflicts.some(c => c.shiftIds.includes(s.id));
+        if(confOnly && !hasConflict) return '';
+        return `<div class="shift-block shift-${s.status}${hasConflict?' shift-conflict':''}" onclick="openShiftDetail('${s.id}')" title="${s.startTime}–${s.endTime}${s.location?' @ '+s.location:''}">
+          ${hasConflict ? '<div class="conflict-badge"></div>' : ''}
+          <div>${s.startTime}–${s.endTime}</div>
+          ${s.location ? `<div style="font-size:10px;opacity:.7;">${esc(s.location)}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      const canEdit = curUser.role === 'admin' || curUser.role === 'manager';
+      const addBtn = canEdit ? `<div class="add-shift-cell" onclick="openShiftModal(null,'${emp.id}','${d}')">+</div>` : '';
+
+      tableHtml += `<td>${shiftsHtml}${addBtn}</td>`;
+    });
+
+    tableHtml += '</tr>';
+  });
+
+  tableHtml += '</tbody></table>';
+
+  const wrap = document.getElementById('schedCalWrap');
+  if(wrap) wrap.innerHTML = tableHtml;
+
+  // Conflicts panel
+  _renderConflictsPanel(conflicts);
+  // Unassigned panel
+  _renderUnassignedPanel(emps, days, allShifts);
+
+  // Publish banner
+  const unpublished = allShifts.filter(s => s.status === 'draft' || s.status === 'scheduled');
+  const banner = document.getElementById('pubBanner');
+  if(banner) banner.style.display = unpublished.length > 0 ? 'flex' : 'none';
+}
+
+function findDayConflicts(empId, date) {
+  const dayShifts = getShifts().filter(s => s.employeeId === empId && s.date === date && s.status !== 'canceled');
+  const conflicts = [];
+  for(let i = 0; i < dayShifts.length; i++) {
+    for(let j = i+1; j < dayShifts.length; j++) {
+      const a = dayShifts[i], b = dayShifts[j];
+      const aS = timeToMins(a.startTime), aE = timeToMins(a.endTime);
+      const bS = timeToMins(b.startTime), bE = timeToMins(b.endTime);
+      if(aS < bE && aE > bS) {
+        conflicts.push({ empId, date, shiftIds: [a.id, b.id], emp: a.employeeName, a: `${a.startTime}-${a.endTime}`, b: `${b.startTime}-${b.endTime}` });
+      }
+    }
+  }
+  return conflicts;
+}
+
+function _renderConflictsPanel(conflicts) {
+  const el = document.getElementById('conflictsList');
+  if(!el) return;
+  const unique = [];
+  const seen = new Set();
+  conflicts.forEach(c => {
+    const key = c.shiftIds.sort().join('|');
+    if(!seen.has(key)) { seen.add(key); unique.push(c); }
+  });
+  if(!unique.length) { el.innerHTML = `<p class="text-sm" style="color:var(--success);">${i('no_conflicts')}</p>`; return; }
+  el.innerHTML = unique.map(c => `<div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;">
+    <div class="fw6 text-sm" style="color:var(--error);">⚠️ ${c.emp}</div>
+    <div class="text-xs text-muted">${c.date} · ${c.a} overlaps with ${c.b}</div>
+    <button class="btn btn-xs btn-ghost mt8" onclick="openShiftDetail('${c.shiftIds[0]}')" style="color:var(--blue);">View →</button>
+  </div>`).join('');
+}
+
+function _renderUnassignedPanel(emps, days, allShifts) {
+  const el = document.getElementById('unassignedList');
+  if(!el) return;
+  const unassigned = emps.filter(emp => {
+    const hasShift = days.some(d => allShifts.find(s => s.employeeId === emp.id && s.date === d && s.status !== 'canceled'));
+    return !hasShift;
+  });
+  if(!unassigned.length) { el.innerHTML = `<p class="text-sm" style="color:var(--success);">${i('no_unassigned')}</p>`; return; }
+  el.innerHTML = unassigned.map(e => `<div class="fca gap8" style="padding:8px 0;border-bottom:1px solid var(--border);">
+    <div class="emp-avatar-sm">${e.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}</div>
+    <div class="fw6 text-sm">${esc(e.name)}</div>
+    <button class="btn btn-xs btn-primary" style="margin-left:auto;" onclick="openShiftModal(null,'${e.id}',null)" data-i18n="add_shift">+ Shift</button>
+  </div>`).join('');
+}
+
+function _populateSchedFilters() {
+  const depts = DB.get(K.DEPTS) || [];
+  const emps  = (DB.get(K.EMPLOYEES) || []).filter(e => e.status === 'active');
+  const df = document.getElementById('schedDeptFilt');
+  const ef = document.getElementById('schedEmpFilt');
+  if(df && df.options.length <= 1) {
+    depts.forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; df.appendChild(o); });
+  }
+  if(ef && ef.options.length <= 1) {
+    emps.forEach(e => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; ef.appendChild(o); });
+  }
+  // Also populate shift dept select
+  const sd = document.getElementById('shiftDept');
+  if(sd && sd.options.length === 0) {
+    depts.forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; sd.appendChild(o); });
+  }
+  const se = document.getElementById('shiftEmp');
+  if(se && se.options.length === 0) {
+    emps.forEach(e => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; se.appendChild(o); });
+  }
+}
+
+// ─── SHIFT MODAL ──────────────────────────────────────────────
+function openShiftModal(id, preEmpId, preDate) {
+  editShiftId = id;
+  _populateSchedFilters();
+  document.getElementById('shiftDeleteBtn').classList.toggle('hidden', !id);
+  document.getElementById('shiftConflictAlert').className = 'alert alert-error mb8';
+  document.getElementById('shiftOverrideRow').classList.add('hidden');
+  document.getElementById('shiftOverride').checked = false;
+  document.getElementById('shiftEditId').value = id || '';
+
+  if(id) {
+    const s = getShifts().find(sh => sh.id === id);
+    if(s) {
+      document.getElementById('shiftModalTitle').textContent = 'Edit Shift';
+      document.getElementById('shiftEmp').value = s.employeeId;
+      document.getElementById('shiftDate').value = s.date;
+      document.getElementById('shiftStart').value = s.startTime;
+      document.getElementById('shiftEnd').value = s.endTime;
+      document.getElementById('shiftBreak').value = s.breakDuration || 30;
+      document.getElementById('shiftLocation').value = s.location || '';
+      document.getElementById('shiftDept').value = s.department || '';
+      document.getElementById('shiftStatus').value = s.status || 'scheduled';
+      document.getElementById('shiftNotes').value = s.notes || '';
+    }
+  } else {
+    document.getElementById('shiftModalTitle').textContent = 'New Shift';
+    if(preEmpId) document.getElementById('shiftEmp').value = preEmpId;
+    if(preDate)  document.getElementById('shiftDate').value = preDate;
+    document.getElementById('shiftStart').value = '08:00';
+    document.getElementById('shiftEnd').value = '16:00';
+    document.getElementById('shiftBreak').value = '30';
+    document.getElementById('shiftLocation').value = '';
+    document.getElementById('shiftNotes').value = '';
+    document.getElementById('shiftStatus').value = 'scheduled';
+  }
+  openModal('shiftOverlay');
+}
+
+function saveShift() {
+  const empId = document.getElementById('shiftEmp').value;
+  const date  = document.getElementById('shiftDate').value;
+  const start = document.getElementById('shiftStart').value;
+  const end   = document.getElementById('shiftEnd').value;
+  const override = document.getElementById('shiftOverride').checked;
+
+  if(!empId || !date || !start || !end) {
+    const a = document.getElementById('shiftConflictAlert');
+    a.textContent = 'Employee, date, start and end time are required.';
+    a.className = 'alert alert-error show mb8';
+    return;
+  }
+
+  const conflict = detectConflict(empId, date, start, end, editShiftId || null);
+  if(conflict && !override) {
+    const a = document.getElementById('shiftConflictAlert');
+    a.textContent = `${i('conflict_warn')} (${conflict.startTime}–${conflict.endTime})`;
+    a.className = 'alert alert-error show mb8';
+    document.getElementById('shiftOverrideRow').classList.remove('hidden');
+    return;
+  }
+
+  const emp = DB.find(K.EMPLOYEES, empId);
+  const shiftData = {
+    employeeId: empId,
+    employeeName: emp?.name || '',
+    department: document.getElementById('shiftDept').value || emp?.department || '',
+    date, startTime: start, endTime: end,
+    breakDuration: parseInt(document.getElementById('shiftBreak').value) || 0,
+    location: document.getElementById('shiftLocation').value.trim(),
+    status: document.getElementById('shiftStatus').value,
+    notes: document.getElementById('shiftNotes').value.trim(),
+    organizationId: 'org_demo',
+    updatedAt: new Date().toISOString(),
+  };
+
+  const shifts = getShifts();
+  if(editShiftId) {
+    const ix = shifts.findIndex(s => s.id === editShiftId);
+    if(ix > -1) shifts[ix] = { ...shifts[ix], ...shiftData };
+  } else {
+    shifts.push({ id: uid('sh'), createdBy: curUser.id, createdAt: new Date().toISOString(), ...shiftData });
+  }
+  saveShifts(shifts);
+  closeModal('shiftOverlay');
+  renderSchedulingPage();
+  toast('Shift saved ✅', 'success');
+}
+
+function deleteShift() {
+  if(!editShiftId || !confirm('Delete this shift?')) return;
+  saveShifts(getShifts().filter(s => s.id !== editShiftId));
+  closeModal('shiftOverlay');
+  renderSchedulingPage();
+  toast('Shift deleted', 'warning');
+}
+
+// ─── SHIFT DETAIL (Employee view) ─────────────────────────────
+function openShiftDetail(shiftId) {
+  const s = getShifts().find(sh => sh.id === shiftId);
+  if(!s) return;
+  const dur = shiftDurationHours(s).toFixed(1);
+  document.getElementById('shiftDetailContent').innerHTML = `
+    <div class="g2" style="gap:16px;">
+      <div><div class="text-xs text-muted">Employee</div><div class="fw6">${s.employeeName}</div></div>
+      <div><div class="text-xs text-muted">Date</div><div class="fw6">${s.date}</div></div>
+      <div><div class="text-xs text-muted">Time</div><div class="fw6 mono">${s.startTime} – ${s.endTime}</div></div>
+      <div><div class="text-xs text-muted">Duration</div><div class="fw6">${dur}h (${s.breakDuration||0}m break)</div></div>
+      ${s.location?`<div><div class="text-xs text-muted">Location</div><div class="fw6">${esc(s.location)}</div></div>`:''}
+      ${s.department?`<div><div class="text-xs text-muted">Department</div><div class="fw6">${esc(s.department)}</div></div>`:''}
+    </div>
+    ${s.notes?`<div class="mt16"><div class="text-xs text-muted mb8">Notes</div><div class="text-sm">${esc(s.notes)}</div></div>`:''}
+    <div class="mt16"><span class="shift-block shift-${s.status}" style="display:inline-block;">${s.status.charAt(0).toUpperCase()+s.status.slice(1)}</span></div>`;
+  const foot = document.getElementById('shiftDetailFoot');
+  const canEdit = curUser.role === 'admin' || curUser.role === 'manager';
+  foot.innerHTML = canEdit
+    ? `<button class="btn btn-ghost" onclick="closeModal('shiftDetailOverlay')" data-i18n="cancel">Close</button>
+       <button class="btn btn-primary" onclick="closeModal('shiftDetailOverlay');openShiftModal('${s.id}',null,null)">Edit Shift</button>`
+    : `<button class="btn btn-primary" onclick="closeModal('shiftDetailOverlay')">Close</button>`;
+  openModal('shiftDetailOverlay');
+}
+
+// ─── PUBLISH SCHEDULE ────────────────────────────────────────
+function publishSchedule() {
+  const ws = getSchedWeekStart();
+  const days = getWeekDays(ws);
+  const shifts = getShifts();
+  shifts.forEach(s => {
+    if(days.includes(s.date) && (s.status === 'draft' || s.status === 'scheduled')) {
+      s.status = 'published';
+    }
+  });
+  saveShifts(shifts);
+  toast(i('publish_ok'), 'success');
+  renderSchedulingPage();
+}
+
+// ─── DUPLICATE WEEK ───────────────────────────────────────────
+function duplicateWeek() {
+  const ws = getSchedWeekStart();
+  const days = getWeekDays(ws);
+  const nextWs = new Date(ws); nextWs.setDate(ws.getDate() + 7);
+  const nextDays = getWeekDays(nextWs);
+  const shifts = getShifts();
+  const current = shifts.filter(s => days.includes(s.date));
+  if(!current.length) { toast('No shifts this week to duplicate.', 'warning'); return; }
+  const duped = current.map(s => {
+    const dayIdx = days.indexOf(s.date);
+    return { ...s, id: uid('sh'), date: nextDays[dayIdx], status: 'draft', createdAt: new Date().toISOString() };
+  });
+  saveShifts([...shifts, ...duped]);
+  schedV3Offset += 1;
+  renderSchedulingPage();
+  toast(i('dup_ok'), 'success');
+}
+
+// ─── ATTENDANCE + SCHEDULE VALIDATION ─────────────────────────
+function validateAttendanceAgainstSchedule() {
+  if(!curUser) return null;
+  const org = getOrgConfig();
+  const now = new Date();
+  const todayStr = today();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const tolerance = org.lateToleranceMinutes || 15;
+
+  const todayShifts = getShifts().filter(s =>
+    s.employeeId === curUser.id &&
+    s.date === todayStr &&
+    (s.status === 'published' || s.status === 'scheduled' || s.status === 'confirmed')
+  );
+
+  if(!todayShifts.length) {
+    if(org.allowUnscheduledPunch) return { valid: true, type: 'unscheduled', message: i('no_scheduled_shift') + ' (Allowed)', shift: null };
+    return { valid: false, type: 'blocked', message: i('no_scheduled_shift'), shift: null };
+  }
+
+  // Find active shift
+  const activeShift = todayShifts.find(s => {
+    const sStart = timeToMins(s.startTime);
+    const sEnd   = timeToMins(s.endTime);
+    return nowMins >= (sStart - tolerance) && nowMins <= sEnd;
+  });
+
+  if(activeShift) {
+    const shiftStart = timeToMins(activeShift.startTime);
+    const lateBy = nowMins - shiftStart;
+    if(lateBy > tolerance) {
+      return { valid: true, type: 'late', message: `${i('late')}: ${lateBy}m`, shift: activeShift };
+    }
+    return { valid: true, type: 'on_time', message: i('shift_validation_ok'), shift: activeShift };
+  }
+
+  if(org.allowUnscheduledPunch) {
+    return { valid: true, type: 'outside_window', message: i('no_scheduled_shift') + ' (outside window — allowed)', shift: null };
+  }
+  return { valid: false, type: 'blocked', message: i('no_scheduled_shift'), shift: null };
+}
+
+// Intercept punch-in to add schedule validation
+const _origExecPunch = execPunch;
+execPunch = function(stationId) {
+  const validation = validateAttendanceAgainstSchedule();
+  if(validation && !validation.valid) {
+    toast(validation.message, 'error');
+    showAttValidation(validation);
+    return;
+  }
+  if(validation) showAttValidation(validation);
+  _origExecPunch(stationId);
+};
+
+function showAttValidation(v) {
+  ['dashGpsBanner', 'attGpsBanner'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.remove('hidden');
+    const type = v.type === 'on_time' ? 'att-val-ok' : v.type === 'blocked' ? 'att-val-err' : 'att-val-warn';
+    el.className = `att-validation ${type}`;
+    el.textContent = v.message;
+  });
+}
+
+// ─── COMPLIANCE MODULE ────────────────────────────────────────
+function renderCompliance() {
+  if(!curUser) return;
+  const sessions = DB.get(K.SESSIONS) || [];
+  const shifts = getShifts();
+  const emps = (DB.get(K.EMPLOYEES) || []).filter(e => e.status === 'active');
+
+  // KPIs
+  const totalSchedH = shifts.reduce((a, s) => a + shiftDurationHours(s), 0);
+  const totalWorkedH = sessions.filter(s => s.status === 'OUT').reduce((a, s) => a + s.totalWorkedHours, 0);
+  const missedShifts = shifts.filter(s => s.status === 'missed').length;
+  const publishedShifts = shifts.filter(s => s.status !== 'draft' && s.status !== 'canceled');
+  const workedShifts = publishedShifts.filter(s => {
+    return sessions.find(sess => sess.employeeId === s.employeeId && sess.punchInTime.startsWith(s.date));
+  });
+  const compRate = publishedShifts.length > 0 ? Math.round(workedShifts.length / publishedShifts.length * 100) : 0;
+
+  // Detect late arrivals
+  let lateCount = 0;
+  sessions.filter(s => s.status === 'OUT').forEach(sess => {
+    const dateStr = sess.punchInTime.slice(0, 10);
+    const empShift = shifts.find(sh => sh.employeeId === sess.employeeId && sh.date === dateStr);
+    if(empShift) {
+      const schedStart = timeToMins(empShift.startTime);
+      const actualStart = new Date(sess.punchInTime).getHours() * 60 + new Date(sess.punchInTime).getMinutes();
+      if(actualStart > schedStart + 10) lateCount++;
+    }
+  });
+
+  document.getElementById('compKPIs').innerHTML = `
+    <div class="kpi"><div class="kpi-val">${fmtHHMM(totalSchedH)}</div><div class="kpi-lbl">${i('total_scheduled')}</div></div>
+    <div class="kpi"><div class="kpi-val">${fmtHHMM(totalWorkedH)}</div><div class="kpi-lbl">${i('total_worked')}</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:${compRate>=80?'var(--success)':compRate>=60?'var(--warning)':'var(--error)'};">${compRate}%</div><div class="kpi-lbl">${i('compliance_rate')}</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--warning);">${lateCount}</div><div class="kpi-lbl">${i('late_arrivals')}</div></div>`;
+
+  // Scheduled vs Worked chart
+  const days7 = [];
+  for(let ix = 6; ix >= 0; ix--) { const d = new Date(); d.setDate(d.getDate()-ix); days7.push(d.toISOString().split('T')[0]); }
+  const maxVal = Math.max(
+    ...days7.map(d => Math.max(
+      shifts.filter(s => s.date === d).reduce((a, s) => a + shiftDurationHours(s), 0),
+      sessions.filter(s => s.punchInTime.startsWith(d) && s.status === 'OUT').reduce((a, s) => a + s.totalWorkedHours, 0)
+    )), 1
+  );
+  document.getElementById('svwChart').innerHTML = `
+    <div style="display:flex;align-items:flex-end;gap:8px;height:140px;">
+      ${days7.map(d => {
+        const sch = shifts.filter(s => s.date === d).reduce((a, s) => a + shiftDurationHours(s), 0);
+        const wkd = sessions.filter(s => s.punchInTime.startsWith(d) && s.status === 'OUT').reduce((a, s) => a + s.totalWorkedHours, 0);
+        const schPct = Math.max(4, Math.round(sch / maxVal * 100));
+        const wkdPct = Math.max(4, Math.round(wkd / maxVal * 100));
+        const lbl = new Date(d + 'T12:00:00').toLocaleDateString([], {weekday:'short'});
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <div style="display:flex;gap:3px;align-items:flex-end;width:100%;justify-content:center;">
+            <div style="width:45%;border-radius:3px 3px 0 0;background:var(--blue-light);border:1px solid var(--border-strong);height:${schPct}%;" title="Scheduled: ${fmtHHMM(sch)}"></div>
+            <div style="width:45%;border-radius:3px 3px 0 0;background:var(--blue);height:${wkdPct}%;" title="Worked: ${fmtHHMM(wkd)}"></div>
+          </div>
+          <div style="font-size:10px;color:var(--text-muted);">${lbl}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="fca gap16 mt12" style="font-size:11px;">
+      <div class="fca gap6"><div style="width:12px;height:12px;background:var(--blue-light);border:1px solid var(--border-strong);border-radius:2px;"></div>Scheduled</div>
+      <div class="fca gap6"><div style="width:12px;height:12px;background:var(--blue);border-radius:2px;"></div>Worked</div>
+    </div>`;
+
+  // Compliance by employee
+  const compByEmp = document.getElementById('complianceByEmp');
+  compByEmp.innerHTML = emps.map(emp => {
+    const empShifts = shifts.filter(s => s.employeeId === emp.id && s.status !== 'draft' && s.status !== 'canceled');
+    const empWorked = sessions.filter(s => s.employeeId === emp.id && s.status === 'OUT');
+    const empComp = empShifts.length > 0
+      ? Math.round(empShifts.filter(sh => empWorked.find(w => w.punchInTime.startsWith(sh.date))).length / empShifts.length * 100)
+      : 0;
+    return `<div class="compliance-row">
+      <div class="comp-name">${esc(emp.name.split(' ')[0])}</div>
+      <div class="comp-bar-wrap"><div class="comp-bar-fill" style="width:${empComp}%;background:${empComp>=80?'var(--success)':empComp>=60?'var(--warning)':'var(--error)'};"></div></div>
+      <div class="comp-pct" style="color:${empComp>=80?'var(--success)':empComp>=60?'var(--warning)':'var(--error)'};">${empComp}%</div>
+    </div>`;
+  }).join('');
+
+  // Compliance log table
+  const tbody = document.getElementById('complianceTbody');
+  const rows = [];
+  publishedShifts.forEach(sh => {
+    const worked = sessions.find(s => s.employeeId === sh.employeeId && s.punchInTime.startsWith(sh.date) && s.status === 'OUT');
+    if(!worked && !shifts.find(s => s.id === sh.id && (s.status === 'completed' || s.status === 'confirmed'))) {
+      const empNm = sh.employeeName;
+      const schTime = `${sh.startTime}–${sh.endTime}`;
+      rows.push({ emp: empNm, date: sh.date, scheduled: schTime, actual: '—', variance: '—', status: 'missed' });
+    } else if(worked) {
+      const schStart = timeToMins(sh.startTime);
+      const actStart = new Date(worked.punchInTime).getHours() * 60 + new Date(worked.punchInTime).getMinutes();
+      const lateBy = actStart - schStart;
+      const status = lateBy > 10 ? 'late' : 'on_time';
+      const actTime = `${new Date(worked.punchInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}–${worked.punchOutTime ? new Date(worked.punchOutTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '—'}`;
+      const variance = lateBy !== 0 ? `${lateBy > 0 ? '+' : ''}${lateBy}m` : '0m';
+      rows.push({ emp: sh.employeeName, date: sh.date, scheduled: `${sh.startTime}–${sh.endTime}`, actual: actTime, variance, status });
+    }
+  });
+  if(!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">${i('no_sessions')}</td></tr>`;
+  } else {
+    tbody.innerHTML = rows.sort((a,b) => b.date.localeCompare(a.date)).map(r => `<tr>
+      <td class="fw6">${r.emp}</td>
+      <td>${r.date}</td>
+      <td class="mono">${r.scheduled}</td>
+      <td class="mono">${r.actual}</td>
+      <td class="mono ${r.variance !== '0m' && r.variance !== '—' ? (r.variance.startsWith('+') ? 'text-muted' : '') : ''}">${r.variance}</td>
+      <td><span class="pill ${r.status==='on_time'?'pl-green':r.status==='late'?'pl-yellow':'pl-red'}">${i(r.status)}</span></td>
+    </tr>`).join('');
+  }
+}
+
+// ─── SEED SHIFTS ──────────────────────────────────────────────
+function seedShifts() {
+  if(DB.get(K.SHIFTS)?.length > 0) return;
+  const ws = getWkStart(new Date());
+  const emps = DB.get(K.EMPLOYEES) || [];
+  const shifts = [];
+  const configs = [
+    { empIdx: 0, start: '08:00', end: '16:00', dept: 'Operations', loc: 'Main Entrance' },
+    { empIdx: 1, start: '07:00', end: '15:00', dept: 'Operations', loc: 'Warehouse' },
+    { empIdx: 2, start: '09:00', end: '17:00', dept: 'Logistics', loc: 'Main Entrance' },
+    { empIdx: 3, start: '08:30', end: '16:30', dept: 'Logistics', loc: 'Office' },
+  ];
+  for(let d = 0; d < 5; d++) {
+    const dateObj = new Date(ws); dateObj.setDate(ws.getDate() + d);
+    const dateStr = dateObj.toISOString().split('T')[0];
+    configs.forEach(cfg => {
+      const emp = emps[cfg.empIdx];
+      if(!emp) return;
+      shifts.push({
+        id: uid('sh'), organizationId: 'org_demo',
+        employeeId: emp.id, employeeName: emp.name,
+        department: cfg.dept, location: cfg.loc,
+        date: dateStr, startTime: cfg.start, endTime: cfg.end,
+        breakDuration: 30, status: d < 2 ? 'published' : 'scheduled',
+        notes: '', createdBy: 'mgr_001', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      });
+    });
+  }
+  saveShifts(shifts);
+}
+
+// ─── EXTEND renderPage ROUTER ─────────────────────────────────
+const _origRenderPage = renderPage;
+renderPage = function(p) {
+  if(p === 'scheduling') { renderSchedulingPage(); return; }
+  if(p === 'compliance') { renderCompliance(); return; }
+  _origRenderPage(p);
+};
+
+// ─── EXTEND DASHBOARD to show shift validation status ─────────
+const _origRenderDashboard = renderDashboard;
+renderDashboard = function() {
+  _origRenderDashboard();
+  // Show today's scheduled shift card
+  const todayShift = getShifts().find(s =>
+    s.employeeId === curUser.id &&
+    s.date === today() &&
+    (s.status === 'published' || s.status === 'scheduled' || s.status === 'confirmed')
+  );
+  const el = document.getElementById('todayShiftContent');
+  if(el && todayShift) {
+    el.innerHTML = `<div class="fca gap10 flex-wrap">
+      <span class="shift-block shift-${todayShift.status}" style="display:inline-block;">${todayShift.startTime} – ${todayShift.endTime}</span>
+      <span class="text-sm text-muted">${todayShift.location || todayShift.department || ''}</span>
+      <button class="btn btn-ghost btn-xs" onclick="openShiftDetail('${todayShift.id}')" style="margin-left:auto;">Details →</button>
+    </div>`;
+  }
+};
+
+// ─── INIT v3 ──────────────────────────────────────────────────
+const _origLaunchApp = launchApp;
+launchApp = function() {
+  _origLaunchApp();
+  seedShifts();
+  injectSchedulingNav();
+  applyLang(); // re-apply for new i18n keys
+};
+
+</script>
+</body>
+</html>

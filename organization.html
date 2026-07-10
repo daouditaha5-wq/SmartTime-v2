@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SmartTime — Organization Admin</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="organization.css"/>
+<link rel="stylesheet" href="notification-ui.css"/>
+<<<<<<< HEAD
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+<script src="notificationService.js"></script>
+<script src="eventManager.js"></script>
+<script src="realtimeService.js"></script>
+<script src="notification-ui.js"></script>
+</head>
+<body>
+<div class="org-sb-ov" id="org-sb-ov"></div>
+<div class="org-app">
+  <aside class="org-sb" id="org-sb">
+    <div class="org-sb-logo">
+      <div class="org-badge">ST</div>
+      <div>
+        <div class="org-logo-name">SmartTime</div>
+        <div class="org-logo-sub">Organization Admin</div>
+      </div>
+    </div>
+
+    <div class="cswitch" id="cswitch">
+      <div class="cswitch-trigger" id="cswitch-trigger">
+        <div class="cswitch-logo" id="cswitch-logo">—</div>
+        <div class="cswitch-info">
+          <div class="cswitch-name" id="cswitch-name">—</div>
+          <div class="cswitch-plan" id="cswitch-plan">—</div>
+        </div>
+        <span class="cswitch-caret">▾</span>
+      </div>
+      <div class="cswitch-menu" id="cswitch-menu"></div>
+    </div>
+
+    <nav class="org-nav-scroll">
+      <div class="org-sec">Organization</div>
+      <div class="org-ni on" data-org-page="overview"><span class="org-ni-ic">🏠</span>Overview</div>
+      <div class="org-ni" data-org-page="company"><span class="org-ni-ic">🏢</span>Company Profile</div>
+      <div class="org-ni" data-org-page="locations"><span class="org-ni-ic">📍</span>Locations</div>
+      <div class="org-ni" data-org-page="team"><span class="org-ni-ic">✉️</span>Team &amp; Invitations<span class="org-ni-bd o-hd" id="pending-invite-badge">0</span></div>
+      <div class="org-ni" data-org-page="roles"><span class="org-ni-ic">🛡️</span>Roles &amp; Permissions</div>
+
+      <div class="org-sec">Configuration</div>
+      <div class="org-ni" data-org-page="settings"><span class="org-ni-ic">⚙️</span>Settings</div>
+    </nav>
+
+    <div class="org-sb-foot">
+      <div class="org-back-link" id="org-back-link">← Back to Dashboard</div>
+    </div>
+  </aside>
+
+  <div class="org-main">
+    <div class="org-tb">
+      <button class="o-mnt" id="org-mnt">☰</button>
+      <div>
+        <div class="org-tb-title" id="org-tb-title">Overview</div>
+        <div class="org-tb-sub" id="org-tb-sub">Organization administration</div>
+      </div>
+      <div class="o-ml-auto o-fca o-g10">
+        <div id="ntf-mount"></div>
+        <span class="role-badge" id="org-role-badge">—</span>
+      </div>
+    </div>
+
+    <div class="org-ct" id="org-ct">
+
+      <!-- ═══════════ OVERVIEW ═══════════ -->
+      <div class="org-page on" id="org-pg-overview">
+        <div class="o-g4 o-mb20" id="ov-kpis"></div>
+        <div class="o-g2 o-mb20">
+          <div class="o-card">
+            <div class="o-chdr"><div class="o-ctt">📈 Usage Metrics</div></div>
+            <div id="ov-usage"></div>
+          </div>
+          <div class="o-card">
+            <div class="o-chdr"><div class="o-ctt">🔔 System Alerts</div></div>
+            <div id="ov-alerts"></div>
+          </div>
+        </div>
+        <div class="o-g2">
+          <div class="o-card">
+            <div class="o-chdr"><div class="o-ctt">🕐 Recent Activity</div><span class="o-tsm o-tm o-link-action" data-action="go-org-page" data-page="settings">View audit log →</span></div>
+            <div id="ov-activity"></div>
+          </div>
+          <div class="o-card">
+            <div class="o-chdr"><div class="o-ctt">✉️ Pending Invitations</div><span class="o-tsm o-tm o-link-action" data-action="go-org-page" data-page="team">Manage →</span></div>
+            <div id="ov-pending-invites"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ COMPANY PROFILE ═══════════ -->
+      <div class="org-page" id="org-pg-company">
+        <div class="o-g2">
+          <div class="o-card">
+            <div class="o-chdr"><div class="o-ctt">Company Profile</div></div>
+            <div class="o-fg">
+              <label class="o-fl">Company Logo</label>
+              <div class="o-fca o-g12">
+                <div class="o-av" id="co-logo-preview" class="o-av-xl">—</div>
+                <input type="text" class="o-fi" id="co-logo-initials" maxlength="2" placeholder="Initials, e.g. AC" class="o-mw140"/>
+              </div>
+              <div class="o-hint">SmartTime generates a letter mark from your initials. Image upload is available once file storage is connected.</div>
+            </div>
+            <div class="o-fg"><label class="o-fl">Company Name *</label><input type="text" class="o-fi" id="co-name"/></div>
+            <div class="o-fr">
+              <div class="o-fg"><label class="o-fl">Industry</label>
+                <select class="o-fs" id="co-industry">
+                  <option value="retail">Retail</option><option value="restaurant">Restaurant</option>
+                  <option value="warehouse">Warehouse / Logistics</option><option value="healthcare">Healthcare</option>
+                  <option value="construction">Construction</option><option value="security">Security</option>
+                  <option value="cleaning">Cleaning Services</option><option value="other">Other</option>
+                </select>
+              </div>
+              <div class="o-fg"><label class="o-fl">Number of Employees</label>
+                <select class="o-fs" id="co-size">
+                  <option value="1-10">1–10</option><option value="11-50">11–50</option>
+                  <option value="51-200">51–200</option><option value="201-500">201–500</option><option value="500+">500+</option>
+                </select>
+              </div>
+            </div>
+            <div class="o-fr">
+              <div class="o-fg"><label class="o-fl">Country</label><input type="text" class="o-fi" id="co-country" placeholder="Canada"/></div>
+              <div class="o-fg"><label class="o-fl">Province / State</label><input type="text" class="o-fi" id="co-province" placeholder="Ontario"/></div>
+            </div>
+            <div class="o-fr">
+              <div class="o-fg"><label class="o-fl">Timezone</label>
+                <select class="o-fs" id="co-tz">
+                  <option value="America/Toronto">America/Toronto (ET)</option>
+                  <option value="America/Winnipeg">America/Winnipeg (CT)</option>
+                  <option value="America/Edmonton">America/Edmonton (MT)</option>
+                  <option value="America/Vancouver">America/Vancouver (PT)</option>
+                  <option value="America/New_York">America/New York (ET)</option>
+                  <option value="Europe/Paris">Europe/Paris (CET)</option>
+                  <option value="Europe/London">Europe/London (GMT)</option>
+                </select>
+              </div>
+              <div class="o-fg"><label class="o-fl">Currency</label>
+                <select class="o-fs" id="co-currency">
+                  <option value="CAD">CAD — Canadian Dollar</option><option value="USD">USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option>
+                </select>
+              </div>
+            </div>
+            <div class="o-fr">
+              <div class="o-fg"><label class="o-fl">Language</label>
+                <select class="o-fs" id="co-lang"><option value="en">English</option><option value="fr">Français</option></select>
+              </div>
+              <div class="o-fg"><label class="o-fl">Payroll Week Starts</label>
+                <select class="o-fs" id="co-payroll-start"><option value="monday">Monday</option><option value="sunday">Sunday</option></select>
+              </div>
+            </div>
+            <div class="o-fr">
+              <div class="o-fg"><label class="o-fl">Business Hours — Open</label><input type="time" class="o-fi" id="co-open"/></div>
+              <div class="o-fg"><label class="o-fl">Business Hours — Close</label><input type="time" class="o-fi" id="co-close"/></div>
+            </div>
+            <button class="o-btn o-bp" data-action="save-company-profile">Save Company Profile</button>
+            <div class="o-hd o-mt12" id="co-save-alert" class="o-alert o-alert-success"></div>
+          </div>
+          <div>
+            <div class="o-card">
+              <div class="o-chdr"><div class="o-ctt">Subscription</div></div>
+              <div id="co-plan-widget"></div>
+            </div>
+            <div class="o-card o-mt16">
+              <div class="o-chdr"><div class="o-ctt">Company ID</div></div>
+              <div class="o-tsm o-tm">Used to isolate this workspace's data across the platform.</div>
+<<<<<<< HEAD
+              <div class="o-fca o-g8 o-mt12 o-box-soft-sm">
+=======
+              <div class="o-fca o-g8 o-mt12" class="o-box-soft-sm">
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+                <code class="o-tsm o-fw6" id="co-id-display" class="o-ellipsis">—</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ LOCATIONS ═══════════ -->
+      <div class="org-page" id="org-pg-locations">
+        <div class="o-chdr">
+<<<<<<< HEAD
+          <div><div class="o-ctt o-fs18">Locations</div><div class="o-csb">Every store, warehouse or site your company operates</div></div>
+=======
+          <div><div class="o-ctt" class="o-fs18">Locations</div><div class="o-csb">Every store, warehouse or site your company operates</div></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+          <button class="o-btn o-bp" data-action="open-location-modal">+ Add Location</button>
+        </div>
+        <div class="o-g3 o-mb20" id="loc-kpis"></div>
+        <div id="loc-grid" class="o-g3"></div>
+      </div>
+
+      <!-- ═══════════ TEAM & INVITATIONS ═══════════ -->
+      <div class="org-page" id="org-pg-team">
+        <div class="o-chdr">
+<<<<<<< HEAD
+          <div><div class="o-ctt o-fs18">Team &amp; Invitations</div><div class="o-csb">Invite employees and manage workspace membership</div></div>
+=======
+          <div><div class="o-ctt" class="o-fs18">Team &amp; Invitations</div><div class="o-csb">Invite employees and manage workspace membership</div></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+          <button class="o-btn o-bp" data-action="open-invite-modal">+ Invite Employee</button>
+        </div>
+        <div class="o-g4 o-mb20" id="team-kpis"></div>
+        <div class="o-card o-mb20">
+          <div class="o-chdr"><div class="o-ctt">Pending Invitations</div></div>
+          <div class="o-tw"><table><thead><tr><th>Email</th><th>Role</th><th>Location</th><th>Sent</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead><tbody id="invite-tbody"></tbody></table></div>
+        </div>
+        <div class="o-card">
+          <div class="o-chdr"><div class="o-ctt">Workspace Members</div></div>
+          <div class="o-tw"><table><thead><tr><th>Member</th><th>Org Role</th><th>Location(s)</th><th>Status</th><th>Joined</th></tr></thead><tbody id="member-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ═══════════ ROLES & PERMISSIONS ═══════════ -->
+      <div class="org-page" id="org-pg-roles">
+        <div class="o-chdr">
+<<<<<<< HEAD
+          <div><div class="o-ctt o-fs18">Roles &amp; Permissions</div><div class="o-csb">Control what each role can see and do across SmartTime</div></div>
+        </div>
+        <div class="o-card o-mb20">
+          <div class="o-chdr"><div class="o-ctt">Role Hierarchy</div></div>
+          <div id="role-hierarchy" class="o-fca o-g8 o-wrap"></div>
+=======
+          <div><div class="o-ctt" class="o-fs18">Roles &amp; Permissions</div><div class="o-csb">Control what each role can see and do across SmartTime</div></div>
+        </div>
+        <div class="o-card o-mb20">
+          <div class="o-chdr"><div class="o-ctt">Role Hierarchy</div></div>
+          <div id="role-hierarchy" class="o-fca o-g8" class="o-wrap"></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+        </div>
+        <div class="o-card">
+          <div class="o-chdr"><div class="o-ctt">Permission Matrix</div><div class="o-tsm o-tm">Changes apply immediately across the organization</div></div>
+          <div class="o-matrix" id="perm-matrix"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════ SETTINGS (tabbed) ═══════════ -->
+      <div class="org-page" id="org-pg-settings">
+<<<<<<< HEAD
+        <div class="o-chdr"><div><div class="o-ctt o-fs18">Organization Settings</div><div class="o-csb">Configure how SmartTime works for your company</div></div></div>
+=======
+        <div class="o-chdr"><div><div class="o-ctt" class="o-fs18">Organization Settings</div><div class="o-csb">Configure how SmartTime works for your company</div></div></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+        <div class="o-tabs" id="settings-tabs"></div>
+        <div id="settings-panels"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="o-twp" id="org-toast-wrap"></div>
+<!-- INVITE EMPLOYEE WIZARD -->
+<div class="o-mo" id="invite-mo">
+  <div class="o-md">
+    <div class="o-md-hdr"><div class="o-md-tt">Invite Employee</div><button class="o-md-x" data-action="close-modal" data-modal="invite-mo">×</button></div>
+    <div class="o-md-body">
+      <div class="o-steps" id="invite-steps">
+        <div class="o-step-dot active" data-step="1">1</div><div class="o-step-line" data-line="1"></div>
+        <div class="o-step-dot" data-step="2">2</div><div class="o-step-line" data-line="2"></div>
+        <div class="o-step-dot" data-step="3">3</div><div class="o-step-line" data-line="3"></div>
+        <div class="o-step-dot" data-step="4">4</div>
+      </div>
+
+      <div class="invite-step on" data-invite-step="1">
+        <div class="o-fg"><label class="o-fl">Employee Email *</label><input type="email" class="o-fi" id="inv-email" placeholder="employee@company.com"/></div>
+        <div class="o-hint">An invitation link will be generated for this address.</div>
+      </div>
+      <div class="invite-step" data-invite-step="2">
+<<<<<<< HEAD
+        <label class="o-fl o-mb12 o-block">Choose Role</label>
+        <div id="inv-role-list" class="o-fca o-g10 o-col"></div>
+      </div>
+      <div class="invite-step" data-invite-step="3">
+        <label class="o-fl o-mb12 o-block">Assign Location</label>
+        <div id="inv-loc-list" class="o-fca o-g10 o-col"></div>
+      </div>
+      <div class="invite-step" data-invite-step="4">
+        <div class="o-fg o-tac o-py8">
+=======
+        <label class="o-fl o-mb12" class="o-block">Choose Role</label>
+        <div id="inv-role-list" class="o-fca o-g10" class="o-col"></div>
+      </div>
+      <div class="invite-step" data-invite-step="3">
+        <label class="o-fl o-mb12" class="o-block">Assign Location</label>
+        <div id="inv-loc-list" class="o-fca o-g10" class="o-col"></div>
+      </div>
+      <div class="invite-step" data-invite-step="4">
+        <div class="o-fg" class="o-tac o-py8">
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+          <div class="o-fs22r">✉️</div>
+          <div class="o-fw7 o-mt8">Ready to send</div>
+        </div>
+        <div class="o-box-soft" id="inv-summary"></div>
+      </div>
+
+<<<<<<< HEAD
+      <div id="inv-alert" class="o-hd o-mt12 o-alert o-alert-error"></div>
+=======
+      <div id="inv-alert" class="o-hd o-mt12" class="o-alert o-alert-error"></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    </div>
+    <div class="o-md-ft">
+      <button class="o-btn o-bg" id="inv-back-btn" data-action="invite-back" class="o-hd">← Back</button>
+      <button class="o-btn o-bp" id="inv-next-btn" data-action="invite-next">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div class="o-mo" id="location-mo">
+  <div class="o-md o-md-w">
+    <div class="o-md-hdr"><div class="o-md-tt" id="loc-mo-title">Add Location</div><button class="o-md-x" data-action="close-modal" data-modal="location-mo">×</button></div>
+    <div class="o-md-body">
+      <div class="o-fr">
+        <div class="o-fg"><label class="o-fl">Location Name *</label><input type="text" class="o-fi" id="loc-name" placeholder="e.g. Downtown Store"/></div>
+        <div class="o-fg"><label class="o-fl">Status</label><select class="o-fs" id="loc-status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+      </div>
+      <div class="o-fg"><label class="o-fl">Address *</label><input type="text" class="o-fi" id="loc-address" placeholder="123 Main St, City, Province"/></div>
+      <div class="o-fr">
+        <div class="o-fg"><label class="o-fl">GPS Latitude</label><input type="number" class="o-fi" id="loc-lat" step="0.0001" placeholder="45.4215"/></div>
+        <div class="o-fg"><label class="o-fl">GPS Longitude</label><input type="number" class="o-fi" id="loc-lng" step="0.0001" placeholder="-75.6972"/></div>
+      </div>
+      <div class="o-fr">
+        <div class="o-fg"><label class="o-fl">Timezone</label>
+          <select class="o-fs" id="loc-tz">
+            <option value="America/Toronto">America/Toronto (ET)</option>
+            <option value="America/Winnipeg">America/Winnipeg (CT)</option>
+            <option value="America/Edmonton">America/Edmonton (MT)</option>
+            <option value="America/Vancouver">America/Vancouver (PT)</option>
+          </select>
+        </div>
+        <div class="o-fg"><label class="o-fl">Manager</label><select class="o-fs" id="loc-manager"></select></div>
+      </div>
+      <div class="o-fg"><label class="o-fl">NFC Tag ID(s)</label><input type="text" class="o-fi" id="loc-nfc" placeholder="NFC-101, NFC-102 (comma separated)"/><div class="o-hint">Each physical NFC plaque installed at this location.</div></div>
+      <div class="o-fg"><label class="o-fl">Assigned Employees</label><div id="loc-emp-checklist" class="o-checklist-box"></div></div>
+      <input type="hidden" id="loc-edit-id"/>
+<<<<<<< HEAD
+      <div id="loc-alert" class="o-hd o-mt12 o-alert o-alert-error"></div>
+=======
+      <div id="loc-alert" class="o-hd o-mt12" class="o-alert o-alert-error"></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    </div>
+    <div class="o-md-ft">
+      <button class="o-btn o-bg" data-action="close-modal" data-modal="location-mo">Cancel</button>
+      <button class="o-btn o-bda o-hd" id="loc-del-btn" data-action="delete-location">Delete</button>
+      <button class="o-btn o-bp" data-action="save-location">Save Location</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACCEPT INVITATION SIMULATION -->
+<div class="o-mo" id="accept-invite-mo">
+  <div class="o-md">
+    <div class="o-md-hdr"><div class="o-md-tt">Simulate: Accept Invitation</div><button class="o-md-x" data-action="close-modal" data-modal="accept-invite-mo">×</button></div>
+    <div class="o-md-body">
+      <div class="o-hint o-mb16">In production this page would be opened from the emailed invitation link. This simulates that flow for demo purposes.</div>
+      <div class="o-fg"><label class="o-fl">Email</label><input type="email" class="o-fi" id="acc-email" disabled class="o-bg-soft"/></div>
+      <div class="o-fg"><label class="o-fl">Create Password</label><input type="password" class="o-fi" id="acc-pw" placeholder="Min. 8 characters"/></div>
+      <div class="o-fg"><label class="o-fl">Confirm Password</label><input type="password" class="o-fi" id="acc-pw2" placeholder="Re-enter password"/></div>
+<<<<<<< HEAD
+      <div id="acc-alert" class="o-hd o-alert o-alert-error"></div>
+=======
+      <div id="acc-alert" class="o-hd" class="o-alert o-alert-error"></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+      <input type="hidden" id="acc-invite-id"/>
+    </div>
+    <div class="o-md-ft"><button class="o-btn o-bg" data-action="close-modal" data-modal="accept-invite-mo">Cancel</button><button class="o-btn o-bp" data-action="confirm-accept-invite">Activate Account</button></div>
+  </div>
+</div>
+
+<!-- CREATE COMPANY MODAL -->
+<div class="o-mo" id="create-company-mo">
+  <div class="o-md">
+    <div class="o-md-hdr"><div class="o-md-tt">Create New Company Workspace</div><button class="o-md-x" data-action="close-modal" data-modal="create-company-mo">×</button></div>
+    <div class="o-md-body">
+      <div class="o-fg"><label class="o-fl">Company Name *</label><input type="text" class="o-fi" id="new-co-name" placeholder="Acme Retail Group"/></div>
+      <div class="o-fg"><label class="o-fl">Industry</label>
+        <select class="o-fs" id="new-co-industry"><option value="retail">Retail</option><option value="restaurant">Restaurant</option><option value="warehouse">Warehouse / Logistics</option><option value="other">Other</option></select>
+      </div>
+      <div class="o-hint">You'll become the Company Owner of this new isolated workspace.</div>
+<<<<<<< HEAD
+      <div id="new-co-alert" class="o-hd o-mt12 o-alert o-alert-error"></div>
+=======
+      <div id="new-co-alert" class="o-hd o-mt12" class="o-alert o-alert-error"></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    </div>
+    <div class="o-md-ft"><button class="o-btn o-bg" data-action="close-modal" data-modal="create-company-mo">Cancel</button><button class="o-btn o-bp" data-action="save-new-company">Create Company</button></div>
+  </div>
+</div>
+<script>
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  SmartTime — Organization Admin Console                      ║
+// ║  Multi-tenant company management, RBAC, invitations,         ║
+// ║  locations, and organization settings.                       ║
+// ║                                                                ║
+// ║  This module is additive: it reads the SAME employee/shift/  ║
+// ║  session localStorage keys used by app.html and employee.html ║
+// ║  (read-only, for cross-referencing stats) but owns its OWN    ║
+// ║  set of keys (st3_*) for every new multi-tenant entity, so   ║
+// ║  neither the Scheduling module nor the Employee Mobile App    ║
+// ║  are touched or affected by anything in this file.            ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+// ── AUTH GUARD (same session contract as app.html) ──────────────
+(function(){
+  try{
+    const s=JSON.parse(localStorage.getItem('st_session')||'null');
+    if(!s||Date.now()>s.expiresAt){location.href='login.html';return;}
+    const u=JSON.parse(localStorage.getItem('st_user')||'null');
+    if(!u||u.role==='employee'){location.href='app.html';return;} // org console is admin/manager only
+  }catch{location.href='login.html';}
+})();
+
+// ── EXISTING SMARTTIME KEYS (read-only cross-reference) ─────────
+const LK={EMP:'st2_emp',SESS:'st2_sess',SHIFTS:'st2_shifts',LEAVE:'st2_leave',DEPTS:'st2_depts'};
+function LDB_get(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch{return null;}}
+
+// ── ORG (multi-tenant) KEYS — entirely new, zero collision ──────
+const OK={
+  COMPANIES:'st3_companies', MEMBERS:'st3_members', LOCATIONS:'st3_locations',
+  INVITES:'st3_invites', PERMISSIONS:'st3_permissions', SETTINGS:'st3_orgsettings_',
+  AUDIT:'st3_audit_', CURRENT_CO:'st3_current_company',
+};
+
+// ── SUPABASE DUAL-WRITE (same non-breaking pattern as app.html) ─
+// Zero config = fully local. Add window.SMARTTIME_SUPABASE_URL / _KEY
+// (and the supabase-js SDK) before this script to activate live sync.
+const SB2_CONFIG={url:window.SMARTTIME_SUPABASE_URL||'',key:window.SMARTTIME_SUPABASE_KEY||''};
+let sb2Client=null,sb2Enabled=false;
+(function initSb2(){
+  if(!SB2_CONFIG.url||!SB2_CONFIG.key)return;
+  if(typeof window.supabase==='undefined'){console.warn('[SmartTime/Org] Supabase SDK not loaded — running local-only.');return;}
+  try{sb2Client=window.supabase.createClient(SB2_CONFIG.url,SB2_CONFIG.key);sb2Enabled=true;console.log('[SmartTime/Org] Supabase connected.');}
+  catch(e){console.warn('[SmartTime/Org] Supabase init failed, local-only.',e);}
+})();
+const SB2_TABLES={};
+SB2_TABLES[OK.COMPANIES]='companies';SB2_TABLES[OK.MEMBERS]='company_users';SB2_TABLES[OK.LOCATIONS]='locations';
+SB2_TABLES[OK.INVITES]='invitations';SB2_TABLES[OK.PERMISSIONS]='role_permissions';
+async function sb2Sync(key,rows){
+  if(!sb2Enabled)return;
+  const table=SB2_TABLES[key];if(!table||!Array.isArray(rows))return;
+  try{const{error}=await sb2Client.from(table).upsert(rows);if(error)throw error;}
+  catch(e){console.warn(`[SmartTime/Org] Supabase sync failed for "${table}"`,e);}
+}
+
+const ODB={
+  g(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch{return null;}},
+  s(k,v){localStorage.setItem(k,JSON.stringify(v));sb2Sync(k,v);},
+  push(k,i){const a=ODB.g(k)||[];a.push(i);ODB.s(k,a);},
+  upd(k,id,p){const a=ODB.g(k)||[];const ix=a.findIndex(x=>x.id===id);if(ix>-1){a[ix]={...a[ix],...p};ODB.s(k,a);}},
+  del(k,id){ODB.s(k,(ODB.g(k)||[]).filter(x=>x.id!==id));},
+  find(k,id){return(ODB.g(k)||[]).find(x=>x.id===id)||null;},
+};
+const ouid=(p='x')=>`${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+const otoday=()=>new Date().toISOString().split('T')[0];
+
+// ── RBAC: role hierarchy + permission matrix ─────────────────────
+const ORG_ROLES=[
+  {id:'platform_super_admin',label:'Platform Super Admin',tier:0,desc:'Full access across every company on the platform'},
+  {id:'company_owner',label:'Company Owner',tier:1,desc:'Full control of this company workspace'},
+  {id:'hr_administrator',label:'HR Administrator',tier:2,desc:'Manages people, roles, and compliance'},
+  {id:'regional_manager',label:'Regional Manager',tier:3,desc:'Oversees multiple locations'},
+  {id:'store_manager',label:'Store Manager',tier:4,desc:'Manages a single location schedule and staff'},
+  {id:'supervisor',label:'Supervisor',tier:5,desc:'Limited scheduling and attendance oversight'},
+  {id:'employee',label:'Employee',tier:6,desc:'Personal schedule, attendance, and time-off only'},
+];
+const PERMISSION_KEYS=[
+  {id:'manage_company',label:'Manage Company Profile'},
+  {id:'manage_locations',label:'Manage Locations'},
+  {id:'manage_billing',label:'Manage Billing & Subscription'},
+  {id:'invite_users',label:'Invite Team Members'},
+  {id:'manage_roles',label:'Manage Roles & Permissions'},
+  {id:'manage_schedule',label:'Create / Edit Schedules'},
+  {id:'approve_leave',label:'Approve Time-Off'},
+  {id:'edit_attendance',label:'Edit Attendance Records'},
+  {id:'view_analytics',label:'View Analytics'},
+  {id:'view_audit_log',label:'View Audit Log'},
+];
+function defaultPermissionMatrix(){
+  // role_id -> { permission_id: boolean }
+  const all=(v)=>Object.fromEntries(PERMISSION_KEYS.map(p=>[p.id,v]));
+  return{
+    platform_super_admin:all(true),
+    company_owner:all(true),
+    hr_administrator:{...all(true),manage_billing:false},
+    regional_manager:{manage_company:false,manage_locations:true,manage_billing:false,invite_users:true,manage_roles:false,manage_schedule:true,approve_leave:true,edit_attendance:true,view_analytics:true,view_audit_log:true},
+    store_manager:{manage_company:false,manage_locations:false,manage_billing:false,invite_users:true,manage_roles:false,manage_schedule:true,approve_leave:true,edit_attendance:true,view_analytics:true,view_audit_log:false},
+    supervisor:{manage_company:false,manage_locations:false,manage_billing:false,invite_users:false,manage_roles:false,manage_schedule:false,approve_leave:true,edit_attendance:false,view_analytics:false,view_audit_log:false},
+    employee:all(false),
+  };
+}
+function canOrg(permId){
+  const matrix=ODB.g(OK.PERMISSIONS)||defaultPermissionMatrix();
+  return !!(matrix[CU_ORG_ROLE]&&matrix[CU_ORG_ROLE][permId]);
+}
+
+// ── CURRENT USER + ORG ROLE MAPPING ──────────────────────────────
+// The legacy app-wide role (admin/manager) still controls base routing (unchanged).
+// Org role is a richer, separate concept layered on top for this console only.
+let CU=null,CU_ORG_ROLE='employee',CURRENT_CO_ID=null;
+function initOrgUser(){
+  CU=JSON.parse(localStorage.getItem('st_user'));
+  const members=ODB.g(OK.MEMBERS)||[];
+  let member=members.find(m=>m.email===CU.email);
+  if(!member){
+    // First time this legacy account is seen in the org layer: bridge it in
+    const defaultOrgRole=CU.role==='admin'?'company_owner':'store_manager';
+    member={id:ouid('mem'),email:CU.email,name:CU.name,companyId:(ODB.g(OK.COMPANIES)||[])[0]?.id,orgRole:defaultOrgRole,status:'active',joinedAt:new Date().toISOString(),locationIds:[]};
+    ODB.push(OK.MEMBERS,member);
+  }
+  CU_ORG_ROLE=member.orgRole;
+  CURRENT_CO_ID=ODB.g(OK.CURRENT_CO)||member.companyId;
+  if(!ODB.g(OK.CURRENT_CO))ODB.s(OK.CURRENT_CO,CURRENT_CO_ID);
+  document.getElementById('org-role-badge').textContent=(ORG_ROLES.find(r=>r.id===CU_ORG_ROLE)||{}).label||CU_ORG_ROLE;
+}
+function currentCompany(){return ODB.find(OK.COMPANIES,CURRENT_CO_ID);}
+function companyScoped(key){return(ODB.g(key)||[]).filter(x=>x.companyId===CURRENT_CO_ID);}
+
+// ── AUDIT LOG ─────────────────────────────────────────────────────
+function logAudit(action,detail){
+  const key=OK.AUDIT+CURRENT_CO_ID;
+  const entries=ODB.g(key)||[];
+  entries.unshift({id:ouid('al'),action,detail,by:CU?.name||'System',at:new Date().toISOString()});
+  ODB.s(key,entries.slice(0,200));
+}
+
+// ── SEED DEMO DATA (2 companies to demonstrate the switcher) ─────
+function seedOrg(){
+  if(ODB.g(OK.COMPANIES))return;
+  const existingEmps=LDB_get(LK.EMP)||[];
+  const co1={id:'co_default',name:'SmartTime Demo Co.',logoInitials:'SD',industry:'warehouse',employeeCountBand:'11-50',country:'Canada',province:'Ontario',timezone:'America/Toronto',currency:'CAD',language:'en',payrollWeekStart:'monday',businessOpen:'07:00',businessClose:'19:00',plan:'business',createdAt:new Date().toISOString()};
+  const co2={id:'co_acme',name:'Acme Retail Group',logoInitials:'AR',industry:'retail',employeeCountBand:'51-200',country:'Canada',province:'Quebec',timezone:'America/Toronto',currency:'CAD',language:'fr',payrollWeekStart:'sunday',businessOpen:'08:00',businessClose:'20:00',plan:'starter',createdAt:new Date().toISOString()};
+  ODB.s(OK.COMPANIES,[co1,co2]);
+  ODB.s(OK.CURRENT_CO,co1.id);
+
+  // Existing employees (from app.html/employee.html) all belong to the default company
+  const members=existingEmps.map(e=>({id:ouid('mem'),email:e.email,name:e.name,companyId:co1.id,orgRole:e.role==='admin'?'company_owner':e.role==='manager'?'store_manager':'employee',status:'active',joinedAt:e.hireDate?new Date(e.hireDate).toISOString():new Date().toISOString(),locationIds:['loc_main']}));
+  ODB.s(OK.MEMBERS,members);
+
+  ODB.s(OK.LOCATIONS,[
+    {id:'loc_main',companyId:co1.id,name:'Downtown Store',address:'123 Main St, Ottawa, ON',lat:45.4215,lng:-75.6972,timezone:'America/Toronto',nfcTags:['NFC-001'],managerId:members.find(m=>m.orgRole==='store_manager')?.id||null,employeeIds:members.map(m=>m.id),status:'active'},
+    {id:'loc_wh',companyId:co1.id,name:'Warehouse North',address:'88 Industrial Ave, Ottawa, ON',lat:45.422,lng:-75.698,timezone:'America/Toronto',nfcTags:['NFC-002'],managerId:null,employeeIds:[],status:'active'},
+    {id:'loc_acme1',companyId:co2.id,name:'Acme Flagship',address:'500 Rue Sainte-Catherine, Montréal, QC',lat:45.5017,lng:-73.5673,timezone:'America/Toronto',nfcTags:['NFC-201'],managerId:null,employeeIds:[],status:'active'},
+  ]);
+
+  ODB.s(OK.PERMISSIONS,defaultPermissionMatrix());
+
+  const in5=new Date();in5.setDate(in5.getDate()+5);
+  ODB.s(OK.INVITES,[
+    {id:ouid('inv'),companyId:co1.id,email:'newhire@demo.io',orgRole:'employee',locationId:'loc_main',status:'pending',sentAt:new Date(Date.now()-3600000).toISOString(),expiresAt:in5.toISOString()},
+    {id:ouid('inv'),companyId:co1.id,email:'supervisor.candidate@demo.io',orgRole:'supervisor',locationId:'loc_wh',status:'pending',sentAt:new Date(Date.now()-86400000).toISOString(),expiresAt:in5.toISOString()},
+  ]);
+
+  const settingsDefaults={
+    general:{companyDisplayName:co1.name,dateFormat:'DD/MM/YYYY',weekStart:'monday'},
+    attendance:{gpsRequired:true,geofenceRadius:500,allowUnscheduledPunch:true,lateToleranceMin:10},
+    scheduling:{allowSelfSwap:false,requirePublishApproval:false,minRestHours:11},
+    workingHours:{standardDayHours:8,standardWeekHours:40},
+    overtime:{overtimeThresholdHours:40,overtimeMultiplier:1.5},
+    breaks:{autoDeductBreaks:false,defaultBreakMinutes:30},
+    notifications:{emailOnScheduleChange:true,emailOnLeaveDecision:true,smsAlerts:false},
+    security:{require2FA:false,sessionTimeoutMin:480,passwordMinLength:8},
+    nfc:{requireGpsWithNfc:true,nfcCooldownSeconds:120},
+  };
+  ODB.s(OK.SETTINGS+co1.id,settingsDefaults);
+  ODB.s(OK.SETTINGS+co2.id,{...settingsDefaults,general:{...settingsDefaults.general,companyDisplayName:co2.name}});
+
+  logAuditFor(co1.id,'company_created','SmartTime Demo Co. workspace initialized');
+  logAuditFor(co1.id,'location_created','Downtown Store added');
+  logAuditFor(co1.id,'location_created','Warehouse North added');
+  logAuditFor(co1.id,'invite_sent','Invitation sent to newhire@demo.io');
+}
+function logAuditFor(companyId,action,detail){
+  const key=OK.AUDIT+companyId;const entries=ODB.g(key)||[];
+  entries.unshift({id:ouid('al'),action,detail,by:'System',at:new Date().toISOString()});
+  ODB.s(key,entries);
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function orgToast(msg,type='s'){
+  const c=document.getElementById('org-toast-wrap');
+  const t=document.createElement('div');
+  t.className=`o-t ${type}`;t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';},3000);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// ── MODAL HELPERS ─────────────────────────────────────────────────
+function openOrgModal(id){document.getElementById(id).classList.add('open');}
+function closeOrgModal(id){document.getElementById(id).classList.remove('open');}
+
+// ── EVENT DELEGATION DISPATCHER (no inline onclick anywhere) ─────
+// Every interactive element carries data-action (+ optional data-* params).
+// One listener on document routes clicks/changes to named handlers below.
+const ORG_ACTIONS={
+  'go-org-page':(el)=>goOrgPage(el.dataset.page),
+  'close-modal':(el)=>closeOrgModal(el.dataset.modal),
+  'open-location-modal':()=>openLocationModal(null),
+  'edit-location':(el)=>openLocationModal(el.dataset.id),
+  'delete-location':()=>deleteLocation(),
+  'save-location':()=>saveLocation(),
+  'open-invite-modal':()=>openInviteModal(),
+  'invite-next':()=>inviteWizardNext(),
+  'invite-back':()=>inviteWizardBack(),
+  'resend-invite':(el)=>resendInvite(el.dataset.id),
+  'cancel-invite':(el)=>cancelInvite(el.dataset.id),
+  'simulate-accept':(el)=>openAcceptInviteModal(el.dataset.id),
+  'confirm-accept-invite':()=>confirmAcceptInvite(),
+  'save-company-profile':()=>saveCompanyProfile(),
+  'open-create-company':()=>openOrgModal('create-company-mo'),
+  'save-new-company':()=>saveNewCompany(),
+  'switch-company':(el)=>switchCompany(el.dataset.id),
+  'toggle-cswitch':()=>document.getElementById('cswitch').classList.toggle('open'),
+  'select-invite-role':(el)=>selectInviteRole(el.dataset.role),
+  'select-invite-location':(el)=>selectInviteLocation(el.dataset.loc),
+  'toggle-loc-emp':(el)=>{}, // checkbox, no-op wrapper (state read on save)
+  'settings-tab':(el)=>switchSettingsTab(el.dataset.tab),
+  'toggle-setting':(el)=>toggleSetting(el.dataset.cat,el.dataset.key,el),
+  'save-settings-cat':(el)=>saveSettingsCategory(el.dataset.cat),
+};
+document.addEventListener('click',(e)=>{
+  const el=e.target.closest('[data-action]');
+  if(!el)return;
+  const fn=ORG_ACTIONS[el.dataset.action];
+  if(fn)fn(el,e);
+});
+document.addEventListener('change',(e)=>{
+  const el=e.target.closest('[data-action]');
+  if(!el)return;
+  const fn=ORG_ACTIONS[el.dataset.action];
+  if(fn)fn(el,e);
+});
+// Close company switcher when clicking outside it
+document.addEventListener('click',(e)=>{
+  const sw=document.getElementById('cswitch');
+  if(sw&&sw.classList.contains('open')&&!sw.contains(e.target))sw.classList.remove('open');
+});
+// Sidebar nav items use data-org-page (kept separate from data-action for clarity)
+document.addEventListener('click',(e)=>{
+  const el=e.target.closest('[data-org-page]');
+  if(el)goOrgPage(el.dataset.orgPage);
+});
+document.getElementById('org-mnt').addEventListener('click',()=>{
+  document.getElementById('org-sb').classList.toggle('op');
+  document.getElementById('org-sb-ov').classList.toggle('op');
+});
+document.getElementById('org-sb-ov').addEventListener('click',()=>{
+  document.getElementById('org-sb').classList.remove('op');
+  document.getElementById('org-sb-ov').classList.remove('op');
+});
+document.getElementById('org-back-link').addEventListener('click',()=>{location.href='app.html';});
+document.getElementById('cswitch-trigger').addEventListener('click',()=>{
+  document.getElementById('cswitch').classList.toggle('open');
+});
+
+// ── NAVIGATION ────────────────────────────────────────────────────
+const ORG_PAGE_TITLES={overview:['Overview','Company overview and system health'],company:['Company Profile','Workspace identity and business settings'],locations:['Locations','Every store, warehouse or site'],team:['Team & Invitations','Membership and invitations'],roles:['Roles & Permissions','Access control across the organization'],settings:['Organization Settings','Configure how SmartTime works for your company']};
+function goOrgPage(page){
+  document.getElementById('org-sb').classList.remove('op');
+  document.getElementById('org-sb-ov').classList.remove('op');
+  document.querySelectorAll('.org-page').forEach(el=>el.classList.toggle('on',el.id==='org-pg-'+page));
+  document.querySelectorAll('.org-ni').forEach(el=>el.classList.toggle('on',el.dataset.orgPage===page));
+  const[title,sub]=ORG_PAGE_TITLES[page]||[page,''];
+  document.getElementById('org-tb-title').textContent=title;
+  document.getElementById('org-tb-sub').textContent=sub;
+  const map={overview:renderOverview,company:renderCompanyProfile,locations:renderLocations,team:renderTeam,roles:renderRoles,settings:renderSettingsPage};
+  if(map[page])map[page]();
+}
+
+// ── COMPANY SWITCHER ──────────────────────────────────────────────
+function renderCompanySwitcher(){
+  const companies=ODB.g(OK.COMPANIES)||[];
+  const co=currentCompany();
+  document.getElementById('cswitch-logo').textContent=co?.logoInitials||'—';
+  document.getElementById('cswitch-name').textContent=co?.name||'—';
+  document.getElementById('cswitch-plan').textContent=(co?.plan||'—')+' plan';
+  const menu=document.getElementById('cswitch-menu');
+  menu.innerHTML=companies.map(c=>`
+    <div class="cswitch-item ${c.id===CURRENT_CO_ID?'active':''}" data-action="switch-company" data-id="${c.id}">
+      <div class="cswitch-item-logo">${c.logoInitials}</div>
+      <div class="cswitch-item-name">${esc(c.name)}</div>
+      ${c.id===CURRENT_CO_ID?'<span class="cswitch-item-check">✓</span>':''}
+    </div>`).join('')+`<div class="cswitch-create" data-action="open-create-company">+ Create new company</div>`;
+}
+function switchCompany(companyId){
+  if(companyId===CURRENT_CO_ID){document.getElementById('cswitch').classList.remove('open');return;}
+  ODB.s(OK.CURRENT_CO,companyId);
+  CURRENT_CO_ID=companyId;
+  document.getElementById('cswitch').classList.remove('open');
+  renderCompanySwitcher();
+  // Re-render whichever page is active
+  const activePage=[...document.querySelectorAll('.org-page')].find(p=>p.classList.contains('on'));
+  if(activePage)goOrgPage(activePage.id.replace('org-pg-',''));
+  if(typeof RealtimeSvc!=='undefined')RealtimeSvc.teardown();
+  initNotifications();
+  orgToast(`Switched to ${currentCompany().name}`,'s');
+}
+function saveNewCompany(){
+  const name=document.getElementById('new-co-name').value.trim();
+  const industry=document.getElementById('new-co-industry').value;
+  const alertEl=document.getElementById('new-co-alert');
+  if(!name){alertEl.textContent='Company name is required.';alertEl.classList.remove('o-hd');return;}
+  const co={id:ouid('co'),name,logoInitials:name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(),industry,employeeCountBand:'1-10',country:'',province:'',timezone:'America/Toronto',currency:'CAD',language:'en',payrollWeekStart:'monday',businessOpen:'09:00',businessClose:'17:00',plan:'starter',createdAt:new Date().toISOString()};
+  const companies=ODB.g(OK.COMPANIES)||[];companies.push(co);ODB.s(OK.COMPANIES,companies);
+  ODB.push(OK.MEMBERS,{id:ouid('mem'),email:CU.email,name:CU.name,companyId:co.id,orgRole:'company_owner',status:'active',joinedAt:new Date().toISOString(),locationIds:[]});
+  ODB.s(OK.SETTINGS+co.id,{general:{companyDisplayName:co.name,dateFormat:'DD/MM/YYYY',weekStart:'monday'},attendance:{gpsRequired:true,geofenceRadius:500,allowUnscheduledPunch:true,lateToleranceMin:10},scheduling:{allowSelfSwap:false,requirePublishApproval:false,minRestHours:11},workingHours:{standardDayHours:8,standardWeekHours:40},overtime:{overtimeThresholdHours:40,overtimeMultiplier:1.5},breaks:{autoDeductBreaks:false,defaultBreakMinutes:30},notifications:{emailOnScheduleChange:true,emailOnLeaveDecision:true,smsAlerts:false},security:{require2FA:false,sessionTimeoutMin:480,passwordMinLength:8},nfc:{requireGpsWithNfc:true,nfcCooldownSeconds:120}});
+  closeOrgModal('create-company-mo');
+  document.getElementById('new-co-name').value='';
+  switchCompany(co.id);
+  orgToast(`${co.name} created ✅`,'s');
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function fmtH(h){if(!h||isNaN(h))return'0:00';const hh=Math.floor(Math.abs(h));const mm=Math.round((Math.abs(h)-hh)*60);return`${hh}:${String(mm).padStart(2,'0')}`;}
+function timeAgo(iso){
+  const diff=Date.now()-new Date(iso).getTime();
+  const mins=Math.floor(diff/60000);
+  if(mins<1)return'Just now';
+  if(mins<60)return`${mins}m ago`;
+  const hrs=Math.floor(mins/60);
+  if(hrs<24)return`${hrs}h ago`;
+  const days=Math.floor(hrs/24);
+  return`${days}d ago`;
+}
+function daysUntil(iso){return Math.ceil((new Date(iso).getTime()-Date.now())/86400000);}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  OVERVIEW (Admin Experience)                                  ║
+// ╚══════════════════════════════════════════════════════════════╝
+function renderOverview(){
+  const co=currentCompany();
+  const members=companyScoped(OK.MEMBERS).filter(m=>m.status==='active');
+  const locations=companyScoped(OK.LOCATIONS);
+  const invites=companyScoped(OK.INVITES).filter(i=>i.status==='pending');
+  const allEmp=LDB_get(LK.EMP)||[];
+  const allSess=(LDB_get(LK.SESS)||[]).filter(s=>s.status==='OUT');
+  const todaySess=allSess.filter(s=>s.punchInTime.startsWith(otoday()));
+  const todayHours=todaySess.reduce((a,s)=>a+s.totalWorkedHours,0);
+
+  document.getElementById('ov-kpis').innerHTML=`
+    <div class="o-kpi o-kpi-blue"><div class="o-kv">${members.length}</div><div class="o-kl">Team Members</div></div>
+    <div class="o-kpi o-kpi-green"><div class="o-kv">${locations.length}</div><div class="o-kl">Locations</div></div>
+    <div class="o-kpi o-kpi-purple"><div class="o-kv">${fmtH(todayHours)}</div><div class="o-kl">Hours Today</div></div>
+    <div class="o-kpi o-kpi-amber"><div class="o-kv o-kv-amber">${invites.length}</div><div class="o-kl">Pending Invites</div></div>`;
+
+  // Usage metrics
+  const monthSess=allSess.filter(s=>{const d=new Date(s.punchInTime);const n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();});
+  const activeUsersThisMonth=new Set(monthSess.map(s=>s.employeeId)).size;
+  document.getElementById('ov-usage').innerHTML=`
+    <div class="o-setting-row"><div><div class="o-setting-label">Sessions this month</div></div><div class="o-fw7">${monthSess.length}</div></div>
+    <div class="o-setting-row"><div><div class="o-setting-label">Active users this month</div></div><div class="o-fw7">${activeUsersThisMonth} / ${allEmp.length}</div></div>
+    <div class="o-setting-row"><div><div class="o-setting-label">Plan</div></div><span class="o-pill o-pp">${(co?.plan||'—')}</span></div>
+    <div class="o-setting-row"><div><div class="o-setting-label">Workspace created</div></div><div class="o-tsm o-tm">${co?new Date(co.createdAt).toLocaleDateString():'—'}</div></div>`;
+
+  // System alerts (rule-based, computed live)
+  const alerts=[];
+  if(invites.some(i=>daysUntil(i.expiresAt)<=2))alerts.push({icon:'⏰',color:'var(--wn)',text:'One or more invitations expire within 48 hours.'});
+  if(locations.some(l=>!l.managerId))alerts.push({icon:'📍',color:'var(--er)',text:'A location has no manager assigned.'});
+  if(members.length>0&&locations.length===0)alerts.push({icon:'🏢',color:'var(--er)',text:'No locations configured yet — attendance cannot be geofenced.'});
+  if(co&&co.plan==='starter'&&members.length>=8)alerts.push({icon:'📈',color:'var(--pu)',text:'Approaching your Starter plan employee limit.'});
+<<<<<<< HEAD
+  document.getElementById('ov-alerts').innerHTML=!alerts.length?`<p class="o-tsm o-c-green">All clear — no system alerts ✅</p>`:alerts.map(a=>`<div class="o-fca o-g10 o-row-item"><span class="o-fs16">${a.icon}</span><span class="o-tsm" style="color:${a.color}">${a.text}</span></div>`).join('');
+=======
+  document.getElementById('ov-alerts').innerHTML=!alerts.length?`<p class="o-tsm" class="o-c-green">All clear — no system alerts ✅</p>`:alerts.map(a=>`<div class="o-fca o-g10" class="o-row-item"><span class="o-fs16">${a.icon}</span><span class="o-tsm" style="color:${a.color}">${a.text}</span></div>`).join('');
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+
+  // Recent activity (audit log)
+  const audit=(ODB.g(OK.AUDIT+CURRENT_CO_ID)||[]).slice(0,6);
+  document.getElementById('ov-activity').innerHTML=!audit.length?`<p class="o-tsm o-tm">No recent activity.</p>`:audit.map(a=>`<div class="o-tl-item"><div class="o-tl-dot"></div><div><div class="o-tl-text">${esc(a.detail)}</div><div class="o-tl-time">${a.by} · ${timeAgo(a.at)}</div></div></div>`).join('');
+
+  // Pending invitations widget
+<<<<<<< HEAD
+  document.getElementById('ov-pending-invites').innerHTML=!invites.length?`<p class="o-tsm o-c-green">No pending invitations.</p>`:invites.slice(0,5).map(i=>`<div class="o-fca o-g10 o-row-item"><span class="o-fs15">✉️</span><div class="o-flex1"><div class="o-tsm o-fw6">${esc(i.email)}</div><div class="o-txs o-tm">${(ORG_ROLES.find(r=>r.id===i.orgRole)||{}).label||i.orgRole}</div></div><span class="o-pill o-pw">${daysUntil(i.expiresAt)}d left</span></div>`).join('');
+=======
+  document.getElementById('ov-pending-invites').innerHTML=!invites.length?`<p class="o-tsm" class="o-c-green">No pending invitations.</p>`:invites.slice(0,5).map(i=>`<div class="o-fca o-g10" class="o-row-item"><span class="o-fs15">✉️</span><div class="o-flex1"><div class="o-tsm o-fw6">${esc(i.email)}</div><div class="o-txs o-tm">${(ORG_ROLES.find(r=>r.id===i.orgRole)||{}).label||i.orgRole}</div></div><span class="o-pill o-pw">${daysUntil(i.expiresAt)}d left</span></div>`).join('');
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  COMPANY PROFILE (Company Workspace)                          ║
+// ╚══════════════════════════════════════════════════════════════╝
+function renderCompanyProfile(){
+  const co=currentCompany();if(!co)return;
+  document.getElementById('co-logo-preview').textContent=co.logoInitials||'—';
+  document.getElementById('co-logo-initials').value=co.logoInitials||'';
+  document.getElementById('co-name').value=co.name||'';
+  document.getElementById('co-industry').value=co.industry||'retail';
+  document.getElementById('co-size').value=co.employeeCountBand||'1-10';
+  document.getElementById('co-country').value=co.country||'';
+  document.getElementById('co-province').value=co.province||'';
+  document.getElementById('co-tz').value=co.timezone||'America/Toronto';
+  document.getElementById('co-currency').value=co.currency||'CAD';
+  document.getElementById('co-lang').value=co.language||'en';
+  document.getElementById('co-payroll-start').value=co.payrollWeekStart||'monday';
+  document.getElementById('co-open').value=co.businessOpen||'09:00';
+  document.getElementById('co-close').value=co.businessClose||'17:00';
+  document.getElementById('co-id-display').textContent=co.id;
+  const PC={starter:'o-pb',business:'o-pp',enterprise:'o-pg'};
+  document.getElementById('co-plan-widget').innerHTML=`
+<<<<<<< HEAD
+    <div class="o-fca o-g12 o-mb12"><span class="o-pill ${PC[co.plan]||'o-pb'} o-pill-md">${(co.plan||'starter').charAt(0).toUpperCase()+(co.plan||'starter').slice(1)} Plan</span></div>
+=======
+    <div class="o-fca o-g12 o-mb12"><span class="o-pill ${PC[co.plan]||'o-pb'}" class="o-pill-md">${(co.plan||'starter').charAt(0).toUpperCase()+(co.plan||'starter').slice(1)} Plan</span></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    <p class="o-tsm o-tm o-mb12">Manage billing details in Settings → Billing.</p>
+    <div class="o-hint">Full Stripe billing integration is planned; this section is a placeholder per the current roadmap.</div>`;
+}
+function saveCompanyProfile(){
+  const name=document.getElementById('co-name').value.trim();
+  if(!name){orgToast('Company name is required.','e');return;}
+  ODB.upd(OK.COMPANIES,CURRENT_CO_ID,{
+    name,logoInitials:(document.getElementById('co-logo-initials').value.trim()||name.slice(0,2)).toUpperCase(),
+    industry:document.getElementById('co-industry').value,employeeCountBand:document.getElementById('co-size').value,
+    country:document.getElementById('co-country').value.trim(),province:document.getElementById('co-province').value.trim(),
+    timezone:document.getElementById('co-tz').value,currency:document.getElementById('co-currency').value,
+    language:document.getElementById('co-lang').value,payrollWeekStart:document.getElementById('co-payroll-start').value,
+    businessOpen:document.getElementById('co-open').value,businessClose:document.getElementById('co-close').value,
+  });
+  logAudit('company_updated','Company profile updated');
+  renderCompanySwitcher();renderCompanyProfile();
+  const a=document.getElementById('co-save-alert');a.textContent='Company profile saved ✅';a.classList.remove('o-hd');
+  setTimeout(()=>a.classList.add('o-hd'),3000);
+  orgToast('Company profile saved ✅','s');
+}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  LOCATIONS (Multi-Location Support)                           ║
+// ╚══════════════════════════════════════════════════════════════╝
+let editLocationId=null;
+function renderLocations(){
+  const locations=companyScoped(OK.LOCATIONS);
+  const members=companyScoped(OK.MEMBERS);
+  document.getElementById('loc-kpis').innerHTML=`
+    <div class="o-kpi o-kpi-blue"><div class="o-kv">${locations.length}</div><div class="o-kl">Total Locations</div></div>
+    <div class="o-kpi o-kpi-green"><div class="o-kv">${locations.filter(l=>l.status==='active').length}</div><div class="o-kl">Active</div></div>
+    <div class="o-kpi o-kpi-amber"><div class="o-kv o-kv-amber">${locations.filter(l=>!l.managerId).length}</div><div class="o-kl">Unassigned Manager</div></div>`;
+  const grid=document.getElementById('loc-grid');
+<<<<<<< HEAD
+  if(!locations.length){grid.innerHTML=`<div class="o-empty o-span-all"><div class="o-empty-ic">📍</div><p>No locations yet. Add your first store or site.</p></div>`;return;}
+=======
+  if(!locations.length){grid.innerHTML=`<div class="o-empty" class="o-span-all"><div class="o-empty-ic">📍</div><p>No locations yet. Add your first store or site.</p></div>`;return;}
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+  grid.innerHTML=locations.map(l=>{
+    const mgr=members.find(m=>m.id===l.managerId);
+    return`<div class="o-card">
+      <div class="o-fca o-g10 o-mb12">
+<<<<<<< HEAD
+        <div class="o-av o-av-lg">${l.name.slice(0,2).toUpperCase()}</div>
+=======
+        <div class="o-av" class="o-av-lg">${l.name.slice(0,2).toUpperCase()}</div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+        <div class="o-flex1"><div class="o-fw6">${esc(l.name)}</div><div class="o-txs o-tm">${esc(l.address||'No address set')}</div></div>
+        <span class="o-pill ${l.status==='active'?'o-pg':'o-pgr'}">${l.status}</span>
+      </div>
+      <div class="o-tsm o-mb8"><b>📍 GPS:</b> ${l.lat&&l.lng?`${l.lat}, ${l.lng}`:'Not set'}</div>
+      <div class="o-tsm o-mb8"><b>🕐 Timezone:</b> ${l.timezone||'—'}</div>
+      <div class="o-tsm o-mb8"><b>📲 NFC Tags:</b> ${(l.nfcTags||[]).join(', ')||'None'}</div>
+      <div class="o-tsm o-mb8"><b>👤 Manager:</b> ${mgr?esc(mgr.name):'<span class="o-c-red">Unassigned</span>'}</div>
+      <div class="o-tsm o-mb12"><b>👥 Employees:</b> ${(l.employeeIds||[]).length} assigned</div>
+      <button class="o-btn o-bg o-bsm" data-action="edit-location" data-id="${l.id}" class="o-w100">Edit Location</button>
+    </div>`;
+  }).join('');
+}
+function openLocationModal(id){
+  editLocationId=id;
+  const members=companyScoped(OK.MEMBERS);
+  const mgrSel=document.getElementById('loc-manager');
+  mgrSel.innerHTML='<option value="">— No manager —</option>'+members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  const empList=document.getElementById('loc-emp-checklist');
+  empList.innerHTML=members.map(m=>`<label class="o-checklist-row"><input type="checkbox" class="loc-emp-cb o-accent-cb" value="${m.id}"/> ${esc(m.name)}</label>`).join('');
+  document.getElementById('loc-del-btn').classList.toggle('o-hd',!id);
+  document.getElementById('loc-alert').classList.add('o-hd');
+  if(id){
+    const l=ODB.find(OK.LOCATIONS,id);
+    document.getElementById('loc-mo-title').textContent='Edit Location';
+    document.getElementById('loc-name').value=l.name||'';
+    document.getElementById('loc-status').value=l.status||'active';
+    document.getElementById('loc-address').value=l.address||'';
+    document.getElementById('loc-lat').value=l.lat||'';
+    document.getElementById('loc-lng').value=l.lng||'';
+    document.getElementById('loc-tz').value=l.timezone||'America/Toronto';
+    document.getElementById('loc-manager').value=l.managerId||'';
+    document.getElementById('loc-nfc').value=(l.nfcTags||[]).join(', ');
+    (l.employeeIds||[]).forEach(eid=>{const cb=empList.querySelector(`input[value="${eid}"]`);if(cb)cb.checked=true;});
+  }else{
+    document.getElementById('loc-mo-title').textContent='Add Location';
+    ['loc-name','loc-address','loc-lat','loc-lng','loc-nfc'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('loc-status').value='active';
+    document.getElementById('loc-tz').value='America/Toronto';
+    document.getElementById('loc-manager').value='';
+  }
+  openOrgModal('location-mo');
+}
+function saveLocation(){
+  const name=document.getElementById('loc-name').value.trim();
+  const address=document.getElementById('loc-address').value.trim();
+  const alertEl=document.getElementById('loc-alert');
+  if(!name||!address){alertEl.textContent='Name and address are required.';alertEl.classList.remove('o-hd');return;}
+  const empIds=Array.from(document.querySelectorAll('.loc-emp-cb:checked')).map(cb=>cb.value);
+  const data={
+    name,address,status:document.getElementById('loc-status').value,
+    lat:parseFloat(document.getElementById('loc-lat').value)||null,
+    lng:parseFloat(document.getElementById('loc-lng').value)||null,
+    timezone:document.getElementById('loc-tz').value,
+    managerId:document.getElementById('loc-manager').value||null,
+    nfcTags:document.getElementById('loc-nfc').value.split(',').map(s=>s.trim()).filter(Boolean),
+    employeeIds:empIds,
+  };
+  if(editLocationId){
+    ODB.upd(OK.LOCATIONS,editLocationId,data);
+    logAudit('location_updated',`Location "${name}" updated`);
+  }else{
+    const locs=ODB.g(OK.LOCATIONS)||[];
+    locs.push({id:ouid('loc'),companyId:CURRENT_CO_ID,...data});
+    ODB.s(OK.LOCATIONS,locs);
+    logAudit('location_created',`Location "${name}" added`);
+  }
+  closeOrgModal('location-mo');renderLocations();
+  orgToast('Location saved ✅','s');
+}
+function deleteLocation(){
+  if(!editLocationId||!confirm('Delete this location? This cannot be undone.'))return;
+  const loc=ODB.find(OK.LOCATIONS,editLocationId);
+  ODB.del(OK.LOCATIONS,editLocationId);
+  logAudit('location_deleted',`Location "${loc?.name}" deleted`);
+  closeOrgModal('location-mo');renderLocations();
+  orgToast('Location deleted','w');
+}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  TEAM & INVITATIONS                                           ║
+// ╚══════════════════════════════════════════════════════════════╝
+function renderTeam(){
+  const members=companyScoped(OK.MEMBERS);
+  const invites=companyScoped(OK.INVITES);
+  const pending=invites.filter(i=>i.status==='pending');
+  const locations=companyScoped(OK.LOCATIONS);
+
+  document.getElementById('team-kpis').innerHTML=`
+    <div class="o-kpi o-kpi-blue"><div class="o-kv">${members.filter(m=>m.status==='active').length}</div><div class="o-kl">Active Members</div></div>
+    <div class="o-kpi o-kpi-amber"><div class="o-kv o-kv-amber">${pending.length}</div><div class="o-kl">Pending Invites</div></div>
+    <div class="o-kpi o-kpi-green"><div class="o-kv">${invites.filter(i=>i.status==='accepted').length}</div><div class="o-kl">Accepted (all-time)</div></div>
+    <div class="o-kpi o-kpi-red"><div class="o-kv">${invites.filter(i=>i.status==='cancelled').length}</div><div class="o-kl">Cancelled</div></div>`;
+
+  const pendBadge=document.getElementById('pending-invite-badge');
+  pendBadge.textContent=pending.length;pendBadge.classList.toggle('o-hd',pending.length===0);
+
+  const inviteTb=document.getElementById('invite-tbody');
+  if(!invites.length){inviteTb.innerHTML=`<tr><td colspan="7" class="o-empty-cell">No invitations sent yet.</td></tr>`;}
+  else{
+    inviteTb.innerHTML=invites.map(i=>{
+      const loc=locations.find(l=>l.id===i.locationId);
+      const expired=i.status==='pending'&&daysUntil(i.expiresAt)<0;
+      const statusLbl=expired?'expired':i.status;
+      const statusCls={pending:'o-pw',accepted:'o-pg',cancelled:'o-pgr',expired:'o-pr'}[statusLbl]||'o-pgr';
+      return`<tr>
+        <td class="o-fw6">${esc(i.email)}</td>
+        <td>${(ORG_ROLES.find(r=>r.id===i.orgRole)||{}).label||i.orgRole}</td>
+        <td>${loc?esc(loc.name):'—'}</td>
+        <td class="o-tsm">${timeAgo(i.sentAt)}</td>
+        <td class="o-tsm">${i.status==='pending'?(expired?'Expired':daysUntil(i.expiresAt)+'d left'):'—'}</td>
+        <td><span class="o-pill ${statusCls}">${statusLbl}</span></td>
+        <td>
+          ${i.status==='pending'?`<div class="o-fca o-g6">
+            <button class="o-btn o-bg o-bsm" data-action="resend-invite" data-id="${i.id}">Resend</button>
+            <button class="o-btn o-bda o-bsm" data-action="cancel-invite" data-id="${i.id}">Cancel</button>
+            <button class="o-btn o-bp o-bsm" data-action="simulate-accept" data-id="${i.id}">Simulate Accept</button>
+          </div>`:'—'}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const memberTb=document.getElementById('member-tbody');
+  if(!members.length){memberTb.innerHTML=`<tr><td colspan="5" class="o-empty-cell">No members yet.</td></tr>`;}
+  else{
+    memberTb.innerHTML=members.map(m=>{
+      const locNames=(m.locationIds||[]).map(id=>locations.find(l=>l.id===id)?.name).filter(Boolean);
+      return`<tr>
+<<<<<<< HEAD
+        <td><div class="o-fca o-g10"><div class="o-av o-av-sm">${m.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div><div><div class="o-fw6">${esc(m.name)}</div><div class="o-txs o-tm">${esc(m.email)}</div></div></div></td>
+=======
+        <td><div class="o-fca o-g10"><div class="o-av" class="o-av-sm">${m.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div><div><div class="o-fw6">${esc(m.name)}</div><div class="o-txs o-tm">${esc(m.email)}</div></div></div></td>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+        <td>${(ORG_ROLES.find(r=>r.id===m.orgRole)||{}).label||m.orgRole}</td>
+        <td class="o-tsm">${locNames.length?esc(locNames.join(', ')):'—'}</td>
+        <td><span class="o-pill ${m.status==='active'?'o-pg':'o-pgr'}">${m.status}</span></td>
+        <td class="o-tsm">${new Date(m.joinedAt).toLocaleDateString()}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+function resendInvite(id){
+  const in5=new Date();in5.setDate(in5.getDate()+5);
+  ODB.upd(OK.INVITES,id,{sentAt:new Date().toISOString(),expiresAt:in5.toISOString()});
+  const inv=ODB.find(OK.INVITES,id);
+  logAudit('invite_resent',`Invitation resent to ${inv.email}`);
+  renderTeam();orgToast(`Invitation resent to ${inv.email} ✅`,'s');
+}
+function cancelInvite(id){
+  const inv=ODB.find(OK.INVITES,id);
+  if(!confirm(`Cancel the invitation to ${inv.email}?`))return;
+  ODB.upd(OK.INVITES,id,{status:'cancelled'});
+  logAudit('invite_cancelled',`Invitation to ${inv.email} cancelled`);
+  renderTeam();orgToast('Invitation cancelled','w');
+}
+
+// ── ACCEPT INVITATION (simulated activation flow) ─────────────────
+function openAcceptInviteModal(inviteId){
+  const inv=ODB.find(OK.INVITES,inviteId);if(!inv)return;
+  document.getElementById('acc-email').value=inv.email;
+  document.getElementById('acc-pw').value='';
+  document.getElementById('acc-pw2').value='';
+  document.getElementById('acc-invite-id').value=inviteId;
+  document.getElementById('acc-alert').classList.add('o-hd');
+  openOrgModal('accept-invite-mo');
+}
+function confirmAcceptInvite(){
+  const inviteId=document.getElementById('acc-invite-id').value;
+  const pw=document.getElementById('acc-pw').value;
+  const pw2=document.getElementById('acc-pw2').value;
+  const alertEl=document.getElementById('acc-alert');
+  if(pw.length<8){alertEl.textContent='Password must be at least 8 characters.';alertEl.classList.remove('o-hd');return;}
+  if(pw!==pw2){alertEl.textContent='Passwords do not match.';alertEl.classList.remove('o-hd');return;}
+  const inv=ODB.find(OK.INVITES,inviteId);
+  ODB.upd(OK.INVITES,inviteId,{status:'accepted',acceptedAt:new Date().toISOString()});
+  ODB.push(OK.MEMBERS,{id:ouid('mem'),email:inv.email,name:inv.email.split('@')[0],companyId:inv.companyId,orgRole:inv.orgRole,status:'active',joinedAt:new Date().toISOString(),locationIds:inv.locationId?[inv.locationId]:[]});
+  logAudit('invite_accepted',`${inv.email} activated their account as ${(ORG_ROLES.find(r=>r.id===inv.orgRole)||{}).label}`);
+  closeOrgModal('accept-invite-mo');
+  renderTeam();
+  orgToast(`${inv.email} is now an active member ✅`,'s');
+}
+
+// ── INVITE WIZARD (email → role → location → confirm) ────────────
+let inviteWizardStep=1,inviteSelectedRole=null,inviteSelectedLoc=null;
+function openInviteModal(){
+  inviteWizardStep=1;inviteSelectedRole=null;inviteSelectedLoc=null;
+  document.getElementById('inv-email').value='';
+  document.getElementById('inv-alert').classList.add('o-hd');
+  const roleList=document.getElementById('inv-role-list');
+  roleList.innerHTML=ORG_ROLES.filter(r=>r.id!=='platform_super_admin').map(r=>`
+    <div class="o-fca o-g12 o-selectable" data-action="select-invite-role" data-role="${r.id}" id="inv-role-${r.id}">
+      <div class="o-flex1"><div class="o-fw6 o-tsm">${r.label}</div><div class="o-txs o-tm">${r.desc}</div></div>
+      <span class="o-txs o-tm" id="inv-role-check-${r.id}"></span>
+    </div>`).join('');
+  const locList=document.getElementById('inv-loc-list');
+  const locations=companyScoped(OK.LOCATIONS);
+  locList.innerHTML=locations.length?locations.map(l=>`
+    <div class="o-fca o-g12 o-selectable" data-action="select-invite-location" data-loc="${l.id}" id="inv-loc-${l.id}">
+      <div class="o-flex1"><div class="o-fw6 o-tsm">${esc(l.name)}</div><div class="o-txs o-tm">${esc(l.address||'')}</div></div>
+      <span class="o-txs o-tm" id="inv-loc-check-${l.id}"></span>
+    </div>`).join(''):`<p class="o-tsm o-tm">No locations yet — you can assign one later from Locations.</p>`;
+  renderInviteStep();
+  openOrgModal('invite-mo');
+}
+function selectInviteRole(roleId){
+  inviteSelectedRole=roleId;
+  ORG_ROLES.forEach(r=>{
+    const el=document.getElementById('inv-role-'+r.id);const chk=document.getElementById('inv-role-check-'+r.id);
+    if(!el)return;
+    el.classList.toggle('o-selectable-on',r.id===roleId);
+    if(chk)chk.textContent=r.id===roleId?'✓':'';
+  });
+}
+function selectInviteLocation(locId){
+  inviteSelectedLoc=locId;
+  companyScoped(OK.LOCATIONS).forEach(l=>{
+    const el=document.getElementById('inv-loc-'+l.id);const chk=document.getElementById('inv-loc-check-'+l.id);
+    if(!el)return;
+    el.classList.toggle('o-selectable-on',l.id===locId);
+    if(chk)chk.textContent=l.id===locId?'✓':'';
+  });
+}
+function renderInviteStep(){
+  document.querySelectorAll('.invite-step').forEach(el=>el.classList.toggle('on',+el.dataset.inviteStep===inviteWizardStep));
+  document.querySelectorAll('#invite-steps .o-step-dot').forEach(el=>{
+    const s=+el.dataset.step;
+    el.classList.toggle('active',s===inviteWizardStep);
+    el.classList.toggle('done',s<inviteWizardStep);
+  });
+  document.querySelectorAll('#invite-steps .o-step-line').forEach(el=>{
+    el.classList.toggle('done',+el.dataset.line<inviteWizardStep);
+  });
+  document.getElementById('inv-back-btn').style.display=inviteWizardStep>1?'inline-flex':'none';
+  document.getElementById('inv-next-btn').textContent=inviteWizardStep===4?'Send Invitation ✉️':'Continue →';
+  if(inviteWizardStep===4){
+    const roleLabel=(ORG_ROLES.find(r=>r.id===inviteSelectedRole)||{}).label||'—';
+    const loc=companyScoped(OK.LOCATIONS).find(l=>l.id===inviteSelectedLoc);
+    document.getElementById('inv-summary').innerHTML=`<div><b>Email:</b> ${esc(document.getElementById('inv-email').value)}</div><div class="o-mt8"><b>Role:</b> ${roleLabel}</div><div class="o-mt8"><b>Location:</b> ${loc?esc(loc.name):'Not assigned'}</div>`;
+  }
+}
+function inviteWizardNext(){
+  const alertEl=document.getElementById('inv-alert');alertEl.classList.add('o-hd');
+  if(inviteWizardStep===1){
+    const email=document.getElementById('inv-email').value.trim();
+    if(!email||!email.includes('@')){alertEl.textContent='Enter a valid email address.';alertEl.classList.remove('o-hd');return;}
+    const existingMember=companyScoped(OK.MEMBERS).find(m=>m.email.toLowerCase()===email.toLowerCase());
+    if(existingMember){alertEl.textContent='This person is already a member of this company.';alertEl.classList.remove('o-hd');return;}
+  }
+  if(inviteWizardStep===2&&!inviteSelectedRole){alertEl.textContent='Select a role to continue.';alertEl.classList.remove('o-hd');return;}
+  if(inviteWizardStep===4){sendInvite();return;}
+  inviteWizardStep++;renderInviteStep();
+}
+function inviteWizardBack(){if(inviteWizardStep>1){inviteWizardStep--;renderInviteStep();}}
+function sendInvite(){
+  const email=document.getElementById('inv-email').value.trim();
+  const in5=new Date();in5.setDate(in5.getDate()+5);
+  const invite={id:ouid('inv'),companyId:CURRENT_CO_ID,email,orgRole:inviteSelectedRole,locationId:inviteSelectedLoc,status:'pending',sentAt:new Date().toISOString(),expiresAt:in5.toISOString()};
+  ODB.push(OK.INVITES,invite);
+  logAudit('invite_sent',`Invitation sent to ${email}`);
+  closeOrgModal('invite-mo');
+  renderTeam();
+  orgToast(`Invitation sent to ${email} ✅`,'s');
+}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  ROLES & PERMISSIONS (centralized RBAC UI)                   ║
+// ╚══════════════════════════════════════════════════════════════╝
+function renderRoles(){
+<<<<<<< HEAD
+  document.getElementById('role-hierarchy').innerHTML=ORG_ROLES.map(r=>`<span class="o-pill o-pb o-pill-sm">Tier ${r.tier} · ${r.label}</span>`).join('');
+=======
+  document.getElementById('role-hierarchy').innerHTML=ORG_ROLES.map(r=>`<span class="o-pill o-pb" class="o-pill-sm">Tier ${r.tier} · ${r.label}</span>`).join('');
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+  const matrix=ODB.g(OK.PERMISSIONS)||defaultPermissionMatrix();
+  const roleCols=ORG_ROLES.filter(r=>r.id!=='platform_super_admin'); // super admin always has full access, not editable
+  let t=`<table><thead><tr><th>Permission</th>${roleCols.map(r=>`<th>${r.label}</th>`).join('')}</tr></thead><tbody>`;
+  PERMISSION_KEYS.forEach(p=>{
+    t+=`<tr><td>${p.label}</td>${roleCols.map(r=>`<td><input type="checkbox" class="perm-check" data-role="${r.id}" data-perm="${p.id}" ${matrix[r.id]?.[p.id]?'checked':''}/></td>`).join('')}</tr>`;
+  });
+  t+='</tbody></table>';
+  document.getElementById('perm-matrix').innerHTML=t;
+  // Wire checkbox changes (delegation dispatcher only listens for data-action on click/change of the element itself — checkboxes qualify via change event)
+  document.querySelectorAll('.perm-check').forEach(cb=>{
+    cb.addEventListener('change',()=>{
+      const matrix=ODB.g(OK.PERMISSIONS)||defaultPermissionMatrix();
+      if(!matrix[cb.dataset.role])matrix[cb.dataset.role]={};
+      matrix[cb.dataset.role][cb.dataset.perm]=cb.checked;
+      ODB.s(OK.PERMISSIONS,matrix);
+      logAudit('permission_changed',`${cb.checked?'Granted':'Revoked'} "${PERMISSION_KEYS.find(p=>p.id===cb.dataset.perm)?.label}" for ${ORG_ROLES.find(r=>r.id===cb.dataset.role)?.label}`);
+      if(cb.dataset.role===CU_ORG_ROLE)orgToast('Your own permissions changed — some pages may now be restricted.','w');
+    });
+  });
+}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  ORGANIZATION SETTINGS (data-driven, reusable panel builder)  ║
+// ║  One renderer function generates every settings tab from a    ║
+// ║  config array — this is the "no duplicated code" requirement  ║
+// ║  in practice: 14 categories, one implementation.               ║
+// ╚══════════════════════════════════════════════════════════════╝
+const SETTINGS_SCHEMA=[
+  {cat:'general',label:'General',fields:[
+    {key:'companyDisplayName',label:'Display Name',type:'text'},
+    {key:'dateFormat',label:'Date Format',type:'select',options:[['DD/MM/YYYY','DD/MM/YYYY'],['MM/DD/YYYY','MM/DD/YYYY'],['YYYY-MM-DD','YYYY-MM-DD']]},
+    {key:'weekStart',label:'Week Starts On',type:'select',options:[['monday','Monday'],['sunday','Sunday']]},
+  ]},
+  {cat:'branding',label:'Branding',fields:[
+    {key:'primaryColor',label:'Primary Color',type:'select',options:[['blue','Blue (default)'],['green','Green'],['purple','Purple']]},
+    {key:'showLogoOnPayslips',label:'Show logo on generated reports',type:'toggle'},
+  ]},
+  {cat:'attendance',label:'Attendance Rules',fields:[
+    {key:'gpsRequired',label:'Require GPS for punches',type:'toggle'},
+    {key:'geofenceRadius',label:'Geofence Radius (meters)',type:'number'},
+    {key:'allowUnscheduledPunch',label:'Allow punches with no scheduled shift',type:'toggle'},
+    {key:'lateToleranceMin',label:'Late Tolerance (minutes)',type:'number'},
+  ]},
+  {cat:'scheduling',label:'Scheduling Rules',fields:[
+    {key:'allowSelfSwap',label:'Allow employees to swap shifts',type:'toggle'},
+    {key:'requirePublishApproval',label:'Require owner approval before publishing',type:'toggle'},
+    {key:'minRestHours',label:'Minimum rest between shifts (hours)',type:'number'},
+  ]},
+  {cat:'workingHours',label:'Working Hours',fields:[
+    {key:'standardDayHours',label:'Standard Day (hours)',type:'number'},
+    {key:'standardWeekHours',label:'Standard Week (hours)',type:'number'},
+  ]},
+  {cat:'overtime',label:'Overtime Rules',fields:[
+    {key:'overtimeThresholdHours',label:'Overtime Threshold (hours/week)',type:'number'},
+    {key:'overtimeMultiplier',label:'Overtime Pay Multiplier',type:'number'},
+  ]},
+  {cat:'breaks',label:'Break Policies',fields:[
+    {key:'autoDeductBreaks',label:'Auto-deduct unpaid breaks',type:'toggle'},
+    {key:'defaultBreakMinutes',label:'Default Break Length (minutes)',type:'number'},
+  ]},
+  {cat:'notifications',label:'Notifications',fields:[
+    {key:'emailOnScheduleChange',label:'Email employees on schedule changes',type:'toggle'},
+    {key:'emailOnLeaveDecision',label:'Email employees on leave decisions',type:'toggle'},
+    {key:'smsAlerts',label:'SMS alerts (requires SMS provider)',type:'toggle'},
+  ]},
+  {cat:'security',label:'Security',fields:[
+    {key:'require2FA',label:'Require two-factor authentication',type:'toggle'},
+    {key:'sessionTimeoutMin',label:'Session Timeout (minutes)',type:'number'},
+    {key:'passwordMinLength',label:'Minimum Password Length',type:'number'},
+  ]},
+  {cat:'nfc',label:'NFC Configuration',fields:[
+    {key:'requireGpsWithNfc',label:'Require GPS confirmation with NFC punches',type:'toggle'},
+    {key:'nfcCooldownSeconds',label:'Duplicate-tap Cooldown (seconds)',type:'number'},
+  ]},
+  {cat:'locations',label:'Locations',fields:[],link:{page:'locations',label:'Manage locations →'}},
+  {cat:'roles',label:'Roles & Permissions',fields:[],link:{page:'roles',label:'Manage roles & permissions →'}},
+  {cat:'audit',label:'Audit Logs',fields:[],custom:'audit'},
+  {cat:'subscription',label:'Subscription',fields:[],custom:'subscription'},
+  {cat:'billing',label:'Billing',fields:[],placeholder:'Billing management (Stripe integration) is on the roadmap. This section is intentionally a placeholder.'},
+  {cat:'apikeys',label:'API Keys',fields:[],placeholder:'Public API access is on the roadmap. Keys will be generated here once available.'},
+];
+
+function renderSettingsPage(){
+  const tabs=document.getElementById('settings-tabs');
+  tabs.innerHTML=SETTINGS_SCHEMA.map((s,i)=>`<div class="o-tab ${i===0?'on':''}" data-action="settings-tab" data-tab="${s.cat}">${s.label}</div>`).join('');
+  const panels=document.getElementById('settings-panels');
+  panels.innerHTML=SETTINGS_SCHEMA.map((s,i)=>`<div class="o-settings-panel ${i===0?'on':''}" id="settings-panel-${s.cat}"></div>`).join('');
+  SETTINGS_SCHEMA.forEach(s=>renderSettingsPanel(s));
+}
+function switchSettingsTab(cat){
+  document.querySelectorAll('.o-tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===cat));
+  document.querySelectorAll('.o-settings-panel').forEach(p=>p.classList.toggle('on',p.id==='settings-panel-'+cat));
+}
+function renderSettingsPanel(schema){
+  const panel=document.getElementById('settings-panel-'+schema.cat);
+  const allSettings=ODB.g(OK.SETTINGS+CURRENT_CO_ID)||{};
+  const catData=allSettings[schema.cat]||{};
+
+  if(schema.placeholder){
+    panel.innerHTML=`<div class="o-card"><div class="o-empty"><div class="o-empty-ic">🚧</div><p>${schema.placeholder}</p></div></div>`;
+    return;
+  }
+  if(schema.custom==='audit'){
+    const audit=ODB.g(OK.AUDIT+CURRENT_CO_ID)||[];
+    panel.innerHTML=`<div class="o-card"><div class="o-chdr"><div class="o-ctt">Audit Log</div><div class="o-tsm o-tm">${audit.length} events recorded</div></div><div id="audit-list"></div></div>`;
+    document.getElementById('audit-list').innerHTML=!audit.length?`<p class="o-tsm o-tm">No audit events yet.</p>`:audit.map(a=>`<div class="o-tl-item"><div class="o-tl-dot"></div><div><div class="o-tl-text">${esc(a.detail)}</div><div class="o-tl-time">${a.by} · ${new Date(a.at).toLocaleString()}</div></div></div>`).join('');
+    return;
+  }
+  if(schema.custom==='subscription'){
+    const co=currentCompany();
+    const PC={starter:'o-pb',business:'o-pp',enterprise:'o-pg'};
+    panel.innerHTML=`<div class="o-card"><div class="o-chdr"><div class="o-ctt">Current Plan</div></div>
+<<<<<<< HEAD
+      <div class="o-fca o-g12 o-mb16"><span class="o-pill ${PC[co?.plan]||'o-pb'} o-pill-lg">${(co?.plan||'starter').toUpperCase()}</span></div>
+      <div class="o-g3">
+        <div class="o-card o-noshadow"><div class="o-fw7">Starter</div><div class="o-tsm o-tm o-mt8">Up to 10 employees</div></div>
+        <div class="o-card o-noshadow"><div class="o-fw7">Business</div><div class="o-tsm o-tm o-mt8">Up to 20 employees</div></div>
+        <div class="o-card o-noshadow"><div class="o-fw7">Enterprise</div><div class="o-tsm o-tm o-mt8">Unlimited + SSO</div></div>
+      </div>
+      <button class="o-btn o-bp o-mt16" onclick="window.open('billing.html','_blank')">Manage Billing & Subscription →</button>
+=======
+      <div class="o-fca o-g12 o-mb16"><span class="o-pill ${PC[co?.plan]||'o-pb'}" class="o-pill-lg">${(co?.plan||'starter').toUpperCase()}</span></div>
+      <div class="o-g3">
+        <div class="o-card" class="o-noshadow"><div class="o-fw7">Starter</div><div class="o-tsm o-tm o-mt8">Up to 10 employees</div></div>
+        <div class="o-card" class="o-noshadow"><div class="o-fw7">Business</div><div class="o-tsm o-tm o-mt8">Up to 20 employees</div></div>
+        <div class="o-card" class="o-noshadow"><div class="o-fw7">Enterprise</div><div class="o-tsm o-tm o-mt8">Unlimited + SSO</div></div>
+      </div>
+      <div class="o-hint o-mt16">Full self-serve plan changes require the Billing module (placeholder above).</div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    </div>`;
+    return;
+  }
+  if(schema.link){
+    panel.innerHTML=`<div class="o-card"><div class="o-empty"><div class="o-empty-ic">↗️</div><p>${schema.label} has its own dedicated workspace for the space it needs.</p><button class="o-btn o-bp o-mt12" data-action="go-org-page" data-page="${schema.link.page}">${schema.link.label}</button></div></div>`;
+    return;
+  }
+
+  panel.innerHTML=`<div class="o-card">
+    <div class="o-chdr"><div class="o-ctt">${schema.label}</div></div>
+    ${schema.fields.map(f=>{
+      if(f.type==='toggle'){
+        return`<div class="o-setting-row"><div><div class="o-setting-label">${f.label}</div></div><label class="o-switch"><input type="checkbox" data-action="toggle-setting" data-cat="${schema.cat}" data-key="${f.key}" ${catData[f.key]?'checked':''}/><span class="o-switch-slider"></span></label></div>`;
+      }
+      if(f.type==='select'){
+        return`<div class="o-fg"><label class="o-fl">${f.label}</label><select class="o-fs settings-input" data-cat="${schema.cat}" data-key="${f.key}">${f.options.map(([v,l])=>`<option value="${v}" ${catData[f.key]===v?'selected':''}>${l}</option>`).join('')}</select></div>`;
+      }
+      return`<div class="o-fg"><label class="o-fl">${f.label}</label><input type="${f.type}" class="o-fi settings-input" data-cat="${schema.cat}" data-key="${f.key}" value="${catData[f.key]??''}"/></div>`;
+    }).join('')}
+    <button class="o-btn o-bp o-mt8" data-action="save-settings-cat" data-cat="${schema.cat}">Save ${schema.label}</button>
+  </div>`;
+}
+function toggleSetting(cat,key,el){
+  const allSettings=ODB.g(OK.SETTINGS+CURRENT_CO_ID)||{};
+  if(!allSettings[cat])allSettings[cat]={};
+  allSettings[cat][key]=el.checked;
+  ODB.s(OK.SETTINGS+CURRENT_CO_ID,allSettings);
+  logAudit('settings_changed',`${cat} → ${key} set to ${el.checked}`);
+}
+function saveSettingsCategory(cat){
+  const allSettings=ODB.g(OK.SETTINGS+CURRENT_CO_ID)||{};
+  if(!allSettings[cat])allSettings[cat]={};
+  document.querySelectorAll(`.settings-input[data-cat="${cat}"]`).forEach(inp=>{
+    const key=inp.dataset.key;
+    allSettings[cat][key]=inp.type==='number'?parseFloat(inp.value)||0:inp.value;
+  });
+  ODB.s(OK.SETTINGS+CURRENT_CO_ID,allSettings);
+  logAudit('settings_changed',`${cat} settings saved`);
+  orgToast(`${SETTINGS_SCHEMA.find(s=>s.cat===cat)?.label||cat} settings saved ✅`,'s');
+}
+
+// ── NOTIFICATION SYSTEM (additive integration) ──────────────────────
+function initNotifications(){
+  if(typeof NotifUI==='undefined')return;
+  const mountEl=document.getElementById('ntf-mount');
+  if(!mountEl)return;
+  NotifUI.mount({containerEl:mountEl,email:CU.email,companyId:CURRENT_CO_ID,canAnnounce:canOrg('invite_users')});
+  if(typeof EventMgr!=='undefined')EventMgr.startAutomationScheduler();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  seedOrg();
+  initOrgUser();
+  renderCompanySwitcher();
+  goOrgPage('overview');
+  initNotifications();
+});
+</script></body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SmartTime — Platform Admin</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="authService.js"></script>
+<script src="sessionManager.js"></script>
+<script src="userService.js"></script>
+<script src="permissionService.js"></script>
+<script src="subscriptionService.js"></script>
+<script src="superAdminService.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0F172A;--s500:#64748B;--s400:#94A3B8;--s200:#E2E8F0;--s100:#F1F5F9;--s50:#F8FAFC;--white:#FFF;--purple:#8B5CF6;--purple-lt:#F5F3FF;--green:#10B981;--green-lt:#ECFDF5;--amber:#F59E0B;--amber-lt:#FFFBEB;--red:#EF4444;--red-lt:#FEF2F2;--r:10px;--rl:14px}
+body{font-family:'Inter',sans-serif;background:var(--s50);color:var(--ink)}
+.pa-shell{max-width:1100px;margin:0 auto;padding:32px 20px}
+.pa-hdr{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.pa-badge{background:var(--purple);color:#fff;font-weight:800;font-size:11px;padding:5px 10px;border-radius:100px;letter-spacing:.5px}
+.pa-title{font-size:22px;font-weight:800}
+.pa-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+@media(max-width:900px){.pa-g4{grid-template-columns:repeat(2,1fr)}}
+.pa-kpi{background:var(--white);border:1px solid var(--s200);border-radius:var(--rl);padding:18px;position:relative;overflow:hidden}
+.pa-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--purple)}
+.pa-kv{font-size:1.7rem;font-weight:800}
+.pa-kl{font-size:10.5px;color:var(--s400);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
+.pa-card{background:var(--white);border:1px solid var(--s200);border-radius:var(--rl);padding:22px;margin-bottom:20px}
+.pa-tw{overflow-x:auto;border:1px solid var(--s200);border-radius:var(--rl)}
+.pa-tw table{width:100%;border-collapse:collapse;font-size:13px}
+.pa-tw th{background:var(--s50);padding:10px 14px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--s400)}
+.pa-tw td{padding:11px 14px;border-top:1px solid var(--s100)}
+.pa-pill{display:inline-flex;padding:3px 10px;border-radius:100px;font-size:10.5px;font-weight:700}
+.pa-p-trial{background:var(--amber-lt);color:#92400E}.pa-p-active{background:var(--green-lt);color:var(--green)}
+.pa-p-past_due,.pa-p-suspended{background:var(--red-lt);color:var(--red)}.pa-p-cancelled,.pa-p-archived{background:var(--s100);color:var(--s500)}
+.pa-denied{text-align:center;padding:60px 20px}
+</style>
+</head>
+<body>
+<div class="pa-shell" id="pa-shell">
+  <div class="pa-hdr"><span class="pa-badge">PLATFORM ADMIN</span><div class="pa-title">SmartTime Platform Overview</div></div>
+  <div class="pa-g4" id="pa-kpis"></div>
+  <div class="pa-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:14px">All Companies</div>
+    <div class="pa-tw"><table><thead><tr><th>Company</th><th>Plan</th><th>Status</th><th>Members</th></tr></thead><tbody id="pa-companies-body"></tbody></table></div>
+  </div>
+  <div class="pa-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:14px">System Health</div>
+    <div id="pa-health"></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+  if(!SessionManager.isAuthenticated()){location.href='login.html';return;}
+  if(typeof SuperAdminSvc==='undefined'||!SuperAdminSvc._requirePlatformAdmin()){
+    document.getElementById('pa-shell').innerHTML=`<div class="pa-denied"><div style="font-size:40px;margin-bottom:12px">🔒</div><div style="font-size:16px;font-weight:700">Platform Admin access required</div><div style="font-size:13px;color:var(--s400);margin-top:6px">This panel is restricted to the platform_super_admin role.</div><button style="margin-top:20px;padding:10px 20px;border-radius:10px;border:none;background:#2563EB;color:#fff;font-weight:600;cursor:pointer" onclick="location.href='app.html'">← Back to Dashboard</button></div>`;
+    return;
+  }
+  render();
+});
+
+function render(){
+  const overview=SuperAdminSvc.getPlatformOverview();
+  document.getElementById('pa-kpis').innerHTML=`
+    <div class="pa-kpi"><div class="pa-kv">${overview.totalCompanies}</div><div class="pa-kl">Total Companies</div></div>
+    <div class="pa-kpi"><div class="pa-kv">$${overview.mrr.toLocaleString()}</div><div class="pa-kl">MRR</div></div>
+    <div class="pa-kpi"><div class="pa-kv">$${overview.arr.toLocaleString()}</div><div class="pa-kl">ARR</div></div>
+    <div class="pa-kpi"><div class="pa-kv">${overview.activeSubscriptions}</div><div class="pa-kl">Active Subscriptions</div></div>
+    <div class="pa-kpi"><div class="pa-kv">${overview.trialCompanies}</div><div class="pa-kl">On Trial</div></div>
+    <div class="pa-kpi"><div class="pa-kv">${overview.pastDueCompanies}</div><div class="pa-kl">Past Due</div></div>
+    <div class="pa-kpi"><div class="pa-kv">${overview.cancelledCompanies}</div><div class="pa-kl">Cancelled</div></div>
+    <div class="pa-kpi"><div class="pa-kv">${overview.totalEmployees}</div><div class="pa-kl">Total Employees</div></div>
+  `;
+
+  const{companies}=SuperAdminSvc.listAllCompanies();
+  document.getElementById('pa-companies-body').innerHTML=!companies.length?'<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--s400)">No companies yet.</td></tr>':
+    companies.map(c=>`<tr><td style="font-weight:600">${esc(c.name)}</td><td>${(c.subscription?.planId||'starter').toUpperCase()}</td><td><span class="pa-pill pa-p-${c.subscription?.state||'trial'}">${(c.subscription?.state||'trial').replace('_',' ')}</span></td><td>${c.memberCount}</td></tr>`).join('');
+
+  document.getElementById('pa-health').innerHTML=`
+    <div style="font-size:13px;color:var(--s500);line-height:1.8">
+      This environment is running in ${typeof AuthSvc!=='undefined'&&AuthSvc.isEnabled()?'<b style="color:var(--green)">connected</b>':'<b style="color:var(--amber)">local-only</b>'} mode.<br/>
+      Real-time system health monitoring (security_events / system_logs instrumentation) is designed but not yet wired to a live provider — see platform-admin.md for details.
+    </div>`;
+}
+function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;}
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SmartTime — Set Up Your Workspace</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<script src="authService.js"></script>
+<script src="sessionManager.js"></script>
+<script src="userService.js"></script>
+<script src="permissionService.js"></script>
+<script src="subscriptionService.js"></script>
+<script src="stripeService.js"></script>
+<script src="emailService.js"></script>
+<script src="onboardingService.js"></script>
+<script src="invitationService.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#2563EB;--blue-dk:#1D4ED8;--blue-lt:#EFF6FF;--ink:#0F172A;--s500:#64748B;--s400:#94A3B8;--s300:#CBD5E1;--s200:#E2E8F0;--s100:#F1F5F9;--s50:#F8FAFC;--white:#FFF;--green:#10B981;--red:#EF4444;--r:10px;--rl:16px}
+body{font-family:'Inter',sans-serif;background:var(--s50);color:var(--ink);min-height:100vh}
+.ob-shell{max-width:640px;margin:0 auto;padding:40px 20px}
+.ob-brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:28px}
+.ob-brand-badge{background:var(--blue);color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:8px}
+.ob-brand-name{font-weight:800;font-size:17px}
+.ob-progress-wrap{margin-bottom:32px}
+.ob-progress-track{height:6px;background:var(--s200);border-radius:4px;overflow:hidden}
+.ob-progress-fill{height:100%;background:var(--blue);border-radius:4px;transition:width .3s}
+.ob-progress-label{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--s400);font-weight:600}
+.ob-card{background:var(--white);border:1px solid var(--s200);border-radius:var(--rl);padding:32px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ob-step-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.ob-step-sub{font-size:13px;color:var(--s400);margin-bottom:24px}
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--s500);margin-bottom:6px}
+.fi,.fs{width:100%;padding:11px 14px;border:1.5px solid var(--s200);border-radius:var(--r);font-family:inherit;font-size:14px;outline:none;background:var(--white)}
+.fi:focus,.fs:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.fr{grid-template-columns:1fr}}
+.ob-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:520px){.ob-plan-grid{grid-template-columns:1fr}}
+.ob-plan-card{border:1.5px solid var(--s200);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .15s}
+.ob-plan-card:hover{border-color:var(--s300)}
+.ob-plan-card.on{border-color:var(--blue);background:var(--blue-lt)}
+.ob-plan-name{font-weight:700;font-size:14px}
+.ob-plan-price{font-size:22px;font-weight:800;margin-top:4px}
+.ob-plan-price span{font-size:12px;font-weight:500;color:var(--s400)}
+.ob-plan-features{font-size:11px;color:var(--s500);margin-top:8px;line-height:1.6}
+.ob-cycle-toggle{display:flex;gap:8px;margin-bottom:16px;background:var(--s100);padding:4px;border-radius:100px;width:fit-content}
+.ob-cycle-opt{padding:7px 16px;border-radius:100px;font-size:12px;font-weight:600;cursor:pointer;color:var(--s500)}
+.ob-cycle-opt.on{background:var(--white);color:var(--blue);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ob-actions{display:flex;justify-content:space-between;align-items:center;margin-top:28px}
+.btn{padding:11px 22px;border-radius:var(--r);font-family:inherit;font-size:14px;font-weight:600;border:none;cursor:pointer}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-dk)}
+.btn-ghost{background:none;color:var(--s500)}.btn-ghost:hover{color:var(--ink)}
+.err{background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;border-radius:var(--r);padding:10px 14px;font-size:13px;margin-bottom:16px;display:none}
+.err.show{display:block}
+.ob-skip{text-align:center;margin-top:14px}
+.ob-skip a{font-size:12px;color:var(--s400);text-decoration:underline;cursor:pointer}
+.ob-manager-list{margin-top:8px}
+.ob-manager-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--s100);font-size:13px}
+.ob-done-icon{font-size:48px;text-align:center;margin-bottom:12px}
+.ob-notconfig{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:var(--r);padding:11px 14px;font-size:13px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="ob-shell">
+  <div class="ob-brand"><div class="ob-brand-badge">ST</div><div class="ob-brand-name">SmartTime</div></div>
+  <div class="ob-progress-wrap">
+    <div class="ob-progress-track"><div class="ob-progress-fill" id="ob-progress-fill" style="width:0%"></div></div>
+    <div class="ob-progress-label"><span id="ob-step-label">Step 1 of 9</span><span id="ob-step-name">Company Details</span></div>
+  </div>
+
+  <div class="ob-card" id="ob-card">
+    <!-- content injected per step by renderStep() -->
+  </div>
+</div>
+
+<script>
+let CTX={companyId:null,authorEmail:null,companyName:null};
+
+window.addEventListener('DOMContentLoaded',async ()=>{
+  if(!SessionManager.isAuthenticated()){location.href='login.html';return;}
+  const user=SessionManager.getUser();
+  CTX.authorEmail=user.email;
+  // Resolve the company created at signup (see login.html's
+  // createCompanyForNewOwner) — onboarding continues that flow, it
+  // doesn't create a second company.
+  const members=JSON.parse(localStorage.getItem('st3_members')||'[]');
+  const member=members.find(m=>m.email===user.email);
+  CTX.companyId=member?.companyId||localStorage.getItem('st3_current_company');
+  const companies=JSON.parse(localStorage.getItem('st3_companies')||'[]');
+  CTX.companyName=companies.find(c=>c.id===CTX.companyId)?.name||user.company||'';
+
+  OnboardingSvc.startOrResume(CTX.companyId);
+  renderStep();
+});
+
+function renderStep(){
+  const step=OnboardingSvc.getCurrentStep();
+  const state=OnboardingSvc.getState();
+  document.getElementById('ob-progress-fill').style.width=OnboardingSvc.progressPercent()+'%';
+  const idx=OnboardingSvc.STEPS.findIndex(s=>s.id===step.id);
+  document.getElementById('ob-step-label').textContent=`Step ${idx+1} of ${OnboardingSvc.STEPS.length-1}`;
+  document.getElementById('ob-step-name').textContent=step.label;
+
+  const renderers={
+    company:renderCompanyStep,locale:renderLocaleStep,industry:renderIndustryStep,
+    branding:renderBrandingStep,location:renderLocationStep,plan:renderPlanStep,
+    payment:renderPaymentStep,manager:renderManagerStep,done:renderDoneStep,
+  };
+  (renderers[step.id]||renderCompanyStep)(state.data[step.id]||{});
+}
+
+function stepShell(title,sub,bodyHtml,{showBack=true,nextLabel='Continue →',showSkip=false,skipFn=null}={}){
+  document.getElementById('ob-card').innerHTML=`
+    <div class="ob-step-title">${title}</div>
+    <div class="ob-step-sub">${sub}</div>
+    <div class="err" id="ob-err"></div>
+    ${bodyHtml}
+    <div class="ob-actions">
+      ${showBack?'<button class="btn btn-ghost" onclick="handleBack()">← Back</button>':'<span></span>'}
+      <button class="btn btn-primary" id="ob-next-btn" onclick="handleNext()">${nextLabel}</button>
+    </div>
+    ${showSkip?`<div class="ob-skip"><a onclick="(${skipFn})()">Skip for now</a></div>`:''}
+  `;
+}
+function showErr(msg){const e=document.getElementById('ob-err');e.textContent=msg;e.classList.add('show');}
+
+// ── STEP RENDERERS ──────────────────────────────────────────────
+function renderCompanyStep(d){
+  stepShell('Tell us about your company','This appears on reports, invoices, and your team\'s login screen.',`
+    <div class="fg"><label class="fl">Company Name *</label><input class="fi" id="f-companyName" value="${d.companyName||CTX.companyName||''}"/></div>
+    <div class="fg"><label class="fl">Legal Name</label><input class="fi" id="f-legalName" value="${d.legalName||''}" placeholder="If different from company name"/></div>
+    <div class="fg"><label class="fl">Business Number</label><input class="fi" id="f-businessNumber" value="${d.businessNumber||''}" placeholder="Optional"/></div>
+  `,{showBack:false});
+}
+function renderLocaleStep(d){
+  stepShell('Where do you operate?','This sets your default timezone, currency, and language.',`
+    <div class="fr">
+      <div class="fg"><label class="fl">Country *</label><select class="fs" id="f-country">
+        <option value="CA" ${d.country==='CA'?'selected':''}>Canada</option>
+        <option value="US" ${d.country==='US'?'selected':''}>United States</option>
+        <option value="FR" ${d.country==='FR'?'selected':''}>France</option>
+        <option value="GB" ${d.country==='GB'?'selected':''}>United Kingdom</option>
+        <option value="AU" ${d.country==='AU'?'selected':''}>Australia</option>
+      </select></div>
+      <div class="fg"><label class="fl">Province / State</label><input class="fi" id="f-province" value="${d.province||''}"/></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Timezone *</label><select class="fs" id="f-timezone">
+        <option ${d.timezone==='America/Toronto'?'selected':''}>America/Toronto</option>
+        <option ${d.timezone==='America/Winnipeg'?'selected':''}>America/Winnipeg</option>
+        <option ${d.timezone==='America/Edmonton'?'selected':''}>America/Edmonton</option>
+        <option ${d.timezone==='America/Vancouver'?'selected':''}>America/Vancouver</option>
+        <option ${d.timezone==='Europe/Paris'?'selected':''}>Europe/Paris</option>
+        <option ${d.timezone==='Europe/London'?'selected':''}>Europe/London</option>
+      </select></div>
+      <div class="fg"><label class="fl">Currency</label><select class="fs" id="f-currency">
+        <option ${d.currency==='CAD'?'selected':''}>CAD</option><option ${d.currency==='USD'?'selected':''}>USD</option>
+        <option ${d.currency==='EUR'?'selected':''}>EUR</option><option ${d.currency==='GBP'?'selected':''}>GBP</option>
+      </select></div>
+    </div>
+    <div class="fg"><label class="fl">Language</label><select class="fs" id="f-language"><option ${d.language==='en'?'selected':''}>English</option><option ${d.language==='fr'?'selected':''}>Français</option></select></div>
+  `);
+}
+function renderIndustryStep(d){
+  stepShell('What industry are you in?','Helps us tailor default policies and holiday calendars.',`
+    <div class="fg"><label class="fl">Industry *</label><select class="fs" id="f-industry">
+      ${['retail','restaurant','warehouse','healthcare','construction','security','cleaning','other'].map(i=>`<option value="${i}" ${d.industry===i?'selected':''}>${i.charAt(0).toUpperCase()+i.slice(1)}</option>`).join('')}
+    </select></div>
+    <div class="fg"><label class="fl">Company Size</label><select class="fs" id="f-size">
+      ${['1-10','11-50','51-200','201-500','500+'].map(s=>`<option value="${s}" ${d.size===s?'selected':''}>${s} employees</option>`).join('')}
+    </select></div>
+  `);
+}
+function renderBrandingStep(d){
+  stepShell('Business details','Optional — you can fill these in later from Organization Settings.',`
+    <div class="fg"><label class="fl">Business Address</label><input class="fi" id="f-address" value="${d.address||''}"/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Phone</label><input class="fi" id="f-phone" value="${d.phone||''}"/></div>
+      <div class="fg"><label class="fl">Website</label><input class="fi" id="f-website" value="${d.website||''}" placeholder="https://"/></div>
+    </div>
+    <div class="fg"><label class="fl">Logo Initials</label><input class="fi" id="f-logoInitials" maxlength="2" value="${d.logoInitials||''}" placeholder="e.g. AC"/></div>
+  `,{showSkip:true,skipFn:'()=>{handleNext(true)}'});
+}
+function renderLocationStep(d){
+  stepShell('Add your first location','You can add more locations anytime from Organization Admin.',`
+    <div class="fg"><label class="fl">Location Name *</label><input class="fi" id="f-locationName" value="${d.locationName||''}" placeholder="e.g. Downtown Store"/></div>
+    <div class="fg"><label class="fl">Address *</label><input class="fi" id="f-address2" value="${d.address||''}"/></div>
+  `);
+}
+function renderPlanStep(d){
+  const cycle=d.billingCycle||'monthly';
+  const plans=SubscriptionSvc.listPlans();
+  stepShell('Choose a plan','Start with a 14-day free trial — no charge until it ends.',`
+    <div class="ob-cycle-toggle">
+      <div class="ob-cycle-opt ${cycle==='monthly'?'on':''}" onclick="selectCycle('monthly')">Monthly</div>
+      <div class="ob-cycle-opt ${cycle==='yearly'?'on':''}" onclick="selectCycle('yearly')">Yearly (save 2 months)</div>
+    </div>
+    <div class="ob-plan-grid" id="ob-plan-grid">
+      ${plans.map(p=>{
+        const price=cycle==='yearly'?p.priceYearly:p.priceMonthly;
+        return`<div class="ob-plan-card ${d.planId===p.id?'on':''}" data-plan="${p.id}" onclick="selectPlan('${p.id}')">
+          <div class="ob-plan-name">${p.label}</div>
+          <div class="ob-plan-price">${price===null?'Custom':'$'+price}${price!==null?`<span>/${cycle==='yearly'?'yr':'mo'}</span>`:''}</div>
+          <div class="ob-plan-features">Up to ${p.limits.maxEmployees===Infinity?'unlimited':p.limits.maxEmployees} employees<br/>Up to ${p.limits.maxLocations===Infinity?'unlimited':p.limits.maxLocations} location(s)</div>
+        </div>`;
+      }).join('')}
+    </div>
+  `);
+}
+function selectCycle(c){OnboardingSvc.saveStepData('plan',{billingCycle:c});renderStep();}
+function selectPlan(id){
+  document.querySelectorAll('.ob-plan-card').forEach(el=>el.classList.toggle('on',el.dataset.plan===id));
+  OnboardingSvc.saveStepData('plan',{planId:id});
+}
+function renderPaymentStep(d){
+  const configured=typeof StripeSvc!=='undefined'&&StripeSvc.isEnabled();
+  stepShell('Add a payment method','You won\'t be charged until your 14-day trial ends.',`
+    ${!configured?'<div class="ob-notconfig">⚙ Payment processing is not configured for this deployment. You can continue without payment — your trial will still start.</div>':''}
+    <div class="fg" style="text-align:center;padding:20px 0">
+      <div style="font-size:40px;margin-bottom:12px">💳</div>
+      <p style="font-size:13px;color:var(--s500)">Clicking continue opens Stripe's secure checkout in a new step.</p>
+    </div>
+  `,{nextLabel:configured?'Continue to Payment →':'Continue without payment →'});
+}
+function renderManagerStep(d){
+  stepShell('Invite your first manager','Optional — they\'ll get an email to set up their account.',`
+    <div class="fg"><label class="fl">Manager Email</label><input class="fi" id="f-managerEmail" value="${d.managerEmail||''}" placeholder="manager@yourcompany.com"/></div>
+    <div class="fg"><label class="fl">Role</label><select class="fs" id="f-managerRole">
+      <option value="store_manager">Store Manager</option><option value="regional_manager">Regional Manager</option><option value="hr_administrator">HR Administrator</option>
+    </select></div>
+  `,{showSkip:true,skipFn:'()=>{handleNext(true)}'});
+}
+function renderDoneStep(){
+  document.getElementById('ob-card').innerHTML=`
+    <div class="ob-done-icon">🎉</div>
+    <div class="ob-step-title" style="text-align:center">You're all set!</div>
+    <div class="ob-step-sub" style="text-align:center">Your SmartTime workspace is ready to go.</div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="finishOnboarding()">Open Dashboard →</button>
+  `;
+}
+
+// ── NAVIGATION / SAVE ────────────────────────────────────────────
+function handleBack(){OnboardingSvc.prevStep();renderStep();}
+async function handleNext(skip){
+  document.getElementById('ob-err')?.classList.remove('show');
+  const step=OnboardingSvc.getCurrentStep();
+  const btn=document.getElementById('ob-next-btn');
+
+  if(!skip){
+    const collected=collectStepFields(step.id);
+    if(collected)OnboardingSvc.saveStepData(step.id,collected);
+    const errors=OnboardingSvc.validateStep(step.id,OnboardingSvc.getState().data[step.id]);
+    if(errors.length){showErr(errors[0]);return;}
+  }
+
+  if(step.id==='payment'&&!skip){
+    if(typeof StripeSvc!=='undefined'&&StripeSvc.isEnabled()){
+      btn.disabled=true;btn.textContent='Redirecting…';
+      const planData=OnboardingSvc.getState().data.plan;
+      const{error}=await StripeSvc.startCheckout({
+        companyId:CTX.companyId,planId:planData.planId,billingCycle:planData.billingCycle||'monthly',
+        successUrl:location.origin+location.pathname+'?checkout=success',
+        cancelUrl:location.href,
+        authToken:SessionManager.getSession()?.token,
+      });
+      btn.disabled=false;btn.textContent='Continue to Payment →';
+      if(error){showErr(error.message);return;}
+      return; // redirect in progress
+    }
+  }
+  if(step.id==='manager'&&!skip){
+    const d=OnboardingSvc.getState().data.manager;
+    if(d?.managerEmail){
+      InvitationSvc.createInvite({companyId:CTX.companyId,email:d.managerEmail,orgRole:d.managerRole||'store_manager',inviterName:SessionManager.getUser().name,companyName:CTX.companyName});
+    }
+  }
+  if(step.id==='plan'&&!SubscriptionSvc.getSubscription(CTX.companyId)){
+    const d=OnboardingSvc.getState().data.plan;
+    SubscriptionSvc.startTrial(CTX.companyId,d?.planId||'starter');
+  }
+
+  OnboardingSvc.nextStep();
+  renderStep();
+}
+function collectStepFields(stepId){
+  const map={
+    company:{companyName:'f-companyName',legalName:'f-legalName',businessNumber:'f-businessNumber'},
+    locale:{country:'f-country',province:'f-province',timezone:'f-timezone',currency:'f-currency',language:'f-language'},
+    industry:{industry:'f-industry',size:'f-size'},
+    branding:{address:'f-address',phone:'f-phone',website:'f-website',logoInitials:'f-logoInitials'},
+    location:{locationName:'f-locationName',address:'f-address2'},
+    manager:{managerEmail:'f-managerEmail',managerRole:'f-managerRole'},
+  };
+  const fields=map[stepId];if(!fields)return null;
+  const out={};
+  Object.entries(fields).forEach(([key,id])=>{const el=document.getElementById(id);if(el)out[key]=el.value;});
+  return out;
+}
+function finishOnboarding(){
+  OnboardingSvc.clear();
+  location.href='app.html';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+/* ══════════════════════════════════════════════════════════════════
+   SmartTime — analytics-ui.css
+   Self-scoped tokens (--ax-*), same portability pattern as
+   notification-ui.css — drops into app.html without depending on its
+   internal variable names.
+   ══════════════════════════════════════════════════════════════════ */
+.ax-scope{
+  --ax-blue:#2563EB;--ax-blue-dk:#1D4ED8;--ax-blue-lt:#EFF6FF;--ax-blue-md:#DBEAFE;
+  --ax-ink:#0F172A;--ax-s500:#64748B;--ax-s400:#94A3B8;--ax-s300:#CBD5E1;--ax-s200:#E2E8F0;--ax-s100:#F1F5F9;--ax-s50:#F8FAFC;
+  --ax-white:#FFFFFF;--ax-green:#10B981;--ax-green-lt:#ECFDF5;
+  --ax-red:#EF4444;--ax-red-lt:#FEF2F2;--ax-amber:#F59E0B;--ax-amber-lt:#FFFBEB;
+  --ax-purple:#8B5CF6;--ax-purple-lt:#F5F3FF;
+  --ax-r:10px;--ax-rl:14px;--ax-rx:18px;
+  --ax-sh:0 1px 3px rgba(0,0,0,.06);--ax-shl:0 16px 48px rgba(0,0,0,.12);
+  --ax-ease:cubic-bezier(.22,1,.36,1);
+  font-family:'Inter',system-ui,sans-serif;color:var(--ax-ink);
+}
+.ax-scope *{box-sizing:border-box}
+
+/* ── LAYOUT ── */
+.ax-section{margin-bottom:24px}
+.ax-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ax-title{font-size:16px;font-weight:700}
+.ax-sub{font-size:12px;color:var(--ax-s400);margin-top:2px}
+.ax-card{background:var(--ax-white);border:1px solid var(--ax-s200);border-radius:var(--ax-rl);padding:20px;box-shadow:var(--ax-sh)}
+.ax-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ax-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ax-g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.ax-g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.ax-g4,.ax-g3,.ax-g2{grid-template-columns:1fr}}
+
+/* ── KPI CARDS ── */
+.ax-kpi{background:var(--ax-white);border:1px solid var(--ax-s200);border-radius:var(--ax-rl);padding:16px;position:relative;overflow:hidden;box-shadow:var(--ax-sh)}
+.ax-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.ax-kpi-blue::before{background:var(--ax-blue)}.ax-kpi-green::before{background:var(--ax-green)}
+.ax-kpi-amber::before{background:var(--ax-amber)}.ax-kpi-red::before{background:var(--ax-red)}
+.ax-kpi-purple::before{background:var(--ax-purple)}
+.ax-kv{font-size:1.6rem;font-weight:700;line-height:1;letter-spacing:-.5px}
+.ax-kl{font-size:10.5px;color:var(--ax-s400);font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-top:6px}
+.ax-kv-red{color:var(--ax-red)}.ax-kv-green{color:var(--ax-green)}.ax-kv-amber{color:var(--ax-amber)}
+
+/* ── TABS ── */
+.ax-tabs{display:flex;gap:6px;border-bottom:1px solid var(--ax-s200);margin-bottom:18px;overflow-x:auto}
+.ax-tab{padding:9px 16px;font-size:13px;font-weight:600;color:var(--ax-s500);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.ax-tab:hover{color:var(--ax-ink)}
+.ax-tab.ax-on{color:var(--ax-blue);border-bottom-color:var(--ax-blue)}
+.ax-panel{display:none}
+.ax-panel.ax-on{display:block}
+
+/* ── CHARTS (CSS-only, no libraries) ── */
+.ax-bar-chart{display:flex;align-items:flex-end;gap:6px;height:140px}
+.ax-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ax-bar{width:100%;border-radius:4px 4px 0 0;min-height:3px;background:var(--ax-blue);transition:height .4s var(--ax-ease)}
+.ax-bar-lbl{font-size:9.5px;color:var(--ax-s400);white-space:nowrap}
+.ax-hbar-row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.ax-hbar-label{font-size:12px;font-weight:600;min-width:110px;flex-shrink:0}
+.ax-hbar-track{flex:1;height:8px;background:var(--ax-s100);border-radius:4px;overflow:hidden}
+.ax-hbar-fill{height:100%;border-radius:4px;background:var(--ax-blue);transition:width .4s}
+.ax-hbar-val{font-size:11.5px;font-weight:700;min-width:52px;text-align:right;color:var(--ax-s500)}
+.ax-donut{display:flex;align-items:center;gap:20px}
+.ax-donut-legend{flex:1;display:flex;flex-direction:column;gap:8px}
+.ax-legend-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.ax-legend-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+
+/* ── FILTERS ── */
+.ax-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.ax-fi,.ax-fs{padding:8px 12px;border:1.5px solid var(--ax-s200);border-radius:var(--ax-r);font-family:inherit;font-size:12.5px;color:var(--ax-ink);background:var(--ax-white);outline:none}
+.ax-fi:focus,.ax-fs:focus{border-color:var(--ax-blue)}
+
+/* ── TABLE ── */
+.ax-tw{overflow-x:auto;border:1px solid var(--ax-s200);border-radius:var(--ax-rl)}
+.ax-tw table{width:100%;border-collapse:collapse;font-size:13px}
+.ax-tw thead th{background:var(--ax-s50);padding:10px 13px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ax-s400);border-bottom:1px solid var(--ax-s200);white-space:nowrap}
+.ax-tw tbody td{padding:11px 13px;border-bottom:1px solid var(--ax-s100);vertical-align:middle}
+.ax-tw tbody tr:last-child td{border-bottom:none}
+.ax-tw tbody tr:hover td{background:var(--ax-s50);cursor:pointer}
+
+/* ── PILLS ── */
+.ax-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
+.ax-pg{background:var(--ax-green-lt);color:var(--ax-green)}
+.ax-pr{background:var(--ax-red-lt);color:var(--ax-red)}
+.ax-pw{background:var(--ax-amber-lt);color:#D97706}
+.ax-pb{background:var(--ax-blue-lt);color:var(--ax-blue)}
+.ax-pgr{background:var(--ax-s100);color:var(--ax-s500)}
+.ax-pp{background:var(--ax-purple-lt);color:var(--ax-purple)}
+
+/* ── BUTTONS ── */
+.ax-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:var(--ax-r);font-family:inherit;font-size:12.5px;font-weight:600;border:none;cursor:pointer;transition:all .15s}
+.ax-btn-primary{background:var(--ax-blue);color:#fff}.ax-btn-primary:hover{background:var(--ax-blue-dk)}
+.ax-btn-ghost{background:var(--ax-white);color:var(--ax-s500);border:1.5px solid var(--ax-s200)}.ax-btn-ghost:hover{background:var(--ax-s50);color:var(--ax-ink)}
+.ax-btn-sm{padding:6px 11px;font-size:11.5px}
+
+/* ── EMPLOYEE PROFILE CARD ── */
+.ax-emp-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--ax-s200);border-radius:var(--ax-r);cursor:pointer;transition:all .15s}
+.ax-emp-row:hover{border-color:var(--ax-blue);background:var(--ax-blue-lt)}
+.ax-emp-av{width:36px;height:36px;border-radius:50%;background:var(--ax-blue-md);color:var(--ax-blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.ax-emp-name{font-size:13px;font-weight:600}
+.ax-emp-sub{font-size:11px;color:var(--ax-s400)}
+.ax-emp-score{margin-left:auto;font-size:18px;font-weight:700}
+
+/* ── INSIGHT CARDS ── */
+.ax-insight{display:flex;gap:12px;padding:14px;border-radius:var(--ax-rl);border:1px solid var(--ax-s200);margin-bottom:10px}
+.ax-insight-critical{border-color:#FECACA;background:var(--ax-red-lt)}
+.ax-insight-warning{border-color:#FDE68A;background:var(--ax-amber-lt)}
+.ax-insight-positive{border-color:#BBF7D0;background:var(--ax-green-lt)}
+.ax-insight-icon{font-size:18px;flex-shrink:0}
+.ax-insight-title{font-size:13px;font-weight:700}
+.ax-insight-detail{font-size:12px;color:var(--ax-s500);margin-top:3px;line-height:1.5}
+.ax-insight-badge{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 8px;border-radius:100px;margin-left:auto;flex-shrink:0;height:fit-content}
+
+/* ── MODAL (employee profile) ── */
+.ax-modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:2100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.ax-modal-ov.ax-open{display:flex}
+.ax-modal{background:var(--ax-white);border-radius:var(--ax-rx);max-width:520px;width:100%;box-shadow:var(--ax-shl);max-height:88vh;display:flex;flex-direction:column;font-family:'Inter',system-ui,sans-serif}
+.ax-modal-hdr{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.ax-modal-title{font-size:16px;font-weight:700}
+.ax-modal-body{padding:18px 24px;overflow-y:auto}
+.ax-modal-ft{padding:16px 24px;border-top:1px solid var(--ax-s100);display:flex;gap:10px;justify-content:flex-end}
+.ax-icon-btn{background:none;border:none;font-size:18px;color:var(--ax-s400);cursor:pointer}
+.ax-icon-btn:hover{color:var(--ax-ink)}
+
+/* ── EMPTY ── */
+.ax-empty{text-align:center;padding:36px 20px;color:var(--ax-s400)}
+.ax-empty-icon{font-size:2.2rem;margin-bottom:8px;opacity:.5}
+
+/* ── EXPORT MENU ── */
+.ax-export-wrap{position:relative;display:inline-block}
+.ax-export-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--ax-white);border:1px solid var(--ax-s200);border-radius:var(--ax-r);box-shadow:var(--ax-shl);z-index:50;display:none;min-width:160px;overflow:hidden}
+.ax-export-menu.ax-open{display:block}
+.ax-export-item{padding:10px 14px;font-size:12.5px;font-weight:600;color:var(--ax-ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.ax-export-item:hover{background:var(--ax-s50)}
+.ax-hd{display:none!important}
+
+@media(max-width:768px){.ax-hbar-label{min-width:80px}}

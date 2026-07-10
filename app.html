@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>SmartTime — Dashboard</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="notification-ui.css"/>
+<link rel="stylesheet" href="analytics-ui.css"/>
+<link rel="stylesheet" href="policy-ui.css"/>
+<<<<<<< HEAD
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+<script src="policyInheritance.js"></script>
+<script src="policyValidator.js"></script>
+<script src="policyService.js"></script>
+<script src="policyEngine.js"></script>
+<script src="holidayService.js"></script>
+<script src="geofenceService.js"></script>
+<script src="rulesEngine.js"></script>
+<script src="policyUI.js"></script>
+<<<<<<< HEAD
+<script src="subscriptionService.js"></script>
+<script src="invitationService.js"></script>
+<script src="emailService.js"></script>
+<script src="superAdminService.js"></script>
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+<script src="notificationService.js"></script>
+<script src="eventManager.js"></script>
+<script src="realtimeService.js"></script>
+<script src="notification-ui.js"></script>
+<script src="analyticsService.js"></script>
+<script src="reportsService.js"></script>
+<script src="insightEngine.js"></script>
+<script src="analyticsDashboard.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --wh:#FFFFFF;--bg:#F8FAFC;--s50:#F8FAFC;--s100:#F1F5F9;--s200:#E2E8F0;--s300:#CBD5E1;--s400:#94A3B8;--s500:#64748B;--s700:#334155;--ink:#0F172A;
+  --bdr:#E2E8F0;--bdr2:#CBD5E1;
+  --el:#2563EB;--el2:#1D4ED8;--em:#EFF6FF;--emm:#DBEAFE;
+  --lm:#2563EB;--lm2:#1D4ED8;--lmm:#EFF6FF;
+  --sc:#10B981;--sm:#ECFDF5;--smb:#D1FAE5;
+  --er:#EF4444;--erm:#FEF2F2;--erb:#FECACA;
+  --wn:#F59E0B;--wnm:#FFFBEB;--wnb:#FDE68A;
+  --pu:#8B5CF6;--pum:#F5F3FF;--pub:#DDD6FE;
+  --ms:#64748B;--ms2:#94A3B8;
+  --sbw:240px;--tbh:64px;
+  --r:10px;--rl:14px;--rx:20px;
+  --ez:cubic-bezier(.22,1,.36,1);
+  --sh:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.04);--shl:0 12px 40px rgba(0,0,0,.10),0 4px 12px rgba(0,0,0,.05);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Inter',sans-serif;color:var(--ink);font-size:15px}
+/* ONBOARDING */
+.ob{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(4px)}
+.ob.hd{display:none}
+.ob-box{background:var(--wh);border:1px solid var(--bdr);border-radius:var(--rx);width:100%;max-width:520px;overflow:hidden;box-shadow:var(--shl)}
+.ob-hdr{background:linear-gradient(135deg,#1E40AF,var(--el));padding:32px;position:relative;overflow:hidden}
+.ob-hdr::after{content:'';position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.ob-sl{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:8px}
+.ob-tt{font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:-.4px;margin-bottom:8px}
+.ob-sb{font-size:14px;color:rgba(255,255,255,.8);font-weight:400}
+.ob-pr{display:flex;gap:6px;margin-top:20px}
+.ob-pp{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);transition:background .3s}
+.ob-pp.on{background:#fff}
+.ob-body{padding:32px}
+.ob-fg{margin-bottom:20px}
+.ob-lb{display:block;font-size:12px;font-weight:600;color:var(--ms);margin-bottom:7px;letter-spacing:.2px}
+.ob-in{width:100%;padding:12px 15px;border:1.5px solid var(--bdr);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:15px;color:var(--ink);background:var(--wh);outline:none;transition:border .2s}
+.ob-in:focus{border-color:var(--el);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.ob-sl2{width:100%;padding:12px 15px;border:1.5px solid var(--bdr);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:15px;color:var(--ink);background:var(--wh);outline:none}
+.ob-ic{background:var(--s50);border:1px solid var(--bdr);border-radius:var(--rl);padding:20px;margin-bottom:16px}
+.ob-ic.fee{border-color:var(--wnb);background:var(--wnm)}
+.ob-ii{font-size:28px;margin-bottom:12px;display:block}
+.ob-it{font-size:16px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.ob-ib{font-size:13px;color:var(--ms);line-height:1.65}
+.ob-am{display:inline-block;background:var(--wh);border:1.5px solid var(--wnb);color:#D97706;font-size:1.4rem;font-weight:700;padding:8px 20px;border-radius:var(--r);margin:12px 0}
+.ob-ft{padding:0 32px 32px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ob-nx{padding:12px 28px;background:var(--el);color:#fff;border:none;border-radius:var(--rl);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+.ob-nx:hover{background:var(--el2);transform:translateY(-1px)}
+.ob-nx.lm{background:var(--el)}
+.ob-sk{background:none;border:none;font-size:13px;color:var(--ms2);cursor:pointer;font-family:'Inter',sans-serif}
+.ob-sk:hover{color:var(--ink)}
+.ob-cl{display:flex;flex-direction:column;gap:10px}
+.ob-ci{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--s50);border:1px solid var(--bdr);border-radius:var(--r)}
+.ob-cd{width:24px;height:24px;border-radius:50%;background:var(--sm);border:1px solid var(--smb);color:var(--sc);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;font-weight:700}
+.ob-cx{font-size:14px;font-weight:500;color:var(--ink)}
+/* LAYOUT */
+.app{display:flex;height:100vh;overflow:hidden}
+.sb{width:var(--sbw);background:var(--wh);border-right:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;transition:transform .3s var(--ez)}
+.sb-logo{padding:20px 22px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bdr)}
+.sb-bg{background:var(--el);color:#fff;font-size:12px;font-weight:800;padding:6px 10px;border-radius:8px}
+.sb-nm{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.4px}
+.sb-sec{padding:22px 16px 8px;font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ms2)}
+.ni{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:var(--r);margin:2px 10px;cursor:pointer;font-size:14px;font-weight:500;color:var(--s500);transition:all .16s;position:relative;user-select:none}
+.ni:hover{background:var(--s50);color:var(--ink)}
+.ni.on{background:var(--em);color:var(--el);font-weight:600}
+.ni-ic{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.ni-bd{margin-left:auto;background:var(--er);color:#fff;border-radius:10px;padding:2px 7px;font-size:10px;font-weight:700}
+.ni-bd.bl{background:var(--el)}
+.sb-ft{margin-top:auto;padding:14px 12px;border-top:1px solid var(--bdr)}
+.uc{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--s50);border-radius:var(--r);cursor:pointer;transition:background .2s;border:1px solid transparent}
+.uc:hover{background:var(--s100);border-color:var(--bdr)}
+.ua{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0}
+.un{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;color:var(--ink)}
+.ur{font-size:10px;color:var(--ms2);text-transform:capitalize}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.tpb{height:var(--tbh);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 28px;gap:12px;flex-shrink:0;background:var(--wh)}
+.tpb-tt{font-size:17px;font-weight:700;color:var(--ink);flex:1}
+.tpb-r{display:flex;align-items:center;gap:10px;margin-left:auto}
+.ibt{background:var(--wh);border:1px solid var(--bdr);width:36px;height:36px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--s500);transition:all .2s}
+.ibt:hover{border-color:var(--bdr2);color:var(--ink);background:var(--s50)}
+.mnt{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--s500);padding:4px}
+@media(max-width:768px){.mnt{display:block}.sb{position:fixed;top:0;left:0;height:100%;transform:translateX(-100%);z-index:200;box-shadow:var(--shl)}.sb.op{transform:none}.sb-ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:199}.sb-ov.op{display:block}.ct{padding:16px 14px!important}}
+.ct{flex:1;overflow-y:auto;padding:28px;background:var(--bg)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--s300);border-radius:4px}
+.pg{display:none;animation:fup .25s var(--ez) both}
+.pg.on{display:block}
+@keyframes fup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--wh);border:1px solid var(--bdr);border-radius:var(--rl);padding:24px;box-shadow:var(--sh)}
+.chdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.ctt{font-size:15px;font-weight:700;color:var(--ink)}
+.csb{font-size:12px;color:var(--ms2);margin-top:2px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.kpi{background:var(--wh);border:1px solid var(--bdr);border-radius:var(--rl);padding:20px;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kc,var(--el))}
+.kv{font-size:1.9rem;font-weight:700;color:var(--ink);line-height:1;letter-spacing:-1px}
+.kl{font-size:11px;color:var(--ms2);font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.pg{background:var(--sm);color:var(--sc);border:1px solid var(--smb)}
+.pr{background:var(--erm);color:var(--er);border:1px solid var(--erb)}
+.pb{background:var(--em);color:var(--el);border:1px solid var(--emm)}
+.pw{background:var(--wnm);color:#D97706;border:1px solid var(--wnb)}
+.pp{background:var(--pum);color:var(--pu);border:1px solid var(--pub)}
+.pgr{background:var(--s100);color:var(--s500);border:1px solid var(--bdr)}
+.plm{background:var(--em);color:var(--el);border:1px solid var(--emm)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.dotP{animation:dotp 1.5s infinite}
+@keyframes dotp{0%,100%{opacity:1}50%{opacity:.3}}
+.tw{overflow-x:auto;border:1px solid var(--bdr);border-radius:var(--rl)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:var(--s50);padding:11px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ms2);border-bottom:1px solid var(--bdr);white-space:nowrap}
+tbody td{padding:13px 14px;border-bottom:1px solid var(--bdr);vertical-align:middle;color:var(--ink)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--s50)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .18s;text-decoration:none;white-space:nowrap}
+.bp{background:var(--el);color:#fff}.bp:hover{background:var(--el2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.bg{background:var(--wh);color:var(--s500);border:1.5px solid var(--bdr)}.bg:hover{background:var(--s50);color:var(--ink);border-color:var(--bdr2)}
+.bl{background:var(--el);color:#fff;font-weight:700}.bl:hover{background:var(--el2);transform:translateY(-1px)}
+.bsm{padding:6px 13px;font-size:12px}
+.bda{background:var(--erm);color:var(--er);border:1.5px solid var(--erb)}.bda:hover{background:var(--er);color:#fff}
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--s500);margin-bottom:6px;letter-spacing:.1px}
+.fi,.fs,.fta{width:100%;padding:11px 14px;border:1.5px solid var(--bdr);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);background:var(--wh);outline:none;transition:border .2s}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--el);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.fta{resize:vertical;min-height:80px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.fr{grid-template-columns:1fr}}
+.mo{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.mo.op{display:flex}
+.md{background:var(--wh);border:1px solid var(--bdr);border-radius:var(--rx);max-width:540px;width:100%;box-shadow:var(--shl);max-height:90vh;display:flex;flex-direction:column}
+.md-w{max-width:720px}
+.md-hdr{padding:22px 26px 0;display:flex;align-items:center;justify-content:space-between}
+.md-tt{font-size:17px;font-weight:700;color:var(--ink)}
+.md-x{background:none;border:none;font-size:22px;cursor:pointer;color:var(--ms2)}.md-x:hover{color:var(--ink)}
+.md-body{padding:20px 26px;overflow-y:auto}
+.md-ft{padding:16px 26px;border-top:1px solid var(--bdr);display:flex;gap:10px;justify-content:flex-end}
+.bc{display:flex;align-items:flex-end;gap:5px;height:120px}
+.bcc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bcb{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .5s var(--ez)}
+.bcl{font-size:10px;color:var(--ms2);white-space:nowrap}
+.prg{height:6px;background:var(--s100);border-radius:3px;overflow:hidden}
+.prf{height:100%;border-radius:3px;transition:width .5s;background:var(--el)}
+.pfg{background:var(--sc)}.pfw{background:var(--wn)}.pfr{background:var(--er)}.pfl{background:var(--el)}
+.sc-cal{overflow-x:auto;border:1px solid var(--bdr);border-radius:var(--rl)}
+.sc-cal table{min-width:720px;border-collapse:collapse;font-size:13px}
+.sc-cal thead th{background:var(--s50);padding:10px 8px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ms2);border-bottom:1px solid var(--bdr);min-width:100px}
+.sc-cal thead th:first-child{text-align:left;padding-left:14px;min-width:150px;position:sticky;left:0;z-index:2;background:var(--s50)}
+.sc-cal tbody td{padding:6px 8px;border-bottom:1px solid var(--bdr);border-right:1px solid var(--bdr);vertical-align:top}
+.sc-cal tbody td:first-child{position:sticky;left:0;background:var(--wh);z-index:1;border-right:2px solid var(--bdr);padding:0 10px;vertical-align:middle}
+.sc-cal tbody tr:last-child td{border-bottom:none}
+.sb-bl{border-radius:7px;padding:5px 8px;margin-bottom:3px;font-size:11px;font-weight:600;cursor:pointer;transition:all .16s;border:1px solid transparent}
+.sb-bl:hover{filter:brightness(.97);transform:scale(1.02)}
+.s-dr{background:var(--s100);color:var(--s500);border-color:var(--bdr)}
+.s-sc{background:var(--em);color:var(--el);border-color:var(--emm)}
+.s-pb{background:var(--el);color:#fff;border-color:var(--el2)}
+.s-cf{background:var(--sm);color:var(--sc);border-color:var(--smb)}
+.s-ch{background:var(--wnm);color:#D97706;border-color:var(--wnb)}
+.sb-bl[draggable="true"]{cursor:grab}
+.sb-bl.dragging{opacity:.4}
+.sc-cal td.drop-hover{background:var(--em)!important;outline:2px dashed var(--el);outline-offset:-2px}
+.sc-day-hdr{cursor:pointer;transition:color .15s}
+.sc-day-hdr:hover{color:var(--el)!important}
+.s-ms{background:var(--erm);color:var(--er);border-color:var(--erb)}
+.sa{width:100%;border:1.5px dashed var(--bdr2);border-radius:7px;padding:6px;text-align:center;color:var(--ms2);font-size:11px;cursor:pointer;transition:all .2s;background:transparent}
+.sa:hover{border-color:var(--el);color:var(--el);background:var(--em)}
+.twp{position:fixed;top:76px;right:24px;z-index:999;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.t{background:var(--ink);color:#fff;border-radius:var(--r);padding:13px 18px;box-shadow:var(--shl);font-size:14px;font-weight:500;border-left:4px solid var(--el);max-width:340px;animation:tin .3s var(--ez);pointer-events:all;transition:opacity .4s}
+.t.s{border-left-color:var(--sc);background:#166534}.t.e{border-left-color:var(--er);background:#991B1B}.t.w{border-left-color:var(--wn);background:#92400E}
+@keyframes tin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.hd{display:none!important}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.fw6{font-weight:600}.fw7{font-weight:700}.mono{font-variant-numeric:tabular-nums}
+.tm{color:var(--ms2)}.tsm{font-size:13px}.txs{font-size:12px}
+.fca{display:flex;align-items:center}.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g16{gap:16px}
+.dv{border:none;border-top:1px solid var(--bdr);margin:18px 0}
+</style>
+</head>
+<body>
+
+
+<!-- ONBOARDING OVERLAY -->
+<div class="ob hd" id="ob">
+  <div class="ob-box">
+    <div class="ob-hdr">
+      <div class="ob-sl" id="ob-sl">Step 1 of 5</div>
+      <div class="ob-tt" id="ob-tt">Welcome to SmartTime</div>
+      <div class="ob-sb" id="ob-sb">Let's set up your workspace.</div>
+      <div class="ob-pr" id="ob-pr"></div>
+    </div>
+    <div class="ob-body" id="ob-body"></div>
+    <div class="ob-ft">
+      <button class="ob-sk" onclick="skipOB()">Skip for now</button>
+      <button class="ob-nx" id="ob-nx" onclick="obNext()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app">
+  <div class="sb-ov" id="sb-ov" onclick="closeSB()"></div>
+  <aside class="sb" id="sb">
+    <div class="sb-logo">
+      <div class="sb-bg">ST</div>
+      <div class="sb-nm">SmartTime</div>
+    </div>
+    <div id="emp-nav">
+      <div class="sb-sec">Main</div>
+      <div class="ni on" data-page="dashboard" onclick="go('dashboard')"><span class="ni-ic">🏠</span>Dashboard</div>
+      <div class="ni" data-page="attendance" onclick="go('attendance')"><span class="ni-ic">⏱</span>Attendance</div>
+      <div class="ni" data-page="tasks" onclick="go('tasks')"><span class="ni-ic">✅</span>My Tasks<span class="ni-bd bl hd" id="task-bd">0</span></div>
+      <div class="ni" data-page="schedule" onclick="go('schedule')"><span class="ni-ic">📅</span>Schedule</div>
+      <div class="ni" data-page="leave" onclick="go('leave')"><span class="ni-ic">🌴</span>Leave<span class="ni-bd hd" id="lv-bd">0</span></div>
+      <div class="ni" data-page="history" onclick="go('history')"><span class="ni-ic">📋</span>History</div>
+    </div>
+    <div id="adm-nav" class="hd">
+      <div class="sb-sec">Management</div>
+      <div class="ni" data-page="scheduling" onclick="go('scheduling')"><span class="ni-ic">🗓️</span>Scheduling</div>
+      <div class="ni" data-page="attendance-admin" onclick="go('attendance-admin')"><span class="ni-ic">🛡️</span>Attendance Admin<span class="ni-bd hd" id="anomaly-bd">0</span></div>
+      <div class="ni" data-page="employees" onclick="go('employees')"><span class="ni-ic">👥</span>Employees</div>
+      <div class="ni" data-page="reports" onclick="go('reports')"><span class="ni-ic">📊</span>Reports</div>
+      <div class="ni" data-page="analytics" onclick="go('analytics')"><span class="ni-ic">📈</span>Analytics</div>
+      <div class="ni" data-page="intelligence" onclick="go('intelligence')"><span class="ni-ic">🧠</span>Workforce Intelligence</div>
+      <div class="ni" data-page="policies" onclick="go('policies')"><span class="ni-ic">📐</span>Workforce Policies</div>
+      <div class="ni" data-page="settings" onclick="go('settings')"><span class="ni-ic">⚙️</span>Settings</div>
+      <div class="ni" onclick="window.open('organization.html','_blank')"><span class="ni-ic">🏢</span>Organization Admin</div>
+<<<<<<< HEAD
+      <div class="ni" onclick="window.open('billing.html','_blank')"><span class="ni-ic">💳</span>Billing</div>
+      <div class="ni hd" id="ni-platform-admin" onclick="window.open('platform-admin.html','_blank')"><span class="ni-ic">🛡️</span>Platform Admin</div>
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    </div>
+    <div class="sb-ft">
+      <div class="uc" onclick="go('settings')">
+        <div class="ua" id="sb-av" style="background:rgba(0,87,255,.2);color:#6EA4FF">—</div>
+        <div style="flex:1;min-width:0"><div class="un" id="sb-nm">—</div><div class="ur" id="sb-rl">—</div></div>
+        <button onclick="event.stopPropagation();doLogout()" title="Sign Out" style="background:none;border:none;cursor:pointer;color:var(--ms2);font-size:18px;padding:2px" onmouseover="this.style.color='#F03E3E'" onmouseout="this.style.color='var(--ms2)'">⏏</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="tpb">
+      <button class="mnt" onclick="toggleSB()">☰</button>
+      <div class="tpb-tt" id="pg-tt">Dashboard</div>
+      <div class="tpb-r">
+        <div id="ntf-mount"></div>
+        <button class="ibt" title="Help">?</button>
+      </div>
+    </div>
+
+    <div class="ct" id="main-ct">
+
+<!-- DASHBOARD -->
+<div class="pg on" id="pg-dashboard">
+  <div class="chdr" style="margin-bottom:16px">
+    <div><div class="ctt" style="font-size:18px">Workforce Overview</div><div class="csb" id="mgr-date-lbl">—</div></div>
+    <div class="fca g8">
+      <button class="btn bp bsm" onclick="go('scheduling')">+ New Shift</button>
+      <button class="btn bg bsm" onclick="go('leave')">Review Requests</button>
+    </div>
+  </div>
+  <div class="g4 mb16" id="mgr-kpis"></div>
+  <div class="g2 mb20">
+    <div class="card">
+      <div class="chdr"><div class="ctt" style="color:var(--er)">🕐 Late Today</div><span class="pill pr" id="mgr-late-count">0</span></div>
+      <div id="mgr-late-list"></div>
+    </div>
+    <div class="card">
+      <div class="chdr"><div class="ctt" style="color:var(--wn)">🚫 Absent Today</div><span class="pill pw" id="mgr-absent-count">0</span></div>
+      <div id="mgr-absent-list"></div>
+    </div>
+  </div>
+  <div class="card mb20">
+    <div class="chdr"><div class="ctt">🟢 Active Now</div><span class="pill plm"><span class="dot dotP"></span><span id="mgr-active-count">0</span> clocked in</span></div>
+    <div class="tw"><table><thead><tr><th>Employee</th><th>Location</th><th>Clocked In</th><th>Elapsed</th><th>Status</th></tr></thead><tbody id="mgr-active-tbl"></tbody></table></div>
+  </div>
+  <div class="chdr" style="margin-bottom:12px"><div class="ctt" style="font-size:15px">Quick Actions</div></div>
+  <div class="g4 mb20">
+    <div class="card" style="cursor:pointer;text-align:center;padding:18px" onclick="go('scheduling')"><div style="font-size:22px;margin-bottom:6px">🗓️</div><div class="tsm fw6">Build Schedule</div></div>
+    <div class="card" style="cursor:pointer;text-align:center;padding:18px" onclick="go('attendance-admin')"><div style="font-size:22px;margin-bottom:6px">⏱</div><div class="tsm fw6">Review Punches</div></div>
+    <div class="card" style="cursor:pointer;text-align:center;padding:18px" onclick="go('employees')"><div style="font-size:22px;margin-bottom:6px">👥</div><div class="tsm fw6">Manage Employees</div></div>
+    <div class="card" style="cursor:pointer;text-align:center;padding:18px" onclick="go('analytics')"><div style="font-size:22px;margin-bottom:6px">📈</div><div class="tsm fw6">View Analytics</div></div>
+  </div>
+
+  <div class="dv"></div>
+  <div class="chdr" style="margin-bottom:12px"><div><div class="ctt" style="font-size:15px">Your Personal Clock</div><div class="csb">As a staff member, you can also track your own time</div></div></div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="chdr"><div><div class="ctt">Time Clock</div><div class="csb">Tap to record attendance</div></div><span class="pill" id="clk-pill"><span class="dot"></span><span id="clk-txt">Clocked Out</span></span></div>
+        <div id="clk-gps" class="hd"></div>
+        <div style="font-size:3rem;font-weight:700;color:var(--ink);text-align:center;letter-spacing:-2px;padding:16px 0 6px" id="d-clk">00:00:00</div>
+        <div style="text-align:center;font-size:13px;color:var(--ms2);margin-bottom:16px" id="d-dt">—</div>
+        <div id="punch-alert" class="hd" style="padding:10px 14px;border-radius:var(--r);font-size:13px;font-weight:500;margin-bottom:14px;text-align:center"></div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
+          <button style="padding:14px 36px;font-size:16px;font-weight:700;border-radius:var(--rl);background:var(--lm);color:var(--ink);border:none;cursor:pointer;transition:all .2s" onclick="doPunchIn()">⬆ Punch IN</button>
+          <button style="padding:14px 36px;font-size:16px;font-weight:700;border-radius:var(--rl);background:var(--er);color:var(--wh);border:none;cursor:pointer;transition:all .2s" onclick="doPunchOut()">⬇ Punch OUT</button>
+        </div>
+        <div id="brk-row" class="hd fca g10 mb8" style="justify-content:center">
+          <button class="btn bg bsm" id="brk-s" onclick="doBreakS()">☕ Break</button>
+          <button class="btn bg bsm hd" id="brk-e" onclick="doBreakE()">▶ Resume</button>
+        </div>
+        <div id="sess-info" class="hd tsm tm mt8" style="text-align:center">Session since: <strong id="sess-st">—</strong></div>
+      </div>
+      <div class="card mt16"><div class="ctt mb12">Today's Shift</div><div id="today-shift"></div></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctt mb16">This Week</div>
+        <div class="g2" style="gap:12px">
+          <div class="kpi" style="--kc:var(--el)"><div class="kv" id="k-today">0:00</div><div class="kl">Today</div></div>
+          <div class="kpi" style="--kc:var(--lm)"><div class="kv" id="k-week">0:00</div><div class="kl">Week</div></div>
+          <div class="kpi" style="--kc:var(--sc)"><div class="kv" id="k-sess">0</div><div class="kl">Sessions</div></div>
+          <div class="kpi" style="--kc:var(--wn)"><div class="kv" id="k-ot" style="color:var(--wn)">0:00</div><div class="kl">Overtime</div></div>
+        </div>
+        <div class="dv"></div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px">Attendance Rate</div>
+        <div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div class="prg"><div class="prf pfl" id="att-bar" style="width:0%"></div></div></div><span class="mono fw6" id="att-pct" style="color:var(--lm)">—</span></div>
+      </div>
+      <div class="card mt16">
+        <div class="chdr"><div class="ctt">Tasks</div><button class="btn bg bsm" onclick="go('tasks')">View All</button></div>
+        <div class="g3" style="gap:10px">
+          <div class="kpi" style="padding:14px;--kc:var(--ms2)"><div class="kv" id="k-todo" style="font-size:1.5rem;color:var(--ms)">0</div><div class="kl">To Do</div></div>
+          <div class="kpi" style="padding:14px;--kc:var(--wn)"><div class="kv" id="k-wip" style="font-size:1.5rem;color:var(--wn)">0</div><div class="kl">In Progress</div></div>
+          <div class="kpi" style="padding:14px;--kc:var(--sc)"><div class="kv" id="k-done" style="font-size:1.5rem;color:var(--sc)">0</div><div class="kl">Done</div></div>
+        </div>
+      </div>
+      <div class="card mt16"><div class="ctt mb12">Leave Balances</div><div id="dash-lbal"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ATTENDANCE -->
+<div class="pg" id="pg-attendance">
+  <div class="card">
+    <div class="chdr"><div><div class="ctt">Attendance Clock</div><div class="csb">QR · NFC · Manual</div></div></div>
+    <div class="g2" style="gap:24px;align-items:start">
+      <div>
+        <div id="att-gps" class="hd mb12"></div>
+        <div style="font-size:3rem;font-weight:700;text-align:center;color:var(--ink);letter-spacing:-2px;padding:16px 0 6px" id="a-clk">00:00:00</div>
+        <div style="text-align:center;font-size:13px;color:var(--ms2);margin-bottom:16px" id="a-dt">—</div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px">
+          <button style="padding:14px 32px;font-size:15px;font-weight:700;border-radius:var(--rl);background:var(--lm);color:var(--ink);border:none;cursor:pointer" onclick="doPunchIn()">⬆ Punch IN</button>
+          <button style="padding:14px 32px;font-size:15px;font-weight:700;border-radius:var(--rl);background:var(--er);color:var(--wh);border:none;cursor:pointer" onclick="doPunchOut()">⬇ Punch OUT</button>
+        </div>
+        <div id="att-sess" class="hd card mb0" style="background:rgba(0,87,255,.06);border-color:rgba(0,87,255,.2)">
+          <div class="fca g8 mb8"><span class="pill pb"><span class="dot dotP"></span>Active</span></div>
+          <div class="g2" style="gap:10px;font-size:13px">
+            <div><div class="txs tm">IN</div><div class="mono fw6" id="att-in">—</div></div>
+            <div><div class="txs tm">Elapsed</div><div class="mono fw6" id="att-el">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="ctt mb16">Scan Station</div>
+        <div style="width:130px;height:130px;border:2px solid rgba(0,87,255,.3);border-radius:var(--rx);display:flex;align-items:center;justify-content:center;font-size:64px;margin:0 auto;cursor:pointer;transition:all .3s;background:rgba(0,87,255,.06)" onclick="simQR()">📷</div>
+        <p class="tsm tm mt12" style="text-align:center">Tap to simulate QR station scan</p>
+        <div class="dv"></div>
+        <button class="btn bg" style="width:100%" onclick="simNFC()">📲 Simulate NFC Tap</button>
+        <div id="st-pick" class="hd mt12">
+          <div class="fg"><label class="fl">Select Station</label><select class="fs" id="st-sel"></select></div>
+          <button class="btn bp" style="width:100%" onclick="confirmScan()">Confirm Check-In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASKS -->
+<div class="pg" id="pg-tasks">
+  <div class="card">
+    <div class="chdr"><div><div class="ctt">My Tasks</div><div class="csb">Private to your account</div></div><button class="btn bp bsm" onclick="openTaskMd(null)">+ Task</button></div>
+    <div class="fca g8 mb16" style="flex-wrap:wrap">
+      <select class="fs" id="t-fs" onchange="renderTasks()" style="max-width:150px;padding:8px 11px;font-size:13px"><option value="all">All</option><option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="completed">Completed</option></select>
+      <select class="fs" id="t-fp" onchange="renderTasks()" style="max-width:150px;padding:8px 11px;font-size:13px"><option value="all">All Priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+    </div>
+    <div id="task-list"></div>
+  </div>
+</div>
+
+<!-- SCHEDULE (employee) -->
+<div class="pg" id="pg-schedule">
+  <div class="card">
+    <div class="chdr"><div class="ctt">My Schedule</div><div class="fca g8"><button class="btn bg bsm" onclick="empScWk(-1)">← Prev</button><span class="fw6 tsm" id="emp-sc-lb">—</span><button class="btn bg bsm" onclick="empScWk(1)">Next →</button></div></div>
+    <div class="sc-cal" id="emp-sc-cal"></div>
+  </div>
+</div>
+
+<!-- SCHEDULING (admin) -->
+<div class="pg" id="pg-scheduling">
+  <div style="background:linear-gradient(90deg,var(--el),#4D8FFF);border-radius:var(--rl);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px" id="pub-banner">
+    <div><div style="color:var(--wh);font-weight:600;font-size:14px">📅 Unpublished shifts this week</div><div style="color:rgba(255,255,255,.7);font-size:12px;margin-top:2px">Employees can't see shifts until published</div></div>
+    <div class="fca g10"><button class="btn bg bsm" style="background:rgba(255,255,255,.12);color:var(--wh);border-color:rgba(255,255,255,.2)" onclick="dupWeek()">Duplicate Week</button><button class="btn bl bsm" onclick="pubSched()">Publish Schedule</button></div>
+  </div>
+  <div class="card">
+    <div class="chdr"><div><div class="ctt">Scheduling</div><div class="csb">Create, assign and publish shifts</div></div><div class="fca g8" style="flex-wrap:wrap"><button class="btn bg bsm" onclick="admScWk(-1)">← Prev</button><span class="fw6 tsm" id="adm-sc-lb">—</span><button class="btn bg bsm" onclick="admScWk(1)">Next →</button><button class="btn bg bsm" onclick="copyLastWeek()">📋 Copy Last Week</button><button class="btn bp bsm" onclick="openShiftMd(null,null,null)">+ Shift</button></div></div>
+    <div class="fca g8 mb16" style="flex-wrap:wrap">
+      <select class="fs" id="sc-dept" onchange="renderAdmSc()" style="max-width:160px;padding:8px 11px;font-size:13px"><option value="all">All Depts</option></select>
+      <select class="fs" id="sc-emp" onchange="renderAdmSc()" style="max-width:180px;padding:8px 11px;font-size:13px"><option value="all">All Employees</option></select>
+    </div>
+    <div class="sc-cal" id="adm-sc-cal"></div>
+  </div>
+  <div class="g2 mt20">
+    <div class="card"><div class="ctt mb12" style="color:var(--er)">⚠️ Conflicts</div><div id="conflicts-list"></div></div>
+    <div class="card"><div class="ctt mb12">👤 Unassigned</div><div id="unassigned-list"></div></div>
+  </div>
+</div>
+
+<!-- ATTENDANCE ADMIN -->
+<div class="pg" id="pg-attendance-admin">
+  <div class="g4 mb16" id="att-adm-kpis"></div>
+  <div class="card mb20" id="anomaly-card">
+    <div class="chdr"><div><div class="ctt" style="color:var(--er)">🚨 Attendance Exceptions</div><div class="csb">Missing punches, open sessions, and suspicious locations</div></div></div>
+    <div id="anomaly-list"></div>
+  </div>
+  <div class="card">
+    <div class="chdr">
+      <div><div class="ctt">All Punch Records</div><div class="csb">GPS + timestamp log for every employee</div></div>
+      <div class="fca g8" style="flex-wrap:wrap">
+        <input type="date" class="fi" id="att-adm-date" style="max-width:150px;padding:8px 11px;font-size:13px"/>
+        <select class="fs" id="att-adm-emp" style="max-width:170px;padding:8px 11px;font-size:13px"><option value="all">All Employees</option></select>
+      </div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Employee</th><th>Date</th><th>Punch IN</th><th>Punch OUT</th><th>Hours</th><th>GPS</th><th>Station</th><th>Actions</th></tr></thead><tbody id="att-adm-tbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- LEAVE -->
+<div class="pg" id="pg-leave">
+  <div class="chdr" style="margin-bottom:16px"><div><div class="ctt" style="font-size:18px">Time-Off Approval Center</div><div class="csb">Review and manage employee leave requests</div></div></div>
+  <div class="g4 mb16" id="lv-approval-kpis"></div>
+  <div class="card mb20">
+    <div class="fca g8 mb16" style="flex-wrap:wrap" id="lv-status-tabs">
+      <button class="btn bp bsm" data-status="pending" onclick="filterLvApproval('pending',this)">Pending</button>
+      <button class="btn bg bsm" data-status="approved" onclick="filterLvApproval('approved',this)">Approved</button>
+      <button class="btn bg bsm" data-status="rejected" onclick="filterLvApproval('rejected',this)">Rejected</button>
+      <button class="btn bg bsm" data-status="all" onclick="filterLvApproval('all',this)">All</button>
+    </div>
+    <div id="lv-approval-list"></div>
+  </div>
+
+  <div class="dv"></div>
+  <div class="chdr" style="margin-bottom:12px"><div><div class="ctt" style="font-size:15px">Your Personal Leave</div><div class="csb">As a staff member, you can also request time off</div></div></div>
+  <div class="g2">
+    <div>
+      <div class="card"><div class="ctt mb16">Leave Balances</div><div id="leave-bal-det"></div></div>
+      <div class="card mt16">
+        <div class="ctt mb16">Request Leave</div>
+        <div class="fg"><label class="fl">Type</label><select class="fs" id="lv-type"><option value="vacation">Vacation</option><option value="sick">Sick Leave</option><option value="personal">Personal</option><option value="unpaid">Unpaid Leave</option></select></div>
+        <div class="fr"><div class="fg"><label class="fl">Start Date</label><input type="date" class="fi" id="lv-start"/></div><div class="fg"><label class="fl">End Date</label><input type="date" class="fi" id="lv-end"/></div></div>
+        <div class="fg"><label class="fl">Reason (optional)</label><textarea class="fta" id="lv-reason" rows="2"></textarea></div>
+        <div id="lv-alert" class="hd mb8" style="padding:10px 14px;border-radius:var(--r);font-size:13px;font-weight:500"></div>
+        <button class="btn bp" onclick="submitLeave()">Submit Request</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chdr"><div class="ctt">Leave History</div></div>
+      <div id="leave-hist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REJECT / COMMENT MODAL -->
+<div class="mo" id="lv-comment-mo">
+  <div class="md"><div class="md-hdr"><div class="md-tt" id="lv-comment-title">Add Comment</div><button class="md-x" onclick="closeMo('lv-comment-mo')">×</button></div>
+  <div class="md-body">
+    <div class="fg"><label class="fl">Manager Comment</label><textarea class="fta" id="lv-comment-text" rows="3" placeholder="Optional note visible to the employee…"></textarea></div>
+    <input type="hidden" id="lv-comment-req-id"/>
+    <input type="hidden" id="lv-comment-action"/>
+  </div>
+  <div class="md-ft"><button class="btn bg" onclick="closeMo('lv-comment-mo')">Cancel</button><button class="btn bp" id="lv-comment-confirm-btn" onclick="confirmLvDecision()">Confirm</button></div></div>
+</div>
+
+<!-- HISTORY -->
+<div class="pg" id="pg-history">
+  <div class="card">
+    <div class="chdr"><div class="ctt">Work History</div><input type="month" class="fs" id="hist-mf" onchange="renderHistory()" style="max-width:170px;padding:8px 11px;font-size:13px"/></div>
+    <div class="pill pb mb12 hd" id="hist-total"></div>
+    <div id="hist-content"></div>
+  </div>
+</div>
+
+<!-- EMPLOYEES -->
+<div class="pg" id="pg-employees">
+  <div class="card">
+<<<<<<< HEAD
+    <div class="chdr"><div><div class="ctt">Employees</div><div class="csb">Manage your workforce</div></div><div class="fca g8"><button class="btn bg bsm" onclick="openInviteEmpMd()">✉ Invite Employee</button><button class="btn bp bsm" onclick="openEmpMd(null)">+ Add Employee</button></div></div>
+=======
+    <div class="chdr"><div><div class="ctt">Employees</div><div class="csb">Manage your workforce</div></div><button class="btn bp bsm" onclick="openEmpMd(null)">+ Add Employee</button></div>
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    <div class="fca g8 mb16" style="flex-wrap:wrap">
+      <input type="text" class="fi" id="emp-srch" placeholder="Search…" oninput="renderEmpTbl()" style="max-width:220px;padding:8px 11px;font-size:13px"/>
+      <select class="fs" id="emp-df" onchange="renderEmpTbl()" style="max-width:170px;padding:8px 11px;font-size:13px"><option value="all">All Departments</option></select>
+      <select class="fs" id="emp-sf" onchange="renderEmpTbl()" style="max-width:140px;padding:8px 11px;font-size:13px"><option value="all">All</option><option value="active">Active</option><option value="archived">Archived</option></select>
+    </div>
+    <div class="tw"><table><thead><tr><th>Employee</th><th>Department</th><th>Location</th><th>Role</th><th>Status</th><th>Hired</th><th>Actions</th></tr></thead><tbody id="emp-tbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="pg" id="pg-reports">
+  <div class="card">
+    <div class="ctt mb16">Report Generator</div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Employee</label><select class="fs" id="rpt-emp"></select></div>
+      <div class="fg"><label class="fl">Period</label><select class="fs" id="rpt-period" onchange="toggleRptRange()"><option value="week">This Week</option><option value="month">This Month</option><option value="custom">Custom</option></select></div>
+    </div>
+    <div class="fr hd" id="rpt-custom"><div class="fg"><label class="fl">Start</label><input type="date" class="fi" id="rpt-s"/></div><div class="fg"><label class="fl">End</label><input type="date" class="fi" id="rpt-e"/></div></div>
+    <button class="btn bp" onclick="genReport()">Generate Report</button>
+  </div>
+  <div id="rpt-output" class="hd mt20">
+    <div class="g4 mb16" id="rpt-kpis"></div>
+    <div class="card"><div class="chdr"><div class="ctt">Session Log</div><span class="pill pb" id="rpt-per-lb"></span></div><div class="tw" id="rpt-tbl"></div></div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="pg" id="pg-analytics">
+  <div class="g4 mb20" id="an-kpis"></div>
+  <div class="g2"><div class="card"><div class="ctt mb16">7-Day Team Hours</div><div class="bc" id="wk-chart"></div></div><div class="card"><div class="ctt mb16">Hours by Department</div><div id="dept-chart"></div></div></div>
+  <div class="g2 mt20">
+    <div class="card"><div class="ctt mb16">Late Arrival Trend (7 days)</div><div class="bc" id="late-chart"></div></div>
+    <div class="card"><div class="ctt mb16">💰 Weekly Labor Cost</div><div id="labor-cost-content"></div></div>
+  </div>
+  <div class="g2 mt20">
+    <div class="card"><div class="ctt mb16">🏆 Most Active Employees</div><div id="most-active-list"></div></div>
+    <div class="card"><div class="ctt mb16">📉 Absence Patterns</div><div id="absence-patterns"></div></div>
+  </div>
+  <div class="card mt20">
+    <div class="chdr"><div class="ctt">Live Team Status</div><span class="pill plm"><span class="dot dotP"></span>Live</span></div>
+    <div class="tw"><table><thead><tr><th>Employee</th><th>Status</th><th>Today</th><th>Week</th><th>Tasks</th></tr></thead><tbody id="team-body"></tbody></table></div>
+  </div>
+</div>
+
+<!-- WORKFORCE INTELLIGENCE -->
+<div class="pg" id="pg-intelligence">
+  <div id="intelligence-mount"></div>
+</div>
+
+<!-- WORKFORCE POLICIES -->
+<div class="pg" id="pg-policies">
+  <div id="policies-mount"></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="pg" id="pg-settings">
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ctt mb16">Company Settings</div>
+        <div class="fg"><label class="fl">Company Name</label><input type="text" class="fi" id="co-name"/></div>
+        <div class="fg"><label class="fl">Industry</label><select class="fs" id="co-ind"><option value="warehouse">Warehouse / Logistics</option><option value="restaurant">Restaurant</option><option value="retail">Retail</option><option value="construction">Construction</option><option value="cleaning">Cleaning</option><option value="security">Security</option><option value="healthcare">Healthcare</option><option value="other">Other</option></select></div>
+        <div class="fr"><div class="fg"><label class="fl">Std Day (hrs)</label><input type="number" class="fi" id="co-std" value="8" min="1" max="24"/></div><div class="fg"><label class="fl">OT Threshold</label><input type="number" class="fi" id="co-ot" value="40"/></div></div>
+        <button class="btn bp" onclick="saveCoSettings()">Save Settings</button>
+        <div id="set-alert" class="hd mt12" style="padding:10px 14px;border-radius:var(--r);font-size:13px;font-weight:500;background:var(--sm);color:var(--sc);border:1px solid rgba(24,191,112,.2)"></div>
+      </div>
+      <div class="card mt16"><div class="ctt mb16">Profile</div><div id="prof-content"></div></div>
+    </div>
+    <div>
+      <div class="card"><div class="ctt mb16">Subscription Plan</div><div id="plan-info"></div></div>
+      <div class="card mt16">
+        <div class="ctt mb12">Departments</div>
+        <div id="dept-list" class="mb12"></div>
+        <div class="fca g8"><input type="text" class="fi" id="new-dept" placeholder="New department…" style="flex:1"/><button class="btn bp bsm" onclick="addDept()">Add</button></div>
+      </div>
+      <div class="card mt16">
+        <div class="ctt mb16">Data & Security</div>
+        <div class="fca g10" style="flex-wrap:wrap"><button class="btn bg" onclick="exportData()">📥 Export JSON</button><button class="btn bda" onclick="clearAtt()">⚠️ Clear Attendance</button></div>
+        <div class="dv"></div>
+        <button class="btn bg" style="width:100%;color:var(--er);border-color:rgba(240,62,62,.3)" onclick="doLogout()">Sign Out →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </div><!-- /ct -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div class="twp" id="toast-wrap"></div>
+
+<!-- TASK MODAL -->
+<div class="mo" id="task-mo">
+  <div class="md"><div class="md-hdr"><div class="md-tt" id="task-mo-tt">New Task</div><button class="md-x" onclick="closeMo('task-mo')">×</button></div>
+  <div class="md-body">
+    <div class="fg"><label class="fl">Title *</label><input type="text" class="fi" id="t-title" placeholder="Task title…"/></div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fta" id="t-desc"></textarea></div>
+    <div class="fr"><div class="fg"><label class="fl">Priority</label><select class="fs" id="t-pri"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div><div class="fg"><label class="fl">Status</label><select class="fs" id="t-stat"><option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="completed">Completed</option></select></div></div>
+    <div class="fg"><label class="fl">Due Date</label><input type="date" class="fi" id="t-due"/></div>
+    <div id="t-alert" class="hd mb8" style="padding:10px 14px;border-radius:var(--r);font-size:13px;background:var(--erm);color:var(--er);border:1px solid rgba(240,62,62,.2)"></div>
+  </div>
+  <div class="md-ft"><button class="btn bg" onclick="closeMo('task-mo')">Cancel</button><button class="btn bp" onclick="saveTask()">Save Task</button></div></div>
+</div>
+
+<!-- EMPLOYEE MODAL -->
+<<<<<<< HEAD
+<!-- INVITE EMPLOYEE (additive — reuses InvitationSvc/organization.html's existing invite data, no duplication) -->
+<div class="mo" id="invite-emp-mo">
+  <div class="md"><div class="md-hdr"><div class="md-tt">Invite Employee</div><button class="md-x" onclick="closeMo('invite-emp-mo')">×</button></div>
+  <div class="md-body">
+    <div class="fg"><label class="fl">Email Address *</label><input type="email" class="fi" id="ie-email" placeholder="employee@company.com"/></div>
+    <div class="fg"><label class="fl">Role</label><select class="fs" id="ie-role"><option value="employee">Employee</option><option value="supervisor">Supervisor</option><option value="store_manager">Store Manager</option></select></div>
+    <div class="fg"><label class="fl">Location</label><select class="fs" id="ie-location"><option value="">— Not assigned —</option></select></div>
+    <div class="txs tm" style="line-height:1.5">An email invitation will be sent with instructions to activate their account, set a password, and download the Employee Mobile App.</div>
+    <div id="invite-emp-alert" class="hd" style="padding:10px 14px;border-radius:var(--r);font-size:13px;background:var(--erm,#FEF2F2);color:var(--er,#EF4444);border:1px solid rgba(240,62,62,.2);margin-top:12px"></div>
+  </div>
+  <div class="md-ft"><button class="btn bg" onclick="closeMo('invite-emp-mo')">Cancel</button><button class="btn bp" onclick="sendEmployeeInvite()">Send Invitation</button></div></div>
+</div>
+
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+<div class="mo" id="emp-mo">
+  <div class="md md-w"><div class="md-hdr"><div class="md-tt" id="emp-mo-tt">New Employee</div><button class="md-x" onclick="closeMo('emp-mo')">×</button></div>
+  <div class="md-body">
+    <div class="fr"><div class="fg"><label class="fl">Full Name *</label><input type="text" class="fi" id="e-name"/></div><div class="fg"><label class="fl">Email</label><input type="email" class="fi" id="e-email"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Phone</label><input type="tel" class="fi" id="e-phone"/></div><div class="fg"><label class="fl">Hire Date</label><input type="date" class="fi" id="e-hire"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Department</label><select class="fs" id="e-dept"></select></div><div class="fg"><label class="fl">Position</label><input type="text" class="fi" id="e-pos" placeholder="e.g. Team Lead"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Role</label><select class="fs" id="e-role"><option value="employee">Employee</option><option value="manager">Manager</option><option value="admin">Admin</option></select></div><div class="fg"><label class="fl">Status</label><select class="fs" id="e-stat"><option value="active">Active</option><option value="archived">Archived</option></select></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Store / Location</label><input type="text" class="fi" id="e-loc" placeholder="e.g. Downtown Store"/></div><div class="fg"><label class="fl">Hourly Rate ($)</label><input type="number" class="fi" id="e-rate" placeholder="18.00" step="0.5" min="0"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">QR ID</label><input type="text" class="fi" id="e-qr" placeholder="QR-XXX (auto)"/></div><div class="fg"><label class="fl">NFC ID</label><input type="text" class="fi" id="e-nfc" placeholder="NFC-XXX (auto)"/></div></div>
+    <div id="emp-alert" class="hd mb8" style="padding:10px 14px;border-radius:var(--r);font-size:13px;background:var(--erm);color:var(--er);border:1px solid rgba(240,62,62,.2)"></div>
+  </div>
+  <div class="md-ft"><button class="btn bg" onclick="closeMo('emp-mo')">Cancel</button><button class="btn bp" onclick="saveEmp()">Save Employee</button></div></div>
+</div>
+
+<!-- SHIFT MODAL -->
+<div class="mo" id="shift-mo">
+  <div class="md md-w"><div class="md-hdr"><div class="md-tt" id="shift-mo-tt">New Shift</div><button class="md-x" onclick="closeMo('shift-mo')">×</button></div>
+  <div class="md-body">
+    <div id="sh-conflict" class="hd mb12" style="padding:11px 14px;border-radius:var(--r);font-size:13px;background:var(--erm);color:var(--er);border:1px solid rgba(240,62,62,.2)"></div>
+    <div class="fg hd" id="sh-multi-toggle-row"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)"><input type="checkbox" id="sh-multi-toggle" onchange="toggleMultiAssign()" style="accent-color:var(--el)"/> Assign this shift to multiple employees</label></div>
+    <div class="fr">
+      <div class="fg" id="sh-emp-single-wrap"><label class="fl">Employee *</label><select class="fs" id="sh-emp"></select></div>
+      <div class="fg hd" id="sh-emp-multi-wrap" style="grid-column:1/-1"><label class="fl">Employees *</label><div id="sh-emp-checklist" style="max-height:130px;overflow-y:auto;border:1.5px solid var(--bdr);border-radius:var(--r);padding:8px"></div></div>
+      <div class="fg"><label class="fl">Date *</label><input type="date" class="fi" id="sh-date"/></div>
+    </div>
+    <div class="fr"><div class="fg"><label class="fl">Start *</label><input type="time" class="fi" id="sh-start"/></div><div class="fg"><label class="fl">End *</label><input type="time" class="fi" id="sh-end"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Break (min)</label><input type="number" class="fi" id="sh-brk" value="30" min="0"/></div><div class="fg"><label class="fl">Location</label><input type="text" class="fi" id="sh-loc" placeholder="e.g. Main Entrance"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Department</label><select class="fs" id="sh-dept"></select></div><div class="fg"><label class="fl">Status</label><select class="fs" id="sh-stat"><option value="draft">Draft</option><option value="scheduled" selected>Pending</option><option value="published">Published</option><option value="confirmed">Confirmed</option><option value="changed">Changed</option></select></div></div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="sh-notes" rows="2"></textarea></div>
+    <div class="hd" id="sh-ov-row" style="padding:12px 14px;background:var(--wnm);border:1px solid rgba(245,158,11,.2);border-radius:var(--r);font-size:13px"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="sh-ov" style="accent-color:var(--wn)"/> ⚠️ Override conflict (Admin only)</label></div>
+    <input type="hidden" id="sh-edit-id"/>
+  </div>
+  <div class="md-ft"><button class="btn bg" onclick="closeMo('shift-mo')">Cancel</button><button class="btn bda bsm hd" id="sh-del-btn" onclick="delShift()">Delete</button><button class="btn bp" onclick="saveShift()">Save Shift</button></div></div>
+</div>
+
+<!-- EDIT PUNCH RECORD MODAL -->
+<div class="mo" id="punch-mo">
+  <div class="md"><div class="md-hdr"><div class="md-tt">Edit Punch Record</div><button class="md-x" onclick="closeMo('punch-mo')">×</button></div>
+  <div class="md-body">
+    <div class="fg"><label class="fl">Employee</label><input type="text" class="fi" id="pe-emp-name" disabled style="background:var(--s50)"/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Punch IN Time</label><input type="datetime-local" class="fi" id="pe-in"/></div>
+      <div class="fg"><label class="fl">Punch OUT Time</label><input type="datetime-local" class="fi" id="pe-out"/></div>
+    </div>
+    <div class="fg"><label class="fl">Reason for edit *</label><textarea class="fta" id="pe-reason" rows="2" placeholder="e.g. Employee forgot to clock out, corrected per manager review"></textarea></div>
+    <div id="pe-alert" class="hd mb8" style="padding:10px 14px;border-radius:var(--r);font-size:13px;background:var(--erm);color:var(--er);border:1px solid rgba(240,62,62,.2)"></div>
+    <input type="hidden" id="pe-sess-id"/>
+  </div>
+  <div class="md-ft"><button class="btn bg" onclick="closeMo('punch-mo')">Cancel</button><button class="btn bp" onclick="saveEditPunch()">Save Correction</button></div></div>
+</div>
+
+<!-- DAY DETAIL MODAL (Scheduling) -->
+<div class="mo" id="day-detail-mo">
+  <div class="md md-w"><div class="md-hdr"><div class="md-tt" id="dd-title">Day Detail</div><button class="md-x" onclick="closeMo('day-detail-mo')">×</button></div>
+  <div class="md-body" id="dd-body"></div>
+  <div class="md-ft"><button class="btn bg" onclick="closeMo('day-detail-mo')">Close</button><button class="btn bp" id="dd-add-btn" onclick="closeMo('day-detail-mo')">+ Add Shift</button></div></div>
+</div>
+
+<!-- EMPLOYEE STATS MODAL -->
+<div class="mo" id="emp-stats-mo">
+  <div class="md"><div class="md-hdr"><div class="md-tt" id="es-title">Employee Stats</div><button class="md-x" onclick="closeMo('emp-stats-mo')">×</button></div>
+  <div class="md-body" id="es-body"></div>
+  <div class="md-ft"><button class="btn bp" onclick="closeMo('emp-stats-mo')">Close</button></div></div>
+</div>
+
+<iframe id="silent-frame" name="silent-frame" style="display:none"></iframe>
+<script>
+// SmartTime app.html — Full Workforce OS Engine v3.1
+
+// AUTH GUARD
+(function(){
+  try{
+    const s=JSON.parse(localStorage.getItem('st_session')||'null');
+    if(!s||Date.now()>s.expiresAt){ localStorage.setItem('st_last_page',location.pathname); location.href='login.html'; }
+  }catch{ location.href='login.html'; }
+})();
+
+const K={EMP:'st2_emp',SESS:'st2_sess',TASKS:'st2_t_',SCHED:'st2_sched',SHIFTS:'st2_shifts',LEAVE:'st2_leave',LBAL:'st2_lbal_',QR:'st2_qr',NFC:'st2_nfc',GEO:'st2_geo',CO:'st2_co',PUNCH:'st2_punch_',DEPTS:'st2_depts'};
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  SUPABASE SERVICE LAYER                                      ║
+// ║  Dual-write design: every write always lands in localStorage ║
+// ║  first (so employee.html and existing behavior never break), ║
+// ║  then best-effort mirrors to Supabase in the background if   ║
+// ║  credentials are configured. Fully functional with zero      ║
+// ║  config (local-only mode); activates automatically once a    ║
+// ║  Supabase project is connected — no code changes needed.     ║
+// ╚══════════════════════════════════════════════════════════════╝
+const SB_CONFIG={url:window.SMARTTIME_SUPABASE_URL||'',key:window.SMARTTIME_SUPABASE_KEY||''};
+let sbClient=null,sbEnabled=false;
+(function initSupabase(){
+  if(!SB_CONFIG.url||!SB_CONFIG.key){console.log('[SmartTime] Supabase not configured — running in local-only mode. Set window.SMARTTIME_SUPABASE_URL / _KEY before this script to enable sync.');return;}
+  if(typeof window.supabase==='undefined'){console.warn('[SmartTime] Supabase JS SDK not loaded — add <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script> to enable sync. Running local-only.');return;}
+  try{sbClient=window.supabase.createClient(SB_CONFIG.url,SB_CONFIG.key);sbEnabled=true;console.log('[SmartTime] Supabase connected — dual-write sync active.');}
+  catch(e){console.warn('[SmartTime] Supabase init failed, local-only mode.',e);}
+})();
+// Maps local storage keys to their Supabase table equivalents
+const SB_TABLES={};
+SB_TABLES[K.EMP]='employees';SB_TABLES[K.SESS]='attendance_sessions';SB_TABLES[K.SHIFTS]='shifts';
+SB_TABLES[K.LEAVE]='leave_requests';SB_TABLES[K.DEPTS]='departments';
+async function sbSync(localKey,rows){
+  if(!sbEnabled)return;
+  const table=SB_TABLES[localKey];if(!table||!Array.isArray(rows))return;
+  try{const{error}=await sbClient.from(table).upsert(rows);if(error)throw error;}
+  catch(e){console.warn(`[SmartTime] Supabase sync failed for "${table}" — local copy remains source of truth.`,e);}
+}
+async function sbPullAll(){
+  if(!sbEnabled)return;
+  for(const[localKey,table]of Object.entries(SB_TABLES)){
+    try{
+      const{data,error}=await sbClient.from(table).select('*');
+      if(error)throw error;
+      if(data&&data.length)localStorage.setItem(localKey,JSON.stringify(data));
+    }catch(e){console.warn(`[SmartTime] Supabase pull failed for "${table}"`,e);}
+  }
+}
+
+const DB={
+  g(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch{return null;}},
+  s(k,v){localStorage.setItem(k,JSON.stringify(v));sbSync(k,v);},
+  push(k,i){const a=DB.g(k)||[];a.push(i);DB.s(k,a);},
+  upd(k,id,p){const a=DB.g(k)||[];const ix=a.findIndex(x=>x.id===id);if(ix>-1){a[ix]={...a[ix],...p};DB.s(k,a);}},
+  find(k,id){return(DB.g(k)||[]).find(x=>x.id===id)||null;},
+};
+const uid=(p='x')=>`${p}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`;
+const today=()=>new Date().toISOString().split('T')[0];
+
+function seed(){
+  if(DB.g(K.EMP))return;
+  const emps=[
+    {id:'e1',name:'Alice Martin',email:'alice@demo.io',phone:'613-555-0101',department:'Operations',position:'Team Lead',role:'manager',hireDate:'2022-03-15',status:'active',qrCodeId:'QR-001',nfcId:'NFC-001',location:'Downtown Store',hourlyRate:24},
+    {id:'e2',name:'Bob Tremblay',email:'bob@demo.io',phone:'613-555-0102',department:'Operations',position:'Associate',role:'employee',hireDate:'2023-01-10',status:'active',qrCodeId:'QR-002',nfcId:'NFC-002',location:'Downtown Store',hourlyRate:18},
+    {id:'e3',name:'Chloé Dupont',email:'chloe@demo.io',phone:'613-555-0103',department:'Logistics',position:'Driver',role:'employee',hireDate:'2022-11-20',status:'active',qrCodeId:'QR-003',nfcId:'NFC-003',location:'Warehouse North',hourlyRate:20},
+    {id:'e4',name:'David Chen',email:'david@demo.io',phone:'613-555-0104',department:'Logistics',position:'Supervisor',role:'manager',hireDate:'2021-07-01',status:'active',qrCodeId:'QR-004',nfcId:'NFC-004',location:'Warehouse North',hourlyRate:26},
+    {id:'e5',name:'Emma Lefebvre',email:'emma@demo.io',phone:'613-555-0105',department:'HR',position:'Coordinator',role:'employee',hireDate:'2023-06-15',status:'active',qrCodeId:'QR-005',nfcId:'NFC-005',location:'Downtown Store',hourlyRate:19},
+    {id:'adm',name:'Admin Manager',email:'admin@smarttime.ca',phone:'613-555-0100',department:'Management',position:'Director',role:'admin',hireDate:'2020-01-01',status:'active',qrCodeId:'QR-ADM',nfcId:'NFC-ADM',location:'Downtown Store',hourlyRate:32},
+  ];
+  DB.s(K.EMP,emps);
+  DB.s(K.DEPTS,['Operations','Logistics','HR','Management','IT','Finance']);
+  DB.s(K.QR,[{id:'qr1',name:'Main Entrance',stationId:'QR-001',latitude:45.4215,longitude:-75.6972,radius:300,status:'active'},{id:'qr2',name:'Warehouse',stationId:'QR-002',latitude:45.422,longitude:-75.698,radius:200,status:'active'}]);
+  DB.s(K.NFC,[{id:'nfc1',name:'Main Entrance Plaque',stationId:'NFC-001',latitude:45.4215,longitude:-75.6972,radius:50,status:'active'}]);
+  DB.s(K.GEO,{latitude:45.4215,longitude:-75.6972,radius:500});
+  DB.s(K.CO,{name:'SmartTime Demo Co.',industry:'warehouse',stdHours:8,otHours:40,plan:'business'});
+  emps.forEach(e=>DB.s(K.LBAL+e.id,{vacation:15,sick:10,personal:5,uVac:2,uSick:1,uPers:0}));
+  DB.s(K.TASKS+'e1',[{id:uid('t'),title:'Review weekly report',description:'Check attendance numbers',priority:'high',status:'inprogress',dueDate:today(),createdAt:new Date().toISOString()},{id:uid('t'),title:'Update team schedule',description:'Plan next week',priority:'medium',status:'todo',dueDate:'',createdAt:new Date().toISOString()}]);
+  DB.s(K.TASKS+'e2',[{id:uid('t'),title:'Inventory count',description:'Count zone A',priority:'high',status:'todo',dueDate:today(),createdAt:new Date().toISOString()}]);
+  const y=new Date();y.setDate(y.getDate()-1);
+  DB.s(K.SESS,[
+    {id:uid('s'),employeeId:'e1',employeeName:'Alice Martin',sessionId:uid('ss'),punchInTime:new Date(new Date(y).setHours(8,5)).toISOString(),punchOutTime:new Date(new Date(y).setHours(16,30)).toISOString(),status:'OUT',totalWorkedHours:8.42,breakMinutes:30,stationId:'QR-001',lat:45.4215,lng:-75.6972},
+    {id:uid('s'),employeeId:'e2',employeeName:'Bob Tremblay',sessionId:uid('ss'),punchInTime:new Date(new Date().setHours(7,55)).toISOString(),punchOutTime:new Date(new Date().setHours(15,45)).toISOString(),status:'OUT',totalWorkedHours:7.83,breakMinutes:30,stationId:'QR-002',lat:45.422,lng:-75.698},
+    {id:uid('s'),employeeId:'e3',employeeName:'Chloé Dupont',sessionId:uid('ss'),punchInTime:new Date(new Date().setHours(9,0)).toISOString(),punchOutTime:new Date(new Date().setHours(17,0)).toISOString(),status:'OUT',totalWorkedHours:8,breakMinutes:0,stationId:'QR-001',lat:45.4215,lng:-75.6972},
+    {id:uid('s'),employeeId:'e4',employeeName:'David Chen',sessionId:uid('ss'),punchInTime:new Date(new Date(y).setHours(8,20)).toISOString(),punchOutTime:new Date(new Date(y).setHours(16,10)).toISOString(),status:'OUT',totalWorkedHours:7.83,breakMinutes:30,stationId:'QR-002',lat:45.5,lng:-75.9},
+  ]);
+  // Demo anomaly: Emma punched in this morning but never punched out (missing punch-out exception for admin review)
+  DB.s(K.PUNCH+'e5',{status:'IN',sessionId:uid('ss'),punchInTime:new Date(new Date().setHours(6,45)).toISOString(),employeeId:'e5',employeeName:'Emma Lefebvre',stationId:'QR-001',onBreak:false,breakStart:null,totalBreakMs:0});
+  const ws=wkStart(new Date());const shifts=[];
+  [{ei:0,s:'08:00',e:'16:00',d:'Operations',l:'Main Entrance'},{ei:1,s:'07:00',e:'15:00',d:'Operations',l:'Warehouse'},{ei:2,s:'09:00',e:'17:00',d:'Logistics',l:'Main Entrance'},{ei:3,s:'08:30',e:'16:30',d:'Logistics',l:'Office'}].forEach(c=>{
+    const emp=emps[c.ei];
+    for(let dd=0;dd<5;dd++){const date=new Date(ws);date.setDate(ws.getDate()+dd);shifts.push({id:uid('sh'),organizationId:'org1',employeeId:emp.id,employeeName:emp.name,department:c.d,location:c.l,date:date.toISOString().split('T')[0],startTime:c.s,endTime:c.e,breakDuration:30,status:dd<2?'published':'scheduled',notes:'',createdBy:'adm',createdAt:new Date().toISOString()});}
+  });
+  DB.s(K.SHIFTS,shifts);
+  // Demo leave requests for the approval center
+  const in3=new Date();in3.setDate(in3.getDate()+3);
+  const in10=new Date();in10.setDate(in10.getDate()+10);
+  DB.s(K.LEAVE,[
+    {id:uid('lv'),employeeId:'e2',employeeName:'Bob Tremblay',type:'vacation',startDate:in3.toISOString().split('T')[0],endDate:new Date(in3.getTime()+2*86400000).toISOString().split('T')[0],reason:'Family trip',status:'pending',createdAt:new Date(Date.now()-2*3600000).toISOString()},
+    {id:uid('lv'),employeeId:'e3',employeeName:'Chloé Dupont',type:'sick',startDate:today(),endDate:today(),reason:'Feeling unwell',status:'pending',createdAt:new Date(Date.now()-1*3600000).toISOString()},
+    {id:uid('lv'),employeeId:'e5',employeeName:'Emma Lefebvre',type:'personal',startDate:in10.toISOString().split('T')[0],endDate:in10.toISOString().split('T')[0],reason:'',status:'approved',managerComment:'Enjoy your day off!',reviewedBy:'Admin Manager',createdAt:new Date(Date.now()-86400000*3).toISOString()},
+  ]);
+}
+
+let CU=null,curPg='dashboard',clkTid=null,empScOff=0,admScOff=0,editTaskId=null,editEmpId=null,editShiftId=null;
+
+const OB=[
+  {title:'Welcome to SmartTime 👋',sub:"Your workforce OS is ready. Let's set it up in a few steps.",next:'Get Started →',
+   render:()=>`<div class="ob-cl"><div class="ob-ci"><div class="ob-cd">✓</div><div class="ob-cx">Account created</div></div><div class="ob-ci"><div class="ob-cd" style="background:rgba(0,87,255,.1);border-color:rgba(0,87,255,.2)">2</div><div class="ob-cx">Set up company</div></div><div class="ob-ci"><div class="ob-cd" style="background:rgba(0,87,255,.1);border-color:rgba(0,87,255,.2)">3</div><div class="ob-cx">Choose plan</div></div><div class="ob-ci"><div class="ob-cd" style="background:rgba(0,87,255,.1);border-color:rgba(0,87,255,.2)">4</div><div class="ob-cx">Device setup</div></div><div class="ob-ci"><div class="ob-cd" style="background:rgba(0,87,255,.1);border-color:rgba(0,87,255,.2)">5</div><div class="ob-cx">Launch dashboard</div></div></div>`},
+  {title:'Set up your company',sub:'Tell us about your organisation.',next:'Continue →',
+   render:()=>`<div class="ob-fg"><label class="ob-lb">Company Name *</label><input type="text" class="ob-in" id="ob-co" placeholder="Your company name" value="${CU.company||''}"/></div><div class="ob-fg"><label class="ob-lb">Industry</label><select class="ob-sl2" id="ob-ind"><option value="warehouse">Warehouse / Logistics</option><option value="restaurant">Restaurant</option><option value="retail">Retail</option><option value="construction">Construction</option><option value="cleaning">Cleaning</option><option value="security">Security</option><option value="healthcare">Healthcare</option><option value="other">Other</option></select></div><div class="ob-fg"><label class="ob-lb">Team size</label><select class="ob-sl2" id="ob-sz"><option value="1-10">1–10 employees</option><option value="11-20">11–20 employees</option><option value="21-50">21–50 employees</option><option value="50+">50+ employees</option></select></div>`,
+   onNext:()=>{const n=document.getElementById('ob-co')?.value?.trim();if(!n){toast('Please enter your company name.','e');return false;}const co=DB.g(K.CO)||{};DB.s(K.CO,{...co,name:n,industry:document.getElementById('ob-ind')?.value});return true;}},
+  {title:'Choose your plan',sub:'All plans include a 14-day free trial. No credit card required.',next:'Continue →',
+   render:()=>`<div style="display:flex;flex-direction:column;gap:12px"><div class="ob-ic" style="cursor:pointer" onclick="selObPlan('starter',this)"><div class="fca g12" style="justify-content:space-between"><div><div class="ob-it">Starter</div><div class="ob-ib">Up to 10 employees · Core features</div></div><div style="font-size:1.4rem;font-weight:700;color:var(--ink)">$39<span style="font-size:13px;color:var(--ms2)">/mo</span></div></div></div><div class="ob-ic" style="border-color:var(--el);background:var(--em);cursor:pointer" onclick="selObPlan('business',this)"><div class="fca g12" style="justify-content:space-between"><div><div class="ob-it">Business <span style="background:var(--el);color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700">POPULAR</span></div><div class="ob-ib">Up to 20 employees · Scheduling + Analytics</div></div><div style="font-size:1.4rem;font-weight:700;color:var(--ink)">$59<span style="font-size:13px;color:var(--ms2)">/mo</span></div></div></div><div class="ob-ic" style="cursor:pointer" onclick="selObPlan('enterprise',this)"><div class="fca g12" style="justify-content:space-between"><div><div class="ob-it">Enterprise</div><div class="ob-ib">Unlimited employees · Custom integrations</div></div><div style="font-size:1.4rem;color:var(--ms2)">Custom</div></div></div><p style="font-size:12px;color:var(--ms2);text-align:center">⚡ Stripe integration will be added in a future release</p></div>`},
+  {title:'Device Setup',sub:'SmartTime physical stations let employees check in instantly.',next:'Understood →',
+   render:()=>`<div class="ob-ic fee"><span class="ob-ii">📦</span><div class="ob-it">One-Time Installation Fee</div><div class="ob-am">$200 <span style="font-size:14px;font-family:'Inter',sans-serif;color:var(--ms2)">per location</span></div><div class="ob-ib">Includes branded plexiglass plaque with embedded NFC and printed QR code, device configuration, GPS geofencing setup, and a 30-minute onboarding session.</div></div><div class="ob-ic"><div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1"><div class="ob-it" style="font-size:14px;margin-bottom:6px">📷 QR Station</div><div class="ob-ib">Employee scans QR code on plaque with phone camera.</div></div><div style="flex:1"><div class="ob-it" style="font-size:14px;margin-bottom:6px">📲 NFC Station</div><div class="ob-ib">Employee taps phone against NFC plaque to clock in.</div></div></div></div>`},
+  {title:"You're all set! 🚀",sub:'Your SmartTime workspace is configured and ready.',next:'Launch Dashboard →',cls:'lm',
+   render:()=>`<div class="ob-cl"><div class="ob-ci"><div class="ob-cd">✓</div><div class="ob-cx">Account created</div></div><div class="ob-ci"><div class="ob-cd">✓</div><div class="ob-cx">Company configured</div></div><div class="ob-ci"><div class="ob-cd">✓</div><div class="ob-cx">Plan selected</div></div><div class="ob-ci"><div class="ob-cd">✓</div><div class="ob-cx">Device setup reviewed</div></div></div><div style="margin-top:20px;padding:14px;background:var(--em);border:1px solid var(--emm);border-radius:var(--r);font-size:13px;color:var(--s500)">💡 <strong style="color:var(--el)">Quick tip:</strong> Add employees, then create shifts in Scheduling.</div>`,
+   onNext:()=>{skipOB();return false;}},
+];
+let obStep=0,obPlan='business';
+
+function selObPlan(plan,el){obPlan=plan;document.querySelectorAll('.ob-ic').forEach(c=>{c.style.borderColor='var(--bdr)';c.style.background='var(--s50)';});el.style.borderColor='var(--el)';el.style.background='var(--em)';const co=DB.g(K.CO)||{};DB.s(K.CO,{...co,plan});}
+function initOB(){if(localStorage.getItem('st_onboarding')!=='pending')return;obStep=0;document.getElementById('ob').classList.remove('hd');renderOBStep();}
+function renderOBStep(){const s=OB[obStep];document.getElementById('ob-sl').textContent=`Step ${obStep+1} of ${OB.length}`;document.getElementById('ob-tt').textContent=s.title;document.getElementById('ob-sb').textContent=s.sub;document.getElementById('ob-body').innerHTML=s.render();const nb=document.getElementById('ob-nx');nb.textContent=s.next||'Continue →';nb.className='ob-nx'+(s.cls?' '+s.cls:'');document.getElementById('ob-pr').innerHTML=OB.map((_,i)=>`<div class="ob-pp${i<=obStep?' on':''}"></div>`).join('');}
+function obNext(){const s=OB[obStep];if(s.onNext&&!s.onNext())return;if(obStep<OB.length-1){obStep++;renderOBStep();}else skipOB();}
+function skipOB(){document.getElementById('ob').classList.add('hd');localStorage.removeItem('st_onboarding');localStorage.removeItem('st_onboarding_step');toast('Welcome to SmartTime! 🚀','s');}
+
+function initUser(){
+  const raw=localStorage.getItem('st_user');if(!raw){location.href='login.html';return;}
+  CU=JSON.parse(raw);
+  const m=(DB.g(K.EMP)||[]).find(e=>e.email===CU.email);
+  if(m)CU.empId=m.id;else if(CU.role==='admin')CU.empId='adm';else if(CU.role==='manager')CU.empId='e1';else CU.empId='e2';
+  document.getElementById('sb-av').textContent=CU.avatar||(CU.name||'U').slice(0,2).toUpperCase();
+  document.getElementById('sb-nm').textContent=CU.name;document.getElementById('sb-rl').textContent=CU.role;
+  document.getElementById('adm-nav').classList.toggle('hd',CU.role==='employee');
+  document.title=`SmartTime — ${CU.name}`;
+}
+function doLogout(){if(!confirm('Sign out?'))return;['st_session','st_user','st_remember','isLoggedIn'].forEach(k=>localStorage.removeItem(k));location.href='login.html';}
+
+function startClock(){
+  clearInterval(clkTid);
+  clkTid=setInterval(()=>{
+    const now=new Date();const ts=now.toLocaleTimeString();const ds=now.toLocaleDateString('en-CA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    ['d-clk','a-clk'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=ts;});
+    ['d-dt','a-dt'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=ds;});
+    const p=activePunch();if(p){const el=(Date.now()-new Date(p.punchInTime).getTime())/3600000;const ael=document.getElementById('att-el');if(ael)ael.textContent=fmtH(el);}
+  },1000);
+}
+
+const PT={dashboard:'Dashboard',attendance:'Attendance',tasks:'My Tasks',schedule:'My Schedule',scheduling:'Scheduling','attendance-admin':'Attendance Admin',leave:'Leave',history:'Work History',employees:'Employees',reports:'Reports',analytics:'Analytics',intelligence:'Workforce Intelligence',policies:'Workforce Policies',settings:'Settings'};
+function go(page){
+  closeSB();curPg=page;
+  document.querySelectorAll('.ni').forEach(el=>el.classList.toggle('on',el.dataset.page===page));
+  document.querySelectorAll('.pg').forEach(el=>el.classList.toggle('on',el.id==='pg-'+page));
+  document.getElementById('pg-tt').textContent=PT[page]||page;document.title=`SmartTime — ${PT[page]||page}`;
+  renderPg(page);
+}
+function renderPg(p){const map={dashboard:renderDash,tasks:renderTasks,schedule:renderEmpSc,scheduling:renderAdmSc,'attendance-admin':renderAttAdmin,leave:renderLeave,history:renderHistory,employees:renderEmps,reports:renderReports,analytics:renderAnalytics,intelligence:renderIntelligence,policies:renderPolicies,settings:renderSettings};if(map[p])map[p]();}
+let policiesMounted=false;
+function renderPolicies(){
+  if(typeof PolicyUI==='undefined')return; // graceful no-op if service files aren't present
+  const mountEl=document.getElementById('policies-mount');
+  if(!mountEl)return;
+  if(!policiesMounted){
+    PolicyUI.mount({containerEl:mountEl,companyId:resolveNotifCompanyId(),authorEmail:CU.email});
+    policiesMounted=true;
+  }
+}
+let intelligenceMounted=false;
+function renderIntelligence(){
+  if(typeof AnalyticsDashboard==='undefined')return; // graceful no-op if service files aren't present
+  const mountEl=document.getElementById('intelligence-mount');
+  if(!mountEl)return;
+  if(!intelligenceMounted){
+    AnalyticsDashboard.mount({containerEl:mountEl,companyId:resolveNotifCompanyId()});
+    intelligenceMounted=true;
+  }
+}
+function toggleSB(){document.getElementById('sb').classList.toggle('op');document.getElementById('sb-ov').classList.toggle('op');}
+function closeSB(){document.getElementById('sb').classList.remove('op');document.getElementById('sb-ov').classList.remove('op');}
+
+function punchKey(){return K.PUNCH+CU.empId;}
+function activePunch(){const p=DB.g(punchKey());return(p&&p.status==='IN')?p:null;}
+function doPunchIn(){
+  if(activePunch()){toast('Already clocked in.','e');return;}
+  const geo=DB.g(K.GEO);
+  if(geo&&(geo.latitude||geo.longitude)){showGPS('pend');navigator.geolocation.getCurrentPosition(pos=>{const d=haversine(pos.coords.latitude,pos.coords.longitude,geo.latitude,geo.longitude);if(d<=geo.radius){showGPS('ok');execPunch('MANUAL');}else showGPS('fail',`${Math.round(d)}m from zone`);},()=>{showGPS(null);execPunch('MANUAL');},{timeout:8000});}
+  else execPunch('MANUAL');
+}
+function execPunch(stId){const now=new Date();const data={status:'IN',sessionId:uid('ss'),punchInTime:now.toISOString(),employeeId:CU.empId,employeeName:CU.name,stationId:stId,onBreak:false,breakStart:null,totalBreakMs:0};DB.s(punchKey(),data);toast('Punched IN ✅ Have a great shift!','s');updPunchUI();renderDash();}
+function doPunchOut(){
+  if(!activePunch()){toast('Must Punch IN first.','e');return;}
+  const p=activePunch();const now=new Date();const diffMs=now-new Date(p.punchInTime);const hrs=Math.max(0,(diffMs-(p.totalBreakMs||0))/3600000);
+  const sess={id:uid('s'),employeeId:CU.empId,employeeName:CU.name,sessionId:p.sessionId,punchInTime:p.punchInTime,punchOutTime:now.toISOString(),status:'OUT',totalWorkedHours:hrs,breakMinutes:Math.round((p.totalBreakMs||0)/60000),stationId:p.stationId||'MANUAL'};
+  const all=DB.g(K.SESS)||[];all.push(sess);DB.s(K.SESS,all);localStorage.removeItem(punchKey());
+  toast('Thank you for your hard work today 🙌','s');updPunchUI();renderDash();
+}
+function doBreakS(){const p=activePunch();if(!p)return;p.onBreak=true;p.breakStart=new Date().toISOString();DB.s(punchKey(),p);updPunchUI();toast('Break started ☕','s');}
+function doBreakE(){const p=activePunch();if(!p||!p.onBreak)return;p.onBreak=false;p.totalBreakMs=(p.totalBreakMs||0)+(Date.now()-new Date(p.breakStart).getTime());p.breakStart=null;DB.s(punchKey(),p);updPunchUI();toast('Back to work! ▶','s');}
+
+function updPunchUI(){
+  const p=activePunch();const clk=!!p;const ob=clk&&p.onBreak;
+  const pill=document.getElementById('clk-pill');
+  if(pill){pill.className=`pill ${clk?(ob?'pw':'plm'):'pgr'}`;pill.innerHTML=`<span class="dot${clk&&!ob?' dotP':''}"></span><span>${clk?(ob?'On Break':'Clocked In'):'Clocked Out'}</span>`;}
+  document.getElementById('sess-info')?.classList.toggle('hd',!clk);if(clk)document.getElementById('sess-st').textContent=new Date(p.punchInTime).toLocaleTimeString();
+  const br=document.getElementById('brk-row');if(br){br.classList.toggle('hd',!clk);if(clk){br.style.display='flex';document.getElementById('brk-s')?.classList.toggle('hd',ob);document.getElementById('brk-e')?.classList.toggle('hd',!ob);}}
+  const ad=document.getElementById('att-sess');if(ad){ad.classList.toggle('hd',!clk);if(clk)document.getElementById('att-in').textContent=new Date(p.punchInTime).toLocaleTimeString();}
+}
+function showGPS(type,extra=''){
+  ['clk-gps','att-gps'].forEach(id=>{const el=document.getElementById(id);if(!el)return;if(!type){el.classList.add('hd');return;}el.classList.remove('hd');const map={ok:'background:rgba(24,191,112,.08);border:1px solid rgba(24,191,112,.2);color:var(--sc)',pend:'background:var(--wnm);border:1px solid rgba(245,158,11,.2);color:var(--wn)',fail:'background:var(--erm);border:1px solid rgba(240,62,62,.2);color:var(--er)'};el.style.cssText=`${map[type]||map.fail};padding:10px 14px;border-radius:var(--r);font-size:13px;font-weight:500;margin-bottom:12px`;el.textContent=type==='ok'?'📍 Location verified.':type==='pend'?'📍 Requesting location…':`❌ Outside zone — ${extra}`;});
+}
+function simQR(){showStPick(DB.g(K.QR)||[]);}
+function simNFC(){showStPick(DB.g(K.NFC)||[]);}
+function showStPick(stations){const w=document.getElementById('st-pick');const s=document.getElementById('st-sel');s.innerHTML='';stations.filter(x=>x.status==='active').forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=`${x.name} (${x.stationId})`;s.appendChild(o);});if(!s.options.length){toast('No active stations.','e');return;}w.classList.remove('hd');}
+function confirmScan(){document.getElementById('st-pick').classList.add('hd');if(activePunch())doPunchOut();else execPunch(document.getElementById('st-sel').value);}
+
+function renderDash(){
+  if(!CU)return;updPunchUI();
+  const sess=empSess(CU.empId);const todH=calcToday(sess);const wkH=calcWeek(sess);
+  const wdays=wdThisMonth();const pdays=new Set(sess.filter(s=>s.status==='OUT'&&sameMonth(s.punchInTime)).map(s=>s.punchInTime.slice(0,10))).size;
+  const rate=wdays>0?Math.round(pdays/wdays*100):100;
+  document.getElementById('k-today').textContent=fmtH(todH);document.getElementById('k-week').textContent=fmtH(wkH);document.getElementById('k-sess').textContent=sess.filter(s=>s.status==='OUT').length;document.getElementById('k-ot').textContent=fmtH(Math.max(0,wkH-40));
+  document.getElementById('att-bar').style.width=rate+'%';document.getElementById('att-pct').textContent=rate+'%';
+  const tasks=getTasks();document.getElementById('k-todo').textContent=tasks.filter(t=>t.status==='todo').length;document.getElementById('k-wip').textContent=tasks.filter(t=>t.status==='inprogress').length;document.getElementById('k-done').textContent=tasks.filter(t=>t.status==='completed').length;
+  const shift=(DB.g(K.SHIFTS)||[]).find(s=>s.employeeId===CU.empId&&s.date===today()&&s.status!=='canceled');
+  document.getElementById('today-shift').innerHTML=shift?`<div class="fca g10" style="flex-wrap:wrap"><span class="sb-bl s-${shift.status}" style="display:inline-block">${shift.startTime}–${shift.endTime}</span><span class="tsm tm">${shift.location||shift.department||''}</span></div>`:`<p class="tsm tm">No shift scheduled today.</p>`;
+  const bal=DB.g(K.LBAL+CU.empId)||{vacation:15,sick:10,personal:5,uVac:0,uSick:0,uPers:0};
+  document.getElementById('dash-lbal').innerHTML=bRow('🌴','Vacation',bal.vacation,bal.uVac||0)+bRow('🏥','Sick Leave',bal.sick,bal.uSick||0)+bRow('👤','Personal',bal.personal,bal.uPers||0);
+  renderMgrOverview();
+}
+
+// ── MANAGER WORKFORCE OVERVIEW ─────────────────────────────────
+function renderMgrOverview(){
+  const lbl=document.getElementById('mgr-date-lbl');
+  if(lbl)lbl.textContent=new Date().toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const emps=(DB.g(K.EMP)||[]).filter(e=>e.status==='active');
+  const todShifts=(DB.g(K.SHIFTS)||[]).filter(s=>s.date===today()&&s.status!=='canceled'&&s.status!=='draft');
+  const allSess=DB.g(K.SESS)||[];
+  const todSessOut=allSess.filter(s=>s.status==='OUT'&&s.punchInTime.startsWith(today()));
+  const todHoursTotal=todSessOut.reduce((a,s)=>a+s.totalWorkedHours,0);
+
+  // Active now: any employee with an open punch record
+  const activeNow=emps.filter(e=>{const p=DB.g(K.PUNCH+e.id);return p&&p.status==='IN';});
+
+  // Late: scheduled today, punched in >10 min after shift start (or not punched in yet and start time has passed by >10min)
+  const lateList=[];
+  todShifts.forEach(sh=>{
+    const emp=emps.find(e=>e.id===sh.employeeId);if(!emp)return;
+    const punchToday=allSess.find(s=>s.employeeId===sh.employeeId&&s.punchInTime.startsWith(today()))||(()=>{const p=DB.g(K.PUNCH+sh.employeeId);return p&&p.status==='IN'&&p.punchInTime.startsWith(today())?p:null;})();
+    const schedStart=t2m(sh.startTime);
+    if(punchToday){
+      const actualMin=new Date(punchToday.punchInTime).getHours()*60+new Date(punchToday.punchInTime).getMinutes();
+      if(actualMin>schedStart+10)lateList.push({emp,sh,mins:actualMin-schedStart});
+    }else{
+      const nowMin=new Date().getHours()*60+new Date().getMinutes();
+      if(nowMin>schedStart+10)lateList.push({emp,sh,mins:nowMin-schedStart,noShow:true});
+    }
+  });
+
+  // Absent: scheduled today, shift end time has passed, never punched in at all
+  const nowMin=new Date().getHours()*60+new Date().getMinutes();
+  const absentList=todShifts.filter(sh=>{
+    const schedEnd=t2m(sh.endTime);
+    if(nowMin<schedEnd)return false; // shift not over yet, don't flag as absent
+    const punched=allSess.some(s=>s.employeeId===sh.employeeId&&s.punchInTime.startsWith(today()))||(()=>{const p=DB.g(K.PUNCH+sh.employeeId);return p&&p.employeeId===sh.employeeId&&p.punchInTime.startsWith(today());})();
+    return !punched;
+  }).map(sh=>({emp:emps.find(e=>e.id===sh.employeeId),sh})).filter(x=>x.emp);
+
+  // KPIs
+  document.getElementById('mgr-kpis').innerHTML=`
+    <div class="kpi" style="--kc:var(--sc)"><div class="kv">${activeNow.length}<span style="font-size:1rem;color:var(--ms2)">/${emps.length}</span></div><div class="kl">Active Now</div></div>
+    <div class="kpi" style="--kc:var(--el)"><div class="kv">${fmtH(todHoursTotal)}</div><div class="kl">Hours Today</div></div>
+    <div class="kpi" style="--kc:var(--er)"><div class="kv" style="color:var(--er)">${lateList.length}</div><div class="kl">Late Today</div></div>
+    <div class="kpi" style="--kc:var(--wn)"><div class="kv" style="color:var(--wn)">${absentList.length}</div><div class="kl">Absent Today</div></div>`;
+
+  // Late list
+  document.getElementById('mgr-late-count').textContent=lateList.length;
+  document.getElementById('mgr-late-list').innerHTML=!lateList.length
+    ?`<p class="tsm" style="color:var(--sc)">No late arrivals so far ✅</p>`
+    :lateList.map(l=>`<div class="fca g10" style="padding:10px 0;border-bottom:1px solid var(--bdr)">
+        <div style="width:30px;height:30px;border-radius:50%;background:var(--erm);color:var(--er);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">${l.emp.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+        <div style="flex:1"><div class="fw6 tsm">${l.emp.name}</div><div class="txs tm">${l.noShow?'Not yet clocked in · ':''}Shift ${l.sh.startTime}–${l.sh.endTime}</div></div>
+        <span class="pill pr">+${l.mins}m</span>
+      </div>`).join('');
+
+  // Absent list
+  document.getElementById('mgr-absent-count').textContent=absentList.length;
+  document.getElementById('mgr-absent-list').innerHTML=!absentList.length
+    ?`<p class="tsm" style="color:var(--sc)">No absences today ✅</p>`
+    :absentList.map(a=>`<div class="fca g10" style="padding:10px 0;border-bottom:1px solid var(--bdr)">
+        <div style="width:30px;height:30px;border-radius:50%;background:var(--wnm);color:#D97706;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">${a.emp.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+        <div style="flex:1"><div class="fw6 tsm">${a.emp.name}</div><div class="txs tm">Scheduled ${a.sh.startTime}–${a.sh.endTime} · Never clocked in</div></div>
+        <span class="pill pw">No Show</span>
+      </div>`).join('');
+
+  // Active now table
+  document.getElementById('mgr-active-count').textContent=activeNow.length;
+  const activeTbl=document.getElementById('mgr-active-tbl');
+  if(activeTbl){
+    activeTbl.innerHTML=!activeNow.length
+      ?`<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--ms2)">No one is clocked in right now.</td></tr>`
+      :activeNow.map(e=>{
+          const p=DB.g(K.PUNCH+e.id);
+          const elapsedMs=Date.now()-new Date(p.punchInTime).getTime()-(p.totalBreakMs||0);
+          const elapsedH=Math.max(0,elapsedMs/3600000);
+          const shift=todShifts.find(s=>s.employeeId===e.id);
+          const late=shift&&(new Date(p.punchInTime).getHours()*60+new Date(p.punchInTime).getMinutes())>t2m(shift.startTime)+10;
+          return`<tr><td class="fw6">${esc(e.name)}</td><td>${esc(e.location||e.department||'—')}</td><td class="mono">${new Date(p.punchInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td class="mono">${fmtH(elapsedH)}</td><td><span class="pill ${p.onBreak?'pw':late?'pr':'pg'}">${p.onBreak?'On Break':late?'Late Arrival':'On Time'}</span></td></tr>`;
+        }).join('');
+  }
+}
+function bRow(ic,lbl,tot,used){const rem=tot-used;const pct=tot>0?Math.round(used/tot*100):0;return`<div style="margin-bottom:12px"><div class="fca g8 mb8"><span>${ic} <b style="font-size:13px">${lbl}</b></span><span class="txs tm" style="margin-left:auto">${rem}/${tot}</span></div><div class="prg"><div class="prf ${pct>75?'pfr':pct>50?'pfw':'pfl'}" style="width:${pct}%"></div></div></div>`;}
+
+function getTasks(){return DB.g(K.TASKS+CU.empId)||[];}
+function saveTasks(a){DB.s(K.TASKS+CU.empId,a);}
+function renderTasks(){
+  const fs=document.getElementById('t-fs')?.value||'all';const fp=document.getElementById('t-fp')?.value||'all';
+  let tasks=getTasks();if(fs!=='all')tasks=tasks.filter(t=>t.status===fs);if(fp!=='all')tasks=tasks.filter(t=>t.priority===fp);
+  const el=document.getElementById('task-list');if(!el)return;
+  if(!tasks.length){el.innerHTML=`<div style="text-align:center;padding:40px;color:var(--ms2)"><div style="font-size:40px;margin-bottom:12px;opacity:.5">📋</div><p>No tasks found.</p></div>`;return;}
+  const PC={high:'pr',medium:'pw',low:'plm'};const SC={todo:'pgr',inprogress:'pb',completed:'pg'};
+  el.innerHTML=tasks.map(t=>{const od=t.dueDate&&t.dueDate<today()&&t.status!=='completed';
+    return`<div style="border:1px solid var(--bdr);border-radius:var(--rl);padding:14px 16px;margin-bottom:10px"><div class="fca g8" style="justify-content:space-between;flex-wrap:wrap"><span class="fw6">${esc(t.title)}${od?`<span class="pill pr" style="font-size:10px;margin-left:8px">Overdue</span>`:''}</span></div>${t.description?`<div class="tsm tm mt8">${esc(t.description)}</div>`:''}<div class="fca g8 mt12" style="flex-wrap:wrap"><span class="pill ${PC[t.priority]}">${t.priority}</span><span class="pill ${SC[t.status]}">${t.status==='inprogress'?'In Progress':t.status==='completed'?'Completed':'To Do'}</span>${t.dueDate?`<span class="txs tm">📅 ${t.dueDate}</span>`:''}<div style="margin-left:auto;display:flex;gap:6px">${t.status!=='todo'?`<button class="btn bg bsm" onclick="chgTask('${t.id}','todo')">To Do</button>`:''}${t.status!=='inprogress'?`<button class="btn bg bsm" onclick="chgTask('${t.id}','inprogress')">In Progress</button>`:''}${t.status!=='completed'?`<button class="btn bl bsm" onclick="chgTask('${t.id}','completed')">✓</button>`:''}<button class="btn bg bsm" onclick="openTaskMd('${t.id}')" style="color:var(--el)">✏</button><button class="btn bg bsm" onclick="delTask('${t.id}')" style="color:var(--er)">✕</button></div></div></div>`;}).join('');
+  updTaskBadge();
+}
+function chgTask(id,st){const a=getTasks();const ix=a.findIndex(t=>t.id===id);if(ix>-1){a[ix].status=st;saveTasks(a);renderTasks();renderDash();}}
+function delTask(id){saveTasks(getTasks().filter(t=>t.id!==id));renderTasks();renderDash();}
+function updTaskBadge(){const n=getTasks().filter(t=>t.status!=='completed').length;const b=document.getElementById('task-bd');if(b){b.textContent=n;b.classList.toggle('hd',n===0);}}
+function openTaskMd(id){
+  editTaskId=id;document.getElementById('task-mo-tt').textContent=id?'Edit Task':'New Task';
+  if(id){const t=getTasks().find(x=>x.id===id);if(t){document.getElementById('t-title').value=t.title;document.getElementById('t-desc').value=t.description||'';document.getElementById('t-pri').value=t.priority;document.getElementById('t-stat').value=t.status;document.getElementById('t-due').value=t.dueDate||'';}}
+  else{['t-title','t-desc','t-due'].forEach(i=>document.getElementById(i).value='');document.getElementById('t-pri').value='medium';document.getElementById('t-stat').value='todo';}
+  document.getElementById('t-alert').classList.add('hd');openMo('task-mo');
+}
+function saveTask(){
+  const title=document.getElementById('t-title').value.trim();if(!title){const a=document.getElementById('t-alert');a.textContent='Title required.';a.classList.remove('hd');return;}
+  const tasks=getTasks();
+  if(editTaskId){const ix=tasks.findIndex(t=>t.id===editTaskId);if(ix>-1)tasks[ix]={...tasks[ix],title,description:document.getElementById('t-desc').value.trim(),priority:document.getElementById('t-pri').value,status:document.getElementById('t-stat').value,dueDate:document.getElementById('t-due').value};}
+  else tasks.push({id:uid('t'),title,description:document.getElementById('t-desc').value.trim(),priority:document.getElementById('t-pri').value,status:document.getElementById('t-stat').value,dueDate:document.getElementById('t-due').value,createdAt:new Date().toISOString()});
+  saveTasks(tasks);closeMo('task-mo');renderTasks();renderDash();toast('Task saved ✅','s');
+}
+
+function renderEmpSc(){
+  const ws=wkStartOff(empScOff);const days=wkDays(ws);const dl=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const tod=today();
+  document.getElementById('emp-sc-lb').textContent=`${ws.toLocaleDateString('en-CA',{month:'short',day:'numeric'})} – ${new Date(days[6]).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'})}`;
+  const shifts=(DB.g(K.SHIFTS)||[]).filter(s=>s.employeeId===CU.empId);
+  let t=`<table><thead><tr><th style="text-align:left;padding-left:14px;position:sticky;left:0;z-index:2;background:var(--s50)">Day</th>`;
+  t+=dl.map((d,i)=>`<th ${days[i]===tod?'style="color:var(--el)"':''}>${d}<br/><small style="font-weight:400">${days[i].slice(5)}</small></th>`).join('');
+  t+=`</tr></thead><tbody><tr><td style="font-size:12px;font-weight:700;color:var(--ms2);padding-left:14px">Shifts</td>`;
+  days.forEach(d=>{const sh=shifts.find(s=>s.date===d&&s.status!=='canceled');t+=`<td>${sh?`<div class="sb-bl s-${sh.status}">${sh.startTime}–${sh.endTime}<br/><span style="font-size:10px;opacity:.7">${sh.location||''}</span></div>`:'<span style="font-size:11px;color:var(--ms2)">—</span>'}</td>`;});
+  t+=`</tr></tbody></table>`;
+  document.getElementById('emp-sc-cal').innerHTML=t;
+}
+function empScWk(d){empScOff+=d;renderEmpSc();}
+
+function renderAdmSc(){
+  _popScF();const ws=wkStartOff(admScOff);const days=wkDays(ws);const dl=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const tod=today();
+  document.getElementById('adm-sc-lb').textContent=`${ws.toLocaleDateString('en-CA',{month:'short',day:'numeric'})} – ${new Date(days[6]).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'})}`;
+  let emps=(DB.g(K.EMP)||[]).filter(e=>e.status==='active');
+  const df=document.getElementById('sc-dept')?.value||'all';const ef=document.getElementById('sc-emp')?.value||'all';
+  if(df!=='all')emps=emps.filter(e=>e.department===df);if(ef!=='all')emps=emps.filter(e=>e.id===ef);
+  const allShifts=DB.g(K.SHIFTS)||[];const conflicts=[];
+  let t=`<table><thead><tr><th style="text-align:left;padding-left:14px;position:sticky;left:0;z-index:2;background:var(--s50)">Employee</th>`;
+  t+=dl.map((d,i)=>`<th class="sc-day-hdr" onclick="openDayDetail('${days[i]}')" ${days[i]===tod?'style="color:var(--el)"':''}>${d}<br/><small style="font-weight:400">${days[i].slice(5)}</small></th>`).join('');
+  t+=`</tr></thead><tbody>`;
+  emps.forEach(emp=>{
+    t+=`<tr><td style="padding:0 10px;position:sticky;left:0;background:var(--wh);z-index:1;border-right:2px solid var(--bdr)"><div class="fca g8"><div style="width:26px;height:26px;border-radius:50%;background:rgba(0,87,255,.15);color:#6EA4FF;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">${emp.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px">${emp.name.split(' ')[0]}</div></div></td>`;
+    days.forEach(d=>{
+      const dayShifts=allShifts.filter(s=>s.employeeId===emp.id&&s.date===d&&s.status!=='canceled');
+      for(let i=0;i<dayShifts.length;i++)for(let j=i+1;j<dayShifts.length;j++){const a=dayShifts[i],b=dayShifts[j];if(t2m(a.startTime)<t2m(b.endTime)&&t2m(a.endTime)>t2m(b.startTime))conflicts.push({emp:emp.name,date:d,a:`${a.startTime}-${a.endTime}`,b:`${b.startTime}-${b.endTime}`});}
+      t+=`<td data-emp-id="${emp.id}" data-date="${d}" ondragover="dragOverCell(event)" ondragleave="dragLeaveCell(event)" ondrop="dropOnCell(event)">${dayShifts.map(s=>`<div class="sb-bl s-${s.status}" draggable="true" data-shift-id="${s.id}" ondragstart="dragStartShift(event)" ondragend="dragEndShift(event)" onclick="openShiftMd('${s.id}',null,null)">${s.startTime}–${s.endTime}</div>`).join('')}<div class="sa" onclick="openShiftMd(null,'${emp.id}','${d}')">+</div></td>`;
+    });
+    t+=`</tr>`;
+  });
+  t+=`</tbody></table>`;
+  document.getElementById('adm-sc-cal').innerHTML=t;
+  const cl=document.getElementById('conflicts-list');if(cl)cl.innerHTML=!conflicts.length?`<p class="tsm" style="color:var(--sc)">No conflicts ✅</p>`:conflicts.map(c=>`<div style="padding:10px 0;border-bottom:1px solid var(--bdr);font-size:13px"><div class="fw6" style="color:var(--er)">⚠ ${c.emp}</div><div class="txs tm">${c.date} · ${c.a} overlaps ${c.b}</div></div>`).join('');
+  const ul=document.getElementById('unassigned-list');if(ul){const ua=emps.filter(e=>!days.some(d=>allShifts.find(s=>s.employeeId===e.id&&s.date===d)));ul.innerHTML=!ua.length?`<p class="tsm" style="color:var(--sc)">All assigned ✅</p>`:ua.map(e=>`<div class="fca g8" style="padding:8px 0;border-bottom:1px solid var(--bdr)"><div style="font-size:12px;font-weight:600;flex:1">${esc(e.name)}</div><button class="btn bp bsm" onclick="openShiftMd(null,'${e.id}',null)">+ Shift</button></div>`).join('');}
+  const pb=document.getElementById('pub-banner');if(pb)pb.style.display=(allShifts.filter(s=>s.status==='draft'||s.status==='scheduled'||s.status==='changed').length>0)?'flex':'none';
+}
+function admScWk(d){admScOff+=d;renderAdmSc();}
+
+// ── DRAG & DROP (move a shift to a different employee/day) ─────
+let dragShiftId=null;
+function dragStartShift(e){dragShiftId=e.target.dataset.shiftId;e.target.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function dragEndShift(e){e.target.classList.remove('dragging');}
+function dragOverCell(e){e.preventDefault();e.currentTarget.classList.add('drop-hover');}
+function dragLeaveCell(e){e.currentTarget.classList.remove('drop-hover');}
+function dropOnCell(e){
+  e.preventDefault();e.currentTarget.classList.remove('drop-hover');
+  if(!dragShiftId)return;
+  const newEmpId=e.currentTarget.dataset.empId,newDate=e.currentTarget.dataset.date;
+  const shifts=DB.g(K.SHIFTS)||[];
+  const ix=shifts.findIndex(s=>s.id===dragShiftId);
+  if(ix===-1)return;
+  const shift=shifts[ix];
+  if(shift.employeeId===newEmpId&&shift.date===newDate){dragShiftId=null;return;}
+  const conflict=shiftConflict(newEmpId,newDate,shift.startTime,shift.endTime,shift.id);
+  if(conflict){toast(`Cannot move: employee already has a shift ${conflict.startTime}–${conflict.endTime} that day.`,'e');dragShiftId=null;return;}
+  const emp=DB.find(K.EMP,newEmpId);
+  const wasPublished=shift.status==='published'||shift.status==='confirmed';
+  shifts[ix]={...shift,employeeId:newEmpId,employeeName:emp?.name||shift.employeeName,date:newDate,status:wasPublished?'changed':shift.status};
+  DB.s(K.SHIFTS,shifts);
+  dragShiftId=null;
+  renderAdmSc();
+  toast(`Shift moved to ${emp?.name||'employee'} ✅`,'s');
+}
+
+// ── DAY DETAIL VIEW ──────────────────────────────────────────────
+function openDayDetail(date){
+  const shifts=(DB.g(K.SHIFTS)||[]).filter(s=>s.date===date&&s.status!=='canceled').sort((a,b)=>a.startTime.localeCompare(b.startTime));
+  const dObj=new Date(date+'T12:00:00');
+  document.getElementById('dd-title').textContent=dObj.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+  const body=document.getElementById('dd-body');
+  if(!shifts.length){
+    body.innerHTML=`<div style="text-align:center;padding:32px;color:var(--ms2)">No shifts scheduled for this day.</div>`;
+  }else{
+    const statusLbl={draft:'Draft',scheduled:'Pending',published:'Published',confirmed:'Confirmed',changed:'Changed'};
+    body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">${shifts.map(s=>`
+      <div class="card" style="padding:14px;display:flex;align-items:center;gap:12px">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,87,255,.12);color:var(--el);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${(s.employeeName||'').split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+        <div style="flex:1">
+          <div class="fw6 tsm">${s.employeeName}</div>
+          <div class="txs tm">${s.startTime}–${s.endTime} · ${s.location||s.department||'—'}</div>
+        </div>
+        <span class="pill s-${s.status}" style="border-radius:20px">${statusLbl[s.status]||s.status}</span>
+        <button class="btn bg bsm" onclick="closeMo('day-detail-mo');openShiftMd('${s.id}',null,null)">Edit</button>
+      </div>`).join('')}</div>`;
+  }
+  document.getElementById('dd-add-btn').onclick=()=>{closeMo('day-detail-mo');openShiftMd(null,null,date);};
+  openMo('day-detail-mo');
+}
+function pubSched(){const ws=wkStartOff(admScOff);const days=wkDays(ws);const s=DB.g(K.SHIFTS)||[];s.forEach(x=>{if(days.includes(x.date)&&(x.status==='draft'||x.status==='scheduled'))x.status='published';});DB.s(K.SHIFTS,s);renderAdmSc();toast('Schedule published ✅','s');}
+function dupWeek(){const ws=wkStartOff(admScOff);const days=wkDays(ws);const nws=new Date(ws);nws.setDate(ws.getDate()+7);const ndays=wkDays(nws);const s=DB.g(K.SHIFTS)||[];const cur=s.filter(x=>days.includes(x.date));const dup=cur.map(x=>{const ix=days.indexOf(x.date);return{...x,id:uid('sh'),date:ndays[ix],status:'draft'};});DB.s(K.SHIFTS,[...s,...dup]);admScOff+=1;renderAdmSc();toast('Week duplicated ✅','s');}
+function _popScF(){
+  const depts=DB.g(K.DEPTS)||[];const emps=(DB.g(K.EMP)||[]).filter(e=>e.status==='active');
+  const df=document.getElementById('sc-dept');const ef=document.getElementById('sc-emp');const se=document.getElementById('sh-emp');const sd=document.getElementById('sh-dept');
+  if(df&&df.options.length<=1)depts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;df.appendChild(o);});
+  if(ef&&ef.options.length<=1)emps.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;ef.appendChild(o);});
+  if(se&&se.options.length===0)emps.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;se.appendChild(o);});
+  if(sd&&sd.options.length===0)depts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;sd.appendChild(o);});
+}
+function openShiftMd(id,preEmp,preDate){
+  editShiftId=id;_popScF();document.getElementById('sh-del-btn').classList.toggle('hd',!id);document.getElementById('sh-conflict').classList.add('hd');document.getElementById('sh-ov-row').classList.add('hd');document.getElementById('sh-ov').checked=false;document.getElementById('sh-edit-id').value=id||'';
+  // Multi-assign only available when creating a brand new shift
+  document.getElementById('sh-multi-toggle-row').classList.toggle('hd',!!id);
+  document.getElementById('sh-multi-toggle').checked=false;
+  document.getElementById('sh-emp-single-wrap').classList.remove('hd');
+  document.getElementById('sh-emp-multi-wrap').classList.add('hd');
+  _popShiftEmpChecklist();
+  if(id){const s=(DB.g(K.SHIFTS)||[]).find(x=>x.id===id);if(s){document.getElementById('shift-mo-tt').textContent='Edit Shift';document.getElementById('sh-emp').value=s.employeeId;document.getElementById('sh-date').value=s.date;document.getElementById('sh-start').value=s.startTime;document.getElementById('sh-end').value=s.endTime;document.getElementById('sh-brk').value=s.breakDuration||30;document.getElementById('sh-loc').value=s.location||'';document.getElementById('sh-dept').value=s.department||'';document.getElementById('sh-stat').value=s.status||'scheduled';document.getElementById('sh-notes').value=s.notes||'';}}
+  else{document.getElementById('shift-mo-tt').textContent='New Shift';if(preEmp)document.getElementById('sh-emp').value=preEmp;if(preDate)document.getElementById('sh-date').value=preDate;document.getElementById('sh-start').value='08:00';document.getElementById('sh-end').value='16:00';document.getElementById('sh-brk').value='30';document.getElementById('sh-loc').value='';document.getElementById('sh-notes').value='';document.getElementById('sh-stat').value='scheduled';}
+  openMo('shift-mo');
+}
+function _popShiftEmpChecklist(){
+  const emps=(DB.g(K.EMP)||[]).filter(e=>e.status==='active');
+  const cl=document.getElementById('sh-emp-checklist');
+  cl.innerHTML=emps.map(e=>`<label style="display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:13px;cursor:pointer"><input type="checkbox" class="sh-emp-cb" value="${e.id}" style="accent-color:var(--el)"/> ${esc(e.name)} <span class="txs tm">· ${e.department||''}</span></label>`).join('');
+}
+function toggleMultiAssign(){
+  const on=document.getElementById('sh-multi-toggle').checked;
+  document.getElementById('sh-emp-single-wrap').classList.toggle('hd',on);
+  document.getElementById('sh-emp-multi-wrap').classList.toggle('hd',!on);
+}
+function saveShift(){
+  const multi=document.getElementById('sh-multi-toggle').checked&&!editShiftId;
+  const date=document.getElementById('sh-date').value,start=document.getElementById('sh-start').value,end=document.getElementById('sh-end').value,ov=document.getElementById('sh-ov').checked;
+  if(!date||!start||!end){toast('Date, start and end time are required.','e');return;}
+
+  if(multi){
+    const empIds=Array.from(document.querySelectorAll('.sh-emp-cb:checked')).map(cb=>cb.value);
+    if(!empIds.length){toast('Select at least one employee.','e');return;}
+    if(!ov){
+      const conflicts=empIds.map(id=>shiftConflict(id,date,start,end,null)).filter(Boolean);
+      if(conflicts.length){const a=document.getElementById('sh-conflict');a.textContent=`${conflicts.length} of the selected employees already have an overlapping shift.`;a.classList.remove('hd');document.getElementById('sh-ov-row').classList.remove('hd');return;}
+    }
+    const shifts=DB.g(K.SHIFTS)||[];
+    empIds.forEach(empId=>{
+      const emp=DB.find(K.EMP,empId);
+      shifts.push({id:uid('sh'),employeeId:empId,employeeName:emp?.name||'',department:document.getElementById('sh-dept').value||emp?.department||'',date,startTime:start,endTime:end,breakDuration:parseInt(document.getElementById('sh-brk').value)||0,location:document.getElementById('sh-loc').value.trim(),status:document.getElementById('sh-stat').value,notes:document.getElementById('sh-notes').value.trim(),organizationId:'org1',createdBy:CU.empId,createdAt:new Date().toISOString()});
+    });
+    DB.s(K.SHIFTS,shifts);closeMo('shift-mo');renderAdmSc();toast(`Shift assigned to ${empIds.length} employee(s) ✅`,'s');
+    if(typeof EventMgr!=='undefined'){
+      empIds.forEach(empId=>{
+        const emp=DB.find(K.EMP,empId);
+        if(emp?.email)EventMgr.emit('SHIFT_ASSIGNED',{companyId:resolveNotifCompanyId(),employeeEmail:emp.email,date,startTime:start,endTime:end,location:document.getElementById('sh-loc').value.trim()});
+      });
+    }
+    return;
+  }
+
+  const empId=document.getElementById('sh-emp').value;
+  if(!empId){toast('Employee is required.','e');return;}
+  if(!ov){const cf=shiftConflict(empId,date,start,end,editShiftId);if(cf){const a=document.getElementById('sh-conflict');a.textContent=`Conflict: ${cf.startTime}–${cf.endTime}`;a.classList.remove('hd');document.getElementById('sh-ov-row').classList.remove('hd');return;}}
+  const emp=DB.find(K.EMP,empId);
+  let status=document.getElementById('sh-stat').value;
+  const shifts=DB.g(K.SHIFTS)||[];
+  if(editShiftId){
+    const ix=shifts.findIndex(s=>s.id===editShiftId);
+    if(ix>-1){
+      const prev=shifts[ix];
+      // If a previously published/confirmed shift had its time or date changed, flag it as "changed" so the team notices
+      const timeChanged=prev.date!==date||prev.startTime!==start||prev.endTime!==end;
+      if(timeChanged&&(prev.status==='published'||prev.status==='confirmed')&&status===prev.status)status='changed';
+      const data={employeeId:empId,employeeName:emp?.name||'',department:document.getElementById('sh-dept').value||emp?.department||'',date,startTime:start,endTime:end,breakDuration:parseInt(document.getElementById('sh-brk').value)||0,location:document.getElementById('sh-loc').value.trim(),status,notes:document.getElementById('sh-notes').value.trim(),organizationId:'org1'};
+      shifts[ix]={...shifts[ix],...data};
+    }
+  }else{
+    shifts.push({id:uid('sh'),employeeId:empId,employeeName:emp?.name||'',department:document.getElementById('sh-dept').value||emp?.department||'',date,startTime:start,endTime:end,breakDuration:parseInt(document.getElementById('sh-brk').value)||0,location:document.getElementById('sh-loc').value.trim(),status,notes:document.getElementById('sh-notes').value.trim(),organizationId:'org1',createdBy:CU.empId,createdAt:new Date().toISOString()});
+  }
+  DB.s(K.SHIFTS,shifts);closeMo('shift-mo');renderAdmSc();toast('Shift saved ✅','s');
+  if(typeof EventMgr!=='undefined'&&emp?.email){
+    EventMgr.emit(editShiftId?'SCHEDULE_CHANGED':'SHIFT_ASSIGNED',{companyId:resolveNotifCompanyId(),employeeEmail:emp.email,date,startTime:start,endTime:end,location:document.getElementById('sh-loc').value.trim()});
+  }
+}
+function delShift(){
+  if(!editShiftId||!confirm('Delete?'))return;
+  const cancelled=DB.find(K.SHIFTS,editShiftId);
+  DB.s(K.SHIFTS,(DB.g(K.SHIFTS)||[]).filter(s=>s.id!==editShiftId));closeMo('shift-mo');renderAdmSc();toast('Shift deleted','w');
+  if(typeof EventMgr!=='undefined'&&cancelled){
+    const emp=DB.find(K.EMP,cancelled.employeeId);
+    if(emp?.email)EventMgr.emit('SHIFT_CANCELLED',{companyId:resolveNotifCompanyId(),employeeEmail:emp.email,date:cancelled.date,startTime:cancelled.startTime,endTime:cancelled.endTime});
+  }
+}
+
+// Copy the PREVIOUS week's shifts into the currently viewed week (as drafts)
+function copyLastWeek(){
+  const ws=wkStartOff(admScOff);const days=wkDays(ws);
+  const pws=new Date(ws);pws.setDate(ws.getDate()-7);const pdays=wkDays(pws);
+  const shifts=DB.g(K.SHIFTS)||[];
+  const prevWeekShifts=shifts.filter(s=>pdays.includes(s.date)&&s.status!=='canceled');
+  if(!prevWeekShifts.length){toast('No shifts found in the previous week to copy.','w');return;}
+  const copied=prevWeekShifts.map(s=>{const ix=pdays.indexOf(s.date);return{...s,id:uid('sh'),date:days[ix],status:'draft',createdAt:new Date().toISOString()};});
+  DB.s(K.SHIFTS,[...shifts,...copied]);
+  renderAdmSc();
+  toast(`${copied.length} shift(s) copied from last week ✅`,'s');
+}
+function shiftConflict(empId,date,start,end,excl){return(DB.g(K.SHIFTS)||[]).find(s=>s.employeeId===empId&&s.date===date&&s.status!=='canceled'&&s.id!==excl&&t2m(start)<t2m(s.endTime)&&t2m(end)>t2m(s.startTime))||null;}
+function t2m(t){if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m;}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  ATTENDANCE ADMIN MODULE                                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+const ANOMALY_OPEN_SESSION_HOURS_DEFAULT=12; // flag punches still "IN" after this many hours (fallback if Policy Engine unavailable)
+const ANOMALY_GPS_DISTANCE_M_DEFAULT=1000;   // flag sessions recorded further than this from the geofence center (fallback)
+// Policy-driven versions: read the company's configured clock-out/GPS
+// thresholds from the Workforce Policies Engine when it's loaded,
+// otherwise fall back to the original hardcoded defaults above — this
+// is the one integration point Attendance Admin now respects company
+// policy for, added without restructuring any surrounding function.
+function getAnomalyOpenHours(){
+  if(typeof PolicyEngine==='undefined')return ANOMALY_OPEN_SESSION_HOURS_DEFAULT;
+  try{return PolicyEngine.getValue(resolveNotifCompanyId(),'clockOut.missingPunchOutHours')??ANOMALY_OPEN_SESSION_HOURS_DEFAULT;}catch{return ANOMALY_OPEN_SESSION_HOURS_DEFAULT;}
+}
+function getAnomalyGpsDistance(){
+  if(typeof PolicyEngine==='undefined')return ANOMALY_GPS_DISTANCE_M_DEFAULT;
+  try{return PolicyEngine.getValue(resolveNotifCompanyId(),'gps.geofenceRadiusMeters')*4??ANOMALY_GPS_DISTANCE_M_DEFAULT;}catch{return ANOMALY_GPS_DISTANCE_M_DEFAULT;}
+}
+
+function detectAnomalies(){
+  const anomalies=[];
+  const emps=DB.g(K.EMP)||[];
+  const geo=DB.g(K.GEO);
+  // 1. Missing punch-out: still clocked in beyond a reasonable shift length
+  emps.forEach(e=>{
+    const p=DB.g(K.PUNCH+e.id);
+    if(p&&p.status==='IN'){
+      const hrsOpen=(Date.now()-new Date(p.punchInTime).getTime())/3600000;
+      if(hrsOpen>getAnomalyOpenHours()){
+        anomalies.push({type:'missing_out',emp:e,label:'Missing Punch OUT',detail:`Clocked in ${fmtH(hrsOpen)} ago, session still open`,severity:'high',punchInTime:p.punchInTime});
+      }
+    }
+  });
+  // 2. Missing punch-in: scheduled today, shift already ended, never punched at all (mirrors dashboard absentee logic but surfaced as an exception here too)
+  const todShifts=(DB.g(K.SHIFTS)||[]).filter(s=>s.date===today()&&s.status!=='canceled'&&s.status!=='draft');
+  const allSess=DB.g(K.SESS)||[];
+  const nowMin=new Date().getHours()*60+new Date().getMinutes();
+  todShifts.forEach(sh=>{
+    if(nowMin<t2m(sh.endTime))return;
+    const emp=emps.find(e=>e.id===sh.employeeId);if(!emp)return;
+    const punched=allSess.some(s=>s.employeeId===sh.employeeId&&s.punchInTime.startsWith(today()))||(()=>{const p=DB.g(K.PUNCH+sh.employeeId);return p&&p.punchInTime.startsWith(today());})();
+    if(!punched)anomalies.push({type:'missing_in',emp,label:'Missing Punch IN',detail:`No punch recorded for scheduled shift ${sh.startTime}–${sh.endTime}`,severity:'high'});
+  });
+  // 3. Suspicious location: completed sessions with GPS far outside the configured geofence
+  allSess.filter(s=>s.status==='OUT'&&sameMonth(s.punchInTime)&&s.lat!=null&&s.lng!=null).forEach(s=>{
+    if(!geo||(!geo.latitude&&!geo.longitude))return;
+    const dist=haversine(s.lat,s.lng,geo.latitude,geo.longitude);
+    if(dist>getAnomalyGpsDistance()){
+      const emp=emps.find(e=>e.id===s.employeeId);if(!emp)return;
+      anomalies.push({type:'suspicious_gps',emp,label:'Suspicious Location',detail:`Punched ${Math.round(dist)}m from authorized zone on ${s.punchInTime.slice(0,10)}`,severity:'medium',sessId:s.id});
+      if(typeof EventMgr!=='undefined'){
+        const notified=JSON.parse(localStorage.getItem('st4_gps_notified')||'[]');
+        if(!notified.includes(s.id)){
+          EventMgr.emit('SUSPICIOUS_GPS',{companyId:resolveNotifCompanyId(),employeeName:emp.name,locationId:null,distanceMeters:Math.round(dist)});
+          notified.push(s.id);localStorage.setItem('st4_gps_notified',JSON.stringify(notified));
+        }
+      }
+    }
+  });
+  return anomalies;
+}
+
+function renderAttAdmin(){
+  _popAttAdmFilters();
+  const emps=(DB.g(K.EMP)||[]).filter(e=>e.status==='active');
+  const allSess=(DB.g(K.SESS)||[]).filter(s=>s.status==='OUT');
+  const todSess=allSess.filter(s=>s.punchInTime.startsWith(today()));
+  const anomalies=detectAnomalies();
+
+  // KPIs
+  const openSessions=emps.filter(e=>{const p=DB.g(K.PUNCH+e.id);return p&&p.status==='IN';}).length;
+  document.getElementById('att-adm-kpis').innerHTML=`
+    <div class="kpi" style="--kc:var(--el)"><div class="kv">${todSess.length}</div><div class="kl">Punches Today</div></div>
+    <div class="kpi" style="--kc:var(--sc)"><div class="kv">${openSessions}</div><div class="kl">Open Sessions</div></div>
+    <div class="kpi" style="--kc:var(--er)"><div class="kv" style="color:var(--er)">${anomalies.length}</div><div class="kl">Exceptions</div></div>
+    <div class="kpi" style="--kc:var(--wn)"><div class="kv" style="color:var(--wn)">${anomalies.filter(a=>a.severity==='high').length}</div><div class="kl">High Priority</div></div>`;
+
+  // Nav badge
+  const bd=document.getElementById('anomaly-bd');
+  if(bd){bd.textContent=anomalies.length;bd.classList.toggle('hd',anomalies.length===0);}
+
+  // Anomaly list
+  const al=document.getElementById('anomaly-list');
+  al.innerHTML=!anomalies.length
+    ?`<p class="tsm" style="color:var(--sc);padding:8px 0">No attendance exceptions detected ✅</p>`
+    :anomalies.map(a=>`<div class="fca g12" style="padding:12px 0;border-bottom:1px solid var(--bdr)">
+        <div style="width:34px;height:34px;border-radius:50%;background:${a.severity==='high'?'var(--erm)':'var(--wnm)'};color:${a.severity==='high'?'var(--er)':'#D97706'};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${a.type==='missing_out'?'⏱':a.type==='missing_in'?'❌':'📍'}</div>
+        <div style="flex:1"><div class="fw6 tsm">${a.emp.name} — ${a.label}</div><div class="txs tm">${a.detail}</div></div>
+        <span class="pill ${a.severity==='high'?'pr':'pw'}">${a.severity==='high'?'High':'Medium'}</span>
+        ${a.type==='missing_out'?`<button class="btn bp bsm" onclick="resolveMissingOut('${a.emp.id}')">Resolve</button>`:''}
+      </div>`).join('');
+
+  renderPunchTable();
+}
+
+function _popAttAdmFilters(){
+  const emps=(DB.g(K.EMP)||[]).filter(e=>e.status==='active');
+  const sel=document.getElementById('att-adm-emp');
+  if(sel&&sel.options.length<=1){emps.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;sel.appendChild(o);});sel.onchange=renderPunchTable;}
+  const dateInp=document.getElementById('att-adm-date');
+  if(dateInp&&!dateInp.value){dateInp.value=today();dateInp.onchange=renderPunchTable;}
+}
+
+function renderPunchTable(){
+  const dateF=document.getElementById('att-adm-date')?.value||today();
+  const empF=document.getElementById('att-adm-emp')?.value||'all';
+  let sess=(DB.g(K.SESS)||[]).filter(s=>s.status==='OUT'&&s.punchInTime.startsWith(dateF));
+  if(empF!=='all')sess=sess.filter(s=>s.employeeId===empF);
+  sess.sort((a,b)=>new Date(b.punchInTime)-new Date(a.punchInTime));
+  const geo=DB.g(K.GEO);
+  const tb=document.getElementById('att-adm-tbody');
+  if(!sess.length){tb.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--ms2)">No punch records for this date.</td></tr>`;return;}
+  tb.innerHTML=sess.map(s=>{
+    let gpsLabel='—',gpsCls='pgr';
+    if(s.lat!=null&&s.lng!=null&&geo&&(geo.latitude||geo.longitude)){
+      const dist=haversine(s.lat,s.lng,geo.latitude,geo.longitude);
+      gpsLabel=dist>getAnomalyGpsDistance()?`⚠ ${Math.round(dist)}m away`:`✓ Verified`;
+      gpsCls=dist>getAnomalyGpsDistance()?'pr':'pg';
+    }
+    return`<tr>
+      <td class="fw6">${s.employeeName}</td>
+      <td>${s.punchInTime.slice(0,10)}</td>
+      <td class="mono">${new Date(s.punchInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td>
+      <td class="mono">${s.punchOutTime?new Date(s.punchOutTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}</td>
+      <td class="mono fw6" style="color:var(--el)">${fmtH(s.totalWorkedHours)}</td>
+      <td><span class="pill ${gpsCls}">${gpsLabel}</span></td>
+      <td class="tsm">${s.stationId&&s.stationId!=='MANUAL'?s.stationId:'Manual'}</td>
+      <td><button class="btn bg bsm" onclick="openEditPunchMd('${s.id}')">✏ Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function resolveMissingOut(empId){
+  const emp=DB.find(K.EMP,empId);
+  const p=DB.g(K.PUNCH+empId);
+  if(!p){toast('No open session found.','e');return;}
+  if(!confirm(`Force punch-out ${emp.name} now? This will close their open session using the current time.`))return;
+  const now=new Date();
+  const diffMs=now-new Date(p.punchInTime);
+  const hrs=Math.max(0,(diffMs-(p.totalBreakMs||0))/3600000);
+  const sess={id:uid('s'),employeeId:empId,employeeName:emp.name,sessionId:p.sessionId,punchInTime:p.punchInTime,punchOutTime:now.toISOString(),status:'OUT',totalWorkedHours:hrs,breakMinutes:Math.round((p.totalBreakMs||0)/60000),stationId:p.stationId||'MANUAL',lat:p.lat,lng:p.lng,correctedBy:CU.name,correctedAt:now.toISOString(),correctionReason:'Manager force-closed missing punch-out'};
+  DB.push(K.SESS,sess);localStorage.removeItem(K.PUNCH+empId);
+  toast(`${emp.name}'s session closed ✅`,'s');renderAttAdmin();
+}
+
+function openEditPunchMd(sessId){
+  const s=DB.find(K.SESS,sessId);if(!s)return;
+  document.getElementById('pe-sess-id').value=sessId;
+  document.getElementById('pe-emp-name').value=s.employeeName;
+  document.getElementById('pe-in').value=toLocalInput(s.punchInTime);
+  document.getElementById('pe-out').value=s.punchOutTime?toLocalInput(s.punchOutTime):'';
+  document.getElementById('pe-reason').value='';
+  document.getElementById('pe-alert').classList.add('hd');
+  openMo('punch-mo');
+}
+function toLocalInput(iso){const d=new Date(iso);const off=d.getTimezoneOffset();const local=new Date(d.getTime()-off*60000);return local.toISOString().slice(0,16);}
+
+function saveEditPunch(){
+  const sessId=document.getElementById('pe-sess-id').value;
+  const inVal=document.getElementById('pe-in').value;
+  const outVal=document.getElementById('pe-out').value;
+  const reason=document.getElementById('pe-reason').value.trim();
+  const alertEl=document.getElementById('pe-alert');
+  if(!inVal||!outVal){alertEl.textContent='Both punch IN and OUT times are required.';alertEl.classList.remove('hd');return;}
+  if(new Date(outVal)<=new Date(inVal)){alertEl.textContent='Punch OUT must be after Punch IN.';alertEl.classList.remove('hd');return;}
+  if(!reason){alertEl.textContent='A reason for this correction is required for the audit log.';alertEl.classList.remove('hd');return;}
+  const inIso=new Date(inVal).toISOString();
+  const outIso=new Date(outVal).toISOString();
+  const hrs=Math.max(0,(new Date(outIso)-new Date(inIso))/3600000);
+  DB.upd(K.SESS,sessId,{punchInTime:inIso,punchOutTime:outIso,totalWorkedHours:hrs,correctedBy:CU.name,correctedAt:new Date().toISOString(),correctionReason:reason});
+  closeMo('punch-mo');
+  toast('Punch record corrected ✅','s');
+  renderAttAdmin();
+}
+
+// ── TIME-OFF APPROVAL CENTER (Manager) ──────────────────────────
+let lvApprovalFilter='pending';
+function renderLeave(){
+  renderLvApprovalCenter();
+  const bal=DB.g(K.LBAL+CU.empId)||{vacation:15,sick:10,personal:5,uVac:0,uSick:0,uPers:0};
+  const mkR=(ic,lbl,tot,used)=>{const rem=tot-used;const pct=tot>0?Math.round(used/tot*100):0;return`<div style="margin-bottom:16px"><div class="fca g8 mb8"><span>${ic} <b style="font-size:13px">${lbl}</b></span><span class="txs tm" style="margin-left:auto">${rem}/${tot} days</span></div><div class="prg"><div class="prf ${pct>75?'pfr':pct>50?'pfw':'pfl'}" style="width:${pct}%"></div></div></div>`;};
+  document.getElementById('leave-bal-det').innerHTML=mkR('🌴','Vacation',bal.vacation,bal.uVac||0)+mkR('🏥','Sick Leave',bal.sick,bal.uSick||0)+mkR('👤','Personal',bal.personal,bal.uPers||0);
+  const reqs=(DB.g(K.LEAVE)||[]).filter(r=>r.employeeId===CU.empId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const el=document.getElementById('leave-hist');
+  if(!reqs.length){el.innerHTML=`<div style="text-align:center;padding:40px;color:var(--ms2)"><div style="font-size:40px;margin-bottom:12px;opacity:.5">🌴</div><p>No leave requests yet.</p></div>`;return;}
+  el.innerHTML=reqs.map(r=>`<div class="fca g12" style="padding:13px 0;border-bottom:1px solid var(--bdr)"><div style="width:40px;height:40px;border-radius:var(--r);background:rgba(0,87,255,.1);display:flex;align-items:center;justify-content:center;font-size:18px">${lvIcon(r.type)}</div><div style="flex:1"><div class="fw6 tsm">${r.type}</div><div class="txs tm">${r.startDate}–${r.endDate}</div>${r.managerComment?`<div class="txs tm" style="margin-top:2px;font-style:italic">💬 ${esc(r.managerComment)}</div>`:''}</div><span class="pill ${r.status==='approved'?'pg':r.status==='rejected'?'pr':'pw'}">${r.status}</span></div>`).join('');
+}
+function lvIcon(type){return type==='vacation'?'🌴':type==='sick'?'🏥':type==='unpaid'?'📄':'👤';}
+
+function filterLvApproval(status,btn){
+  lvApprovalFilter=status;
+  document.querySelectorAll('#lv-status-tabs button').forEach(b=>{b.className=b===btn?'btn bp bsm':'btn bg bsm';});
+  renderLvApprovalCenter();
+}
+
+function checkLeaveScheduleConflict(req){
+  // Does this employee have a published/confirmed shift during the requested leave dates?
+  const shifts=(DB.g(K.SHIFTS)||[]).filter(s=>s.employeeId===req.employeeId&&s.status!=='canceled'&&s.status!=='draft'&&s.date>=req.startDate&&s.date<=req.endDate);
+  return shifts;
+}
+
+function renderLvApprovalCenter(){
+  const all=DB.g(K.LEAVE)||[];
+  const pending=all.filter(r=>r.status==='pending');
+  const approved=all.filter(r=>r.status==='approved');
+  const rejected=all.filter(r=>r.status==='rejected');
+  document.getElementById('lv-approval-kpis').innerHTML=`
+    <div class="kpi" style="--kc:var(--wn)"><div class="kv" style="color:var(--wn)">${pending.length}</div><div class="kl">Pending</div></div>
+    <div class="kpi" style="--kc:var(--sc)"><div class="kv">${approved.length}</div><div class="kl">Approved</div></div>
+    <div class="kpi" style="--kc:var(--er)"><div class="kv">${rejected.length}</div><div class="kl">Rejected</div></div>
+    <div class="kpi" style="--kc:var(--el)"><div class="kv">${all.length}</div><div class="kl">Total Requests</div></div>`;
+
+  const list=lvApprovalFilter==='all'?all:all.filter(r=>r.status===lvApprovalFilter);
+  const sorted=[...list].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const el=document.getElementById('lv-approval-list');
+  if(!sorted.length){el.innerHTML=`<div style="text-align:center;padding:32px;color:var(--ms2)">No ${lvApprovalFilter==='all'?'':lvApprovalFilter} requests.</div>`;return;}
+  el.innerHTML=sorted.map(r=>{
+    const conflicts=r.status==='pending'?checkLeaveScheduleConflict(r):[];
+    return`<div class="card" style="padding:16px;margin-bottom:10px;box-shadow:none;border:1px solid var(--bdr)">
+      <div class="fca g12" style="flex-wrap:wrap">
+        <div style="width:42px;height:42px;border-radius:var(--r);background:rgba(0,87,255,.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${lvIcon(r.type)}</div>
+        <div style="flex:1;min-width:180px">
+          <div class="fw6 tsm">${r.employeeName} <span class="txs tm" style="font-weight:400">· ${r.type}</span></div>
+          <div class="txs tm">${r.startDate} → ${r.endDate}</div>
+          ${r.reason?`<div class="txs tm mt8" style="font-style:italic">"${esc(r.reason)}"</div>`:''}
+        </div>
+        <span class="pill ${r.status==='approved'?'pg':r.status==='rejected'?'pr':'pw'}">${r.status}</span>
+      </div>
+      ${conflicts.length?`<div class="mt12" style="padding:10px 12px;background:var(--erm);border:1px solid rgba(240,62,62,.2);border-radius:var(--r);font-size:12px;color:var(--er)">⚠ Schedule conflict: ${conflicts.length} shift(s) already scheduled during this period (${conflicts.map(c=>c.date).join(', ')})</div>`:''}
+      ${r.managerComment?`<div class="mt12 txs tm" style="font-style:italic">💬 ${esc(r.managerComment)}</div>`:''}
+      ${r.status==='pending'?`<div class="fca g8 mt12"><button class="btn bl bsm" onclick="openLvComment('${r.id}','approve')">✓ Approve</button><button class="btn bda bsm" onclick="openLvComment('${r.id}','reject')">✕ Reject</button></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openLvComment(reqId,action){
+  document.getElementById('lv-comment-req-id').value=reqId;
+  document.getElementById('lv-comment-action').value=action;
+  document.getElementById('lv-comment-title').textContent=action==='approve'?'Approve Request':'Reject Request';
+  document.getElementById('lv-comment-text').value='';
+  document.getElementById('lv-comment-confirm-btn').className=action==='approve'?'btn bl':'btn bda';
+  document.getElementById('lv-comment-confirm-btn').textContent=action==='approve'?'Approve':'Reject';
+  openMo('lv-comment-mo');
+}
+function confirmLvDecision(){
+  const reqId=document.getElementById('lv-comment-req-id').value;
+  const action=document.getElementById('lv-comment-action').value;
+  const comment=document.getElementById('lv-comment-text').value.trim();
+  DB.upd(K.LEAVE,reqId,{status:action==='approve'?'approved':'rejected',managerComment:comment,reviewedBy:CU.name,reviewedAt:new Date().toISOString()});
+  closeMo('lv-comment-mo');
+  toast(action==='approve'?'Request approved ✅':'Request rejected','s');
+  renderLvApprovalCenter();
+  if(typeof EventMgr!=='undefined'){
+    const req=DB.find(K.LEAVE,reqId);
+    const emp=(DB.g(K.EMP)||[]).find(e=>e.id===req.employeeId);
+    if(emp?.email)EventMgr.emit(action==='approve'?'LEAVE_APPROVED':'LEAVE_REJECTED',{companyId:resolveNotifCompanyId(),employeeEmail:emp.email,type:req.type,startDate:req.startDate,endDate:req.endDate,comment});
+  }
+}
+
+function submitLeave(){
+  const type=document.getElementById('lv-type').value,start=document.getElementById('lv-start').value,end=document.getElementById('lv-end').value,reason=document.getElementById('lv-reason').value.trim();
+  const al=document.getElementById('lv-alert');
+  if(!start||!end){al.textContent='Select dates.';al.style.cssText='padding:10px 14px;border-radius:var(--r);font-size:13px;font-weight:500;background:var(--erm);color:var(--er);border:1px solid rgba(240,62,62,.2)';al.classList.remove('hd');return;}
+  if(end<start){al.textContent='End must be after start.';al.classList.remove('hd');return;}
+  al.classList.add('hd');
+  DB.push(K.LEAVE,{id:uid('lv'),employeeId:CU.empId,employeeName:CU.name,type,startDate:start,endDate:end,reason,status:'pending',createdAt:new Date().toISOString()});
+  toast('Leave request submitted ✅','s');renderLeave();
+}
+
+function renderHistory(){
+  const mf=document.getElementById('hist-mf')?.value||'';let sess=empSess(CU.empId).filter(s=>s.status==='OUT');
+  if(mf)sess=sess.filter(s=>s.punchInTime.startsWith(mf));sess.sort((a,b)=>new Date(b.punchInTime)-new Date(a.punchInTime));
+  const el=document.getElementById('hist-content');const te=document.getElementById('hist-total');
+  if(!sess.length){el.innerHTML=`<div style="text-align:center;padding:40px;color:var(--ms2)"><div style="font-size:40px;margin-bottom:12px;opacity:.5">📋</div><p>No sessions yet.</p></div>`;te.classList.add('hd');return;}
+  const totH=sess.reduce((a,s)=>a+s.totalWorkedHours,0);te.classList.remove('hd');te.textContent=`${sess.length} sessions — ${fmtH(totH)} total`;
+  el.innerHTML=sess.map(s=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bdr)"><div><div class="fw6 tsm">${new Date(s.punchInTime).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})}</div><div class="txs tm">${new Date(s.punchInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} → ${s.punchOutTime?new Date(s.punchOutTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}${s.breakMinutes?` · ${s.breakMinutes}m break`:''}</div></div><div class="fca g8">${s.stationId&&s.stationId!=='MANUAL'?`<span class="pill pb txs">${s.stationId}</span>`:''}<span class="mono fw6" style="color:var(--el)">${fmtH(s.totalWorkedHours)}</span></div></div>`).join('');
+}
+
+function renderEmps(){_popEmpF();renderEmpTbl();}
+function _popEmpF(){const depts=DB.g(K.DEPTS)||[];const df=document.getElementById('emp-df');if(df&&df.options.length<=1)depts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;df.appendChild(o);});}
+function renderEmpTbl(){
+  const search=(document.getElementById('emp-srch')?.value||'').toLowerCase();const dept=document.getElementById('emp-df')?.value||'all';const stat=document.getElementById('emp-sf')?.value||'all';
+  let emps=DB.g(K.EMP)||[];if(search)emps=emps.filter(e=>e.name.toLowerCase().includes(search)||e.email?.toLowerCase().includes(search));if(dept!=='all')emps=emps.filter(e=>e.department===dept);if(stat!=='all')emps=emps.filter(e=>e.status===stat);
+  const tb=document.getElementById('emp-tbody');if(!tb)return;
+  if(!emps.length){tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--ms2)">No employees found.</td></tr>`;return;}
+  const RC={admin:'pw',manager:'pp',employee:'pb'};
+  tb.innerHTML=emps.map(e=>`<tr><td><div class="fca g10"><div style="width:30px;height:30px;border-radius:50%;background:rgba(0,87,255,.15);color:#6EA4FF;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">${e.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div><div><div class="fw6">${esc(e.name)}</div><div class="txs tm">${e.email||''}</div></div></div></td><td>${e.department||'—'}</td><td class="tsm">${e.location||'—'}</td><td><span class="pill ${RC[e.role]||'pb'}">${e.role}</span></td><td><span class="pill ${e.status==='active'?'pg':'pgr'}">${e.status}</span></td><td class="tsm">${e.hireDate||'—'}</td><td><div class="fca g6"><button class="btn bg bsm" onclick="showEmpStats('${e.id}')" title="View Stats">📊</button><button class="btn bg bsm" onclick="openEmpMd('${e.id}')" title="Edit">✏</button><button class="btn bg bsm" onclick="archEmp('${e.id}')" style="color:${e.status==='active'?'var(--wn)':'var(--sc)'}">${e.status==='active'?'Archive':'Restore'}</button></div></td></tr>`).join('');
+}
+function openEmpMd(id){
+  editEmpId=id;const depts=DB.g(K.DEPTS)||[];const ds=document.getElementById('e-dept');ds.innerHTML='';depts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;ds.appendChild(o);});
+  if(id){const e=DB.find(K.EMP,id);document.getElementById('emp-mo-tt').textContent='Edit Employee';document.getElementById('e-name').value=e.name||'';document.getElementById('e-email').value=e.email||'';document.getElementById('e-phone').value=e.phone||'';document.getElementById('e-hire').value=e.hireDate||'';document.getElementById('e-dept').value=e.department||'';document.getElementById('e-pos').value=e.position||'';document.getElementById('e-role').value=e.role||'employee';document.getElementById('e-stat').value=e.status||'active';document.getElementById('e-loc').value=e.location||'';document.getElementById('e-rate').value=e.hourlyRate||'';document.getElementById('e-qr').value=e.qrCodeId||'';document.getElementById('e-nfc').value=e.nfcId||'';}
+  else{document.getElementById('emp-mo-tt').textContent='New Employee';['e-name','e-email','e-phone','e-hire','e-pos','e-loc','e-rate','e-qr','e-nfc'].forEach(i=>document.getElementById(i).value='');document.getElementById('e-role').value='employee';document.getElementById('e-stat').value='active';}
+  document.getElementById('emp-alert').classList.add('hd');openMo('emp-mo');
+}
+function saveEmp(){
+  const name=document.getElementById('e-name').value.trim();if(!name){const a=document.getElementById('emp-alert');a.textContent='Name required.';a.classList.remove('hd');return;}
+  const data={name,email:document.getElementById('e-email').value.trim(),phone:document.getElementById('e-phone').value.trim(),hireDate:document.getElementById('e-hire').value,department:document.getElementById('e-dept').value,position:document.getElementById('e-pos').value.trim(),role:document.getElementById('e-role').value,status:document.getElementById('e-stat').value,location:document.getElementById('e-loc').value.trim(),hourlyRate:parseFloat(document.getElementById('e-rate').value)||0,qrCodeId:document.getElementById('e-qr').value.trim()||`QR-${Date.now().toString().slice(-4)}`,nfcId:document.getElementById('e-nfc').value.trim()||`NFC-${Date.now().toString().slice(-4)}`};
+  if(editEmpId)DB.upd(K.EMP,editEmpId,data);else DB.push(K.EMP,{id:uid('emp'),...data});
+  closeMo('emp-mo');renderEmpTbl();toast('Employee saved ✅','s');
+}
+function archEmp(id){const e=DB.find(K.EMP,id);DB.upd(K.EMP,id,{status:e.status==='active'?'archived':'active'});renderEmpTbl();}
+
+<<<<<<< HEAD
+// ── INVITE EMPLOYEE (additive — reuses InvitationSvc, no duplication of organization.html's invite logic) ──
+function openInviteEmpMd(){
+  const locSel=document.getElementById('ie-location');
+  const locations=(JSON.parse(localStorage.getItem('st3_locations')||'[]')).filter(l=>l.companyId===resolveNotifCompanyId());
+  locSel.innerHTML='<option value="">— Not assigned —</option>'+locations.map(l=>`<option value="${l.id}">${l.name}</option>`).join('');
+  document.getElementById('ie-email').value='';
+  document.getElementById('invite-emp-alert').classList.add('hd');
+  openMo('invite-emp-mo');
+}
+function sendEmployeeInvite(){
+  const email=document.getElementById('ie-email').value.trim();
+  const alertEl=document.getElementById('invite-emp-alert');
+  if(!email||!email.includes('@')){alertEl.textContent='Enter a valid email address.';alertEl.classList.remove('hd');return;}
+  if(typeof InvitationSvc==='undefined'){alertEl.textContent='Invitation service unavailable.';alertEl.classList.remove('hd');return;}
+  const result=InvitationSvc.createInvite({
+    companyId:resolveNotifCompanyId(),email,orgRole:document.getElementById('ie-role').value,
+    locationId:document.getElementById('ie-location').value||null,
+    inviterName:CU.name,companyName:CU.company,
+  });
+  if(result.error){alertEl.textContent=result.error;alertEl.classList.remove('hd');return;}
+  closeMo('invite-emp-mo');
+  toast(`Invitation sent to ${email} ✅`,'s');
+}
+
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+// ── EMPLOYEE STATS (hours, attendance rate, punctuality score) ──
+function computePunctualityScore(empId){
+  const shifts=(DB.g(K.SHIFTS)||[]).filter(s=>s.employeeId===empId&&(s.status==='published'||s.status==='confirmed'||s.status==='changed')&&sameMonth(s.date+'T12:00:00'));
+  const sess=(DB.g(K.SESS)||[]).filter(s=>s.employeeId===empId&&s.status==='OUT');
+  if(!shifts.length)return null;
+  let onTimeCount=0,total=0;
+  shifts.forEach(sh=>{
+    const match=sess.find(s=>s.punchInTime.startsWith(sh.date));
+    if(match){
+      total++;
+      const actualMin=new Date(match.punchInTime).getHours()*60+new Date(match.punchInTime).getMinutes();
+      if(actualMin<=t2m(sh.startTime)+10)onTimeCount++;
+    }
+  });
+  if(total===0)return null;
+  return Math.round((onTimeCount/total)*100);
+}
+function showEmpStats(empId){
+  const e=DB.find(K.EMP,empId);if(!e)return;
+  const sess=empSess(empId).filter(s=>s.status==='OUT');
+  const wkH=calcWeek(sess);const monthSess=sess.filter(s=>sameMonth(s.punchInTime));
+  const monthH=monthSess.reduce((a,s)=>a+s.totalWorkedHours,0);
+  const wdays=wdThisMonth();const pdays=new Set(monthSess.map(s=>s.punchInTime.slice(0,10))).size;
+  const attRate=wdays>0?Math.round(pdays/wdays*100):0;
+  const punct=computePunctualityScore(empId);
+  const laborCost=(e.hourlyRate||0)*monthH;
+  document.getElementById('es-title').textContent=`${e.name} — Stats`;
+  document.getElementById('es-body').innerHTML=`
+    <div class="g2" style="gap:12px;margin-bottom:16px">
+      <div class="kpi" style="--kc:var(--el)"><div class="kv">${fmtH(wkH)}</div><div class="kl">This Week</div></div>
+      <div class="kpi" style="--kc:var(--el)"><div class="kv">${fmtH(monthH)}</div><div class="kl">This Month</div></div>
+      <div class="kpi" style="--kc:var(--sc)"><div class="kv" style="color:var(--sc)">${attRate}%</div><div class="kl">Attendance Rate</div></div>
+      <div class="kpi" style="--kc:${punct===null?'var(--ms2)':punct>=90?'var(--sc)':punct>=70?'var(--wn)':'var(--er)'}"><div class="kv" style="color:${punct===null?'var(--ms2)':punct>=90?'var(--sc)':punct>=70?'var(--wn)':'var(--er)'}">${punct===null?'—':punct+'%'}</div><div class="kl">Punctuality Score</div></div>
+    </div>
+    <div class="fca g10" style="padding:12px;background:var(--s50);border-radius:var(--r);border:1px solid var(--bdr);margin-bottom:8px">
+      <span style="font-size:18px">💰</span>
+      <div><div class="txs tm">Est. Labor Cost (this month)</div><div class="fw7" style="font-size:16px">$${laborCost.toFixed(2)}</div></div>
+      <div class="txs tm" style="margin-left:auto">@ $${(e.hourlyRate||0).toFixed(2)}/hr</div>
+    </div>
+    <div class="txs tm">📍 ${e.location||'No location assigned'} · ${e.department||'—'} · ${e.position||'—'}</div>
+  `;
+  openMo('emp-stats-mo');
+}
+
+function renderReports(){const sel=document.getElementById('rpt-emp');const emps=DB.g(K.EMP)||[];sel.innerHTML='<option value="all">All Employees</option>';emps.filter(e=>e.status==='active').forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;sel.appendChild(o);});}
+function toggleRptRange(){document.getElementById('rpt-custom').classList.toggle('hd',document.getElementById('rpt-period').value!=='custom');}
+function genReport(){
+  const empId=document.getElementById('rpt-emp').value;const period=document.getElementById('rpt-period').value;const now=new Date();let sd,ed;
+  if(period==='week'){sd=wkStart(now);ed=new Date(sd);ed.setDate(ed.getDate()+7);}else if(period==='month'){sd=new Date(now.getFullYear(),now.getMonth(),1);ed=new Date(now.getFullYear(),now.getMonth()+1,0);}else{sd=new Date(document.getElementById('rpt-s').value||now);ed=new Date(document.getElementById('rpt-e').value||now);}
+  let sess=(DB.g(K.SESS)||[]).filter(s=>s.status==='OUT');if(empId!=='all')sess=sess.filter(s=>s.employeeId===empId);sess=sess.filter(s=>new Date(s.punchInTime)>=sd&&new Date(s.punchInTime)<=ed);
+  const totH=sess.reduce((a,s)=>a+s.totalWorkedHours,0);const days=new Set(sess.map(s=>s.punchInTime.slice(0,10))).size;
+  document.getElementById('rpt-kpis').innerHTML=`<div class="kpi" style="--kc:var(--el)"><div class="kv">${fmtH(totH)}</div><div class="kl">Total Hours</div></div><div class="kpi" style="--kc:var(--sc)"><div class="kv">${sess.length}</div><div class="kl">Sessions</div></div><div class="kpi" style="--kc:var(--lm)"><div class="kv">${days}</div><div class="kl">Days Worked</div></div><div class="kpi" style="--kc:var(--wn)"><div class="kv" style="color:var(--wn)">${fmtH(Math.max(0,totH-40))}</div><div class="kl">Overtime</div></div>`;
+  const ename=empId==='all'?'All':(DB.find(K.EMP,empId)||{}).name||'—';document.getElementById('rpt-per-lb').textContent=`${sd.toLocaleDateString()}–${ed.toLocaleDateString()} · ${ename}`;
+  document.getElementById('rpt-tbl').innerHTML=!sess.length?`<p style="text-align:center;padding:24px;color:var(--ms2)">No sessions found.</p>`:`<table><thead><tr><th>Employee</th><th>Date</th><th>IN</th><th>OUT</th><th>Break</th><th>Hours</th></tr></thead><tbody>${sess.sort((a,b)=>new Date(a.punchInTime)-new Date(b.punchInTime)).map(s=>`<tr><td class="fw6">${s.employeeName}</td><td>${s.punchInTime.slice(0,10)}</td><td class="mono">${new Date(s.punchInTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td class="mono">${s.punchOutTime?new Date(s.punchOutTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}</td><td>${s.breakMinutes||0}m</td><td class="mono fw6" style="color:var(--el)">${fmtH(s.totalWorkedHours)}</td></tr>`).join('')}</tbody></table>`;
+  document.getElementById('rpt-output').classList.remove('hd');
+}
+
+function renderAnalytics(){
+  const allS=(DB.g(K.SESS)||[]).filter(s=>s.status==='OUT');const emps=(DB.g(K.EMP)||[]).filter(e=>e.status==='active');
+  const wkS=allS.filter(s=>new Date(s.punchInTime)>=wkStart(new Date()));const wkH=wkS.reduce((a,s)=>a+s.totalWorkedHours,0);const wkW=new Set(wkS.map(s=>s.employeeId)).size;const ar=emps.length>0?Math.round(wkW/emps.length*100):0;
+  document.getElementById('an-kpis').innerHTML=`<div class="kpi" style="--kc:var(--el)"><div class="kv">${emps.length}</div><div class="kl">Team Size</div></div><div class="kpi" style="--kc:var(--lm)"><div class="kv">${fmtH(wkH)}</div><div class="kl">This Week</div></div><div class="kpi" style="--kc:var(--sc)"><div class="kv" style="color:var(--sc)">${ar}%</div><div class="kl">Attendance</div></div><div class="kpi" style="--kc:var(--wn)"><div class="kv">${allS.length}</div><div class="kl">Total Sessions</div></div>`;
+  const d7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);d7.push(d.toISOString().split('T')[0]);}
+  const mxH=Math.max(...d7.map(d=>allS.filter(s=>s.punchInTime.startsWith(d)).reduce((a,s)=>a+s.totalWorkedHours,0)),1);
+  document.getElementById('wk-chart').innerHTML=d7.map(d=>{const h=allS.filter(s=>s.punchInTime.startsWith(d)).reduce((a,s)=>a+s.totalWorkedHours,0);const pct=Math.max(4,Math.round(h/mxH*100));const lbl=new Date(d+'T12:00:00').toLocaleDateString([],{weekday:'short'});return`<div class="bcc"><div class="bcb" style="height:${pct}%;background:${d===today()?'var(--lm)':'var(--el)'};" title="${fmtH(h)}"></div><div class="bcl">${lbl}</div></div>`;}).join('');
+  const depts=DB.g(K.DEPTS)||[];const allH=allS.reduce((a,s)=>a+s.totalWorkedHours,0);
+  document.getElementById('dept-chart').innerHTML=depts.map(dept=>{const de=emps.filter(e=>e.department===dept);const dh=allS.filter(s=>de.find(e=>e.id===s.employeeId)).reduce((a,s)=>a+s.totalWorkedHours,0);const pct=allH>0?Math.round(dh/allH*100):0;return`<div style="margin-bottom:12px"><div class="fca g8 mb8"><span class="tsm fw6">${dept}</span><span class="txs tm" style="margin-left:auto">${fmtH(dh)}</span></div><div class="prg"><div class="prf" style="width:${pct}%"></div></div></div>`;}).join('');
+  document.getElementById('team-body').innerHTML=emps.map(e=>{const es=empSess(e.id);const todH=calcToday(es);const wkH=calcWeek(es);const tasks=(DB.g(K.TASKS+e.id)||[]).filter(t=>t.status!=='completed').length;const p=DB.g(K.PUNCH+e.id);const clk=p&&p.status==='IN';return`<tr><td><div class="fca g8"><div style="width:28px;height:28px;border-radius:50%;background:rgba(0,87,255,.15);color:#6EA4FF;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">${e.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div><span class="fw6">${esc(e.name)}</span></div></td><td><span class="pill ${clk?'plm':'pgr'}">${clk?'Clocked In':'Out'}</span></td><td class="mono">${fmtH(todH)}</td><td class="mono">${fmtH(wkH)}</td><td><span class="pill ${tasks>0?'pw':'pg'}">${tasks}</span></td></tr>`;}).join('');
+
+  // ── Late Arrival Trend (7 days) ──
+  const shifts=DB.g(K.SHIFTS)||[];
+  const lateByDay=d7.map(d=>{
+    const dayShifts=shifts.filter(s=>s.date===d&&s.status!=='canceled'&&s.status!=='draft');
+    let lateCount=0;
+    dayShifts.forEach(sh=>{
+      const match=allS.find(s=>s.employeeId===sh.employeeId&&s.punchInTime.startsWith(d));
+      if(match){const actualMin=new Date(match.punchInTime).getHours()*60+new Date(match.punchInTime).getMinutes();if(actualMin>t2m(sh.startTime)+10)lateCount++;}
+    });
+    return{d,lateCount};
+  });
+  const mxLate=Math.max(...lateByDay.map(x=>x.lateCount),1);
+  document.getElementById('late-chart').innerHTML=lateByDay.map(x=>{const pct=Math.max(4,Math.round(x.lateCount/mxLate*100));const lbl=new Date(x.d+'T12:00:00').toLocaleDateString([],{weekday:'short'});return`<div class="bcc"><div class="bcb" style="height:${pct}%;background:${x.lateCount>0?'var(--er)':'var(--s200)'};" title="${x.lateCount} late"></div><div class="bcl">${lbl}</div></div>`;}).join('');
+
+  // ── Weekly Labor Cost (basic calc: hours × hourly rate) ──
+  let totalLaborCost=0;
+  const costByEmp=emps.map(e=>{const h=calcWeek(empSess(e.id));const cost=h*(e.hourlyRate||0);totalLaborCost+=cost;return{e,h,cost};}).sort((a,b)=>b.cost-a.cost);
+  document.getElementById('labor-cost-content').innerHTML=`
+    <div style="font-size:2rem;font-weight:700;color:var(--ink);letter-spacing:-1px;margin-bottom:4px">$${totalLaborCost.toFixed(2)}</div>
+    <div class="txs tm mb16">Estimated cost this week, based on hourly rates</div>
+    ${costByEmp.slice(0,5).map(c=>`<div class="fca g8" style="padding:8px 0;border-bottom:1px solid var(--bdr)"><span class="tsm fw6" style="flex:1">${c.e.name}</span><span class="txs tm">${fmtH(c.h)}</span><span class="tsm fw6" style="color:var(--el);min-width:60px;text-align:right">$${c.cost.toFixed(2)}</span></div>`).join('')||'<p class="tsm tm">No hourly rates configured.</p>'}`;
+
+  // ── Most Active Employees (by hours this month) ──
+  const activeRanked=emps.map(e=>{const es=empSess(e.id).filter(s=>s.status==='OUT'&&sameMonth(s.punchInTime));const h=es.reduce((a,s)=>a+s.totalWorkedHours,0);return{e,h,sessions:es.length};}).filter(x=>x.h>0).sort((a,b)=>b.h-a.h).slice(0,5);
+  document.getElementById('most-active-list').innerHTML=!activeRanked.length?`<p class="tsm tm">No activity recorded this month yet.</p>`:activeRanked.map((x,i)=>`<div class="fca g10" style="padding:10px 0;border-bottom:1px solid var(--bdr)">
+      <span class="pill ${i===0?'pw':'pgr'}" style="min-width:24px;justify-content:center">${i+1}</span>
+      <div style="flex:1"><div class="fw6 tsm">${x.e.name}</div><div class="txs tm">${x.sessions} sessions this month</div></div>
+      <span class="fw6 tsm" style="color:var(--el)">${fmtH(x.h)}</span>
+    </div>`).join('');
+
+  // ── Absence Patterns (no-shows this month, grouped by employee) ──
+  const monthShifts=shifts.filter(s=>s.status!=='canceled'&&s.status!=='draft'&&sameMonth(s.date+'T12:00:00')&&s.date<=today());
+  const absenceByEmp={};
+  monthShifts.forEach(sh=>{
+    const endPassed=sh.date<today()||(sh.date===today()&&new Date().getHours()*60+new Date().getMinutes()>t2m(sh.endTime));
+    if(!endPassed)return;
+    const punched=allS.some(s=>s.employeeId===sh.employeeId&&s.punchInTime.startsWith(sh.date));
+    if(!punched)absenceByEmp[sh.employeeId]=(absenceByEmp[sh.employeeId]||0)+1;
+  });
+  const absenceRanked=Object.entries(absenceByEmp).map(([id,count])=>({e:emps.find(x=>x.id===id),count})).filter(x=>x.e).sort((a,b)=>b.count-a.count);
+  document.getElementById('absence-patterns').innerHTML=!absenceRanked.length?`<p class="tsm" style="color:var(--sc)">No absence patterns detected this month ✅</p>`:absenceRanked.map(x=>`<div class="fca g10" style="padding:10px 0;border-bottom:1px solid var(--bdr)">
+      <div style="width:30px;height:30px;border-radius:50%;background:var(--erm);color:var(--er);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">${x.e.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+      <div style="flex:1"><div class="fw6 tsm">${x.e.name}</div><div class="txs tm">${x.count} no-show${x.count>1?'s':''} this month</div></div>
+      <span class="pill ${x.count>=3?'pr':'pw'}">${x.count>=3?'Pattern':'Minor'}</span>
+    </div>`).join('');
+}
+
+function renderSettings(){
+  const co=DB.g(K.CO)||{};document.getElementById('co-name').value=co.name||'';document.getElementById('co-ind').value=co.industry||'warehouse';document.getElementById('co-std').value=co.stdHours||8;document.getElementById('co-ot').value=co.otHours||40;
+  const plan=co.plan||'business';const PC={starter:'pb',business:'pp',enterprise:'plm'};
+  document.getElementById('plan-info').innerHTML=`<div class="fca g12"><span class="pill ${PC[plan]||'pb'}" style="padding:6px 16px;font-size:13px">${plan.charAt(0).toUpperCase()+plan.slice(1)} Plan</span><a href="index.html#pricing" class="btn bg bsm">Upgrade →</a></div><p class="tsm tm mt8">Visit the pricing page to change your plan.</p>`;
+  document.getElementById('prof-content').innerHTML=`<div style="margin-bottom:12px"><div class="txs tm mb8">Logged in as</div><div class="fw6">${esc(CU.name)}</div><div class="tsm tm">${esc(CU.email)}</div><div class="txs tm">${esc(CU.company||'')}</div></div><span class="pill ${CU.role==='admin'?'pw':CU.role==='manager'?'pp':'pb'}">${CU.role}</span>`;
+  renderDeptList();
+}
+function saveCoSettings(){const co=DB.g(K.CO)||{};DB.s(K.CO,{...co,name:document.getElementById('co-name').value.trim(),industry:document.getElementById('co-ind').value,stdHours:parseInt(document.getElementById('co-std').value)||8,otHours:parseInt(document.getElementById('co-ot').value)||40});const a=document.getElementById('set-alert');a.textContent='Settings saved ✅';a.classList.remove('hd');setTimeout(()=>a.classList.add('hd'),3000);}
+function renderDeptList(){const depts=DB.g(K.DEPTS)||[];document.getElementById('dept-list').innerHTML=depts.map((d,i)=>`<div class="fca g8 mb8"><span class="pill pb" style="flex:1">${d}</span><button class="btn bg bsm" onclick="rmDept(${i})" style="color:var(--er)">✕</button></div>`).join('');}
+function addDept(){const v=document.getElementById('new-dept').value.trim();if(!v)return;const d=DB.g(K.DEPTS)||[];if(!d.includes(v)){d.push(v);DB.s(K.DEPTS,d);}document.getElementById('new-dept').value='';renderDeptList();}
+function rmDept(i){const d=DB.g(K.DEPTS)||[];d.splice(i,1);DB.s(K.DEPTS,d);renderDeptList();}
+function exportData(){const p={};Object.values(K).forEach(k=>{p[k]=DB.g(k);});const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`smarttime_export_${today()}.json`;a.click();}
+function clearAtt(){if(!confirm('Delete all attendance sessions?'))return;DB.s(K.SESS,[]);(DB.g(K.EMP)||[]).forEach(e=>localStorage.removeItem(K.PUNCH+e.id));toast('Attendance cleared.','w');}
+
+function openMo(id){document.getElementById(id).classList.add('op');}
+function closeMo(id){document.getElementById(id).classList.remove('op');}
+document.querySelectorAll('.mo').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('op');}));
+
+function toast(msg,type='s'){const c=document.getElementById('toast-wrap');const t=document.createElement('div');t.className=`t ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>{t.style.opacity='0';},3500);setTimeout(()=>t.remove(),4000);}
+
+function empSess(id){return(DB.g(K.SESS)||[]).filter(s=>s.employeeId===id);}
+function fmtH(h){if(!h||isNaN(h))return'0:00';const hh=Math.floor(Math.abs(h));const mm=Math.round((Math.abs(h)-hh)*60);return`${hh}:${String(mm).padStart(2,'0')}`;}
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function wkStart(d){const dd=new Date(d);const day=dd.getDay();dd.setDate(dd.getDate()-day+(day===0?-6:1));dd.setHours(0,0,0,0);return dd;}
+function wkStartOff(off){const ws=wkStart(new Date());ws.setDate(ws.getDate()+off*7);return ws;}
+function wkDays(ws){const days=[];for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);days.push(d.toISOString().split('T')[0]);}return days;}
+function calcToday(sess){const t=today();return sess.filter(s=>s.status==='OUT'&&s.punchInTime.startsWith(t)).reduce((a,s)=>a+s.totalWorkedHours,0);}
+function calcWeek(sess){const ws=wkStart(new Date());return sess.filter(s=>s.status==='OUT'&&new Date(s.punchInTime)>=ws).reduce((a,s)=>a+s.totalWorkedHours,0);}
+function sameMonth(iso){const d=new Date(iso);const n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();}
+function wdThisMonth(){const n=new Date();let wd=0;for(let d=1;d<=n.getDate();d++){const day=new Date(n.getFullYear(),n.getMonth(),d).getDay();if(day>0&&day<6)wd++;}return wd;}
+function haversine(la1,lo1,la2,lo2){const R=6371000;const r=x=>x*Math.PI/180;const a=Math.sin(r(la2-la1)/2)**2+Math.cos(r(la1))*Math.cos(r(la2))*Math.sin(r(lo2-lo1)/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+
+// ── NOTIFICATION SYSTEM (additive integration) ──────────────────────
+function resolveNotifCompanyId(){
+  try{
+    const members=JSON.parse(localStorage.getItem('st3_members')||'[]');
+    const m=members.find(x=>x.email===CU.email);
+    return m?m.companyId:'co_default';
+  }catch{return 'co_default';}
+}
+function initNotifications(){
+  if(typeof NotifUI==='undefined')return;
+  const mountEl=document.getElementById('ntf-mount');
+  if(!mountEl)return;
+  NotifUI.mount({containerEl:mountEl,email:CU.email,companyId:resolveNotifCompanyId(),canAnnounce:true});
+  if(typeof EventMgr!=='undefined')EventMgr.startAutomationScheduler();
+}
+
+<<<<<<< HEAD
+// ── SAAS BUSINESS LAYER: reveal Platform Admin nav only for that specific org role ──
+function initSaasNav(){
+  if(typeof SuperAdminSvc==='undefined')return;
+  const link=document.getElementById('ni-platform-admin');
+  if(link&&SuperAdminSvc._requirePlatformAdmin())link.classList.remove('hd');
+}
+
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+window.addEventListener('DOMContentLoaded',()=>{
+  seed();initUser();
+  const mf=document.getElementById('hist-mf');if(mf){const n=new Date();mf.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;}
+  const rs=document.getElementById('rpt-s');if(rs)rs.value=wkStart(new Date()).toISOString().split('T')[0];
+  const re=document.getElementById('rpt-e');if(re)re.value=today();
+  startClock();go('dashboard');initOB();
+  initNotifications();
+<<<<<<< HEAD
+  initSaasNav();
+=======
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+});
+</script></body></html>

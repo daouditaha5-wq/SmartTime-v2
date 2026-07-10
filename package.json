@@ -1,0 +1,30 @@
+{
+  "name": "smarttime",
+<<<<<<< HEAD
+  "version": "1.1.1",
+  "description": "SmartTime — Enterprise Workforce Management SaaS. Static site, zero runtime dependencies — npm is used here only for the test runner and a local dev server, not a build step.",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve@14 . -l 3000",
+    "dev": "npx --yes serve@14 . -l 3000 --no-clipboard",
+=======
+  "version": "1.0.0",
+  "description": "SmartTime — Enterprise Workforce Management SaaS",
+  "private": true,
+  "scripts": {
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+<<<<<<< HEAD
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_ORG/smarttime.git"
+  },
+  "license": "UNLICENSED"
+=======
+  }
+>>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
+}
