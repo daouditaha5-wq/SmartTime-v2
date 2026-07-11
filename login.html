@@ -13,15 +13,8 @@
   small script setting window.SMARTTIME_SUPABASE_URL and
   window.SMARTTIME_SUPABASE_KEY for authentication to function.
 -->
-<<<<<<< HEAD
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-=======
-<script src="supabase-config.js"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
->>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
 <script src="authService.js"></script>
 <script src="sessionManager.js"></script>
 <script src="userService.js"></script>
@@ -118,7 +111,7 @@ body{display:flex;min-height:100vh}
         <div class="pl-feat"><div class="pl-feat-icon">🗓️</div><div class="pl-feat-text">Publish schedules in one click</div></div>
       </div>
     </div>
-    <div class="pl-footer">© 2024 SmartTime · Workforce Operating System</div>
+    <div class="pl-footer">© 2026 SmartTime · Workforce Operating System</div>
   </div>
   <div class="panel-right">
     <div class="auth-box">
@@ -270,10 +263,7 @@ async function handleLogin(e){
   // signup (deferred until now, deliberately — see handleSignup) gets
   // created at this point, not before the account was verified.
   const pendingCompanyName=sessionStorage.getItem('st_pending_company_name');
-<<<<<<< HEAD
   let justBootstrappedCompany=false;
-=======
->>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
   if(!member&&pendingCompanyName){
     const{companyId,error:coError}=await UserSvc.createCompanyForNewOwner(session.user.id,{companyName:pendingCompanyName});
     sessionStorage.removeItem('st_pending_company_name');
@@ -284,19 +274,12 @@ async function handleLogin(e){
     }
     ({member}=await UserSvc.getMembership(session.user.id));
     SessionManager.markOnboardingPending();
-<<<<<<< HEAD
     justBootstrappedCompany=true;
-=======
->>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
   }
   await SessionManager.establishSession(session,profile,member,rem);
   setLoading(btn,false);
   const legacyRole=member?(['platform_super_admin','company_owner','hr_administrator'].includes(member.orgRole)?'admin':['regional_manager','store_manager','supervisor'].includes(member.orgRole)?'manager':'employee'):'employee';
-<<<<<<< HEAD
   redirect(justBootstrappedCompany?'onboarding.html':PermissionSvc.landingPageFor(legacyRole));
-=======
-  redirect(PermissionSvc.landingPageFor(legacyRole));
->>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
 }
 
 async function handleResendVerification(){
@@ -331,11 +314,7 @@ async function handleSignup(e){
     const{member}=await UserSvc.getMembership(data.user.id);
     await SessionManager.establishSession(data.session,profile,member,false);
     SessionManager.markOnboardingPending();
-<<<<<<< HEAD
     redirect('onboarding.html'); // full wizard (company details → plan → payment → first manager), see onboarding.html
-=======
-    redirect('app.html');
->>>>>>> 576acae329c3ef1893ec2d25c1379b0025954305
     return;
   }
 
